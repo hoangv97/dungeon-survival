@@ -1,0 +1,27 @@
+.map-window { --room: calc(clamp(8.5rem, 17vw, 11.5rem) * var(--zoom, 1)); max-height: 75dvh; overflow: auto; border: 2px solid var(--line); background: var(--void); }
+.map-window .map-picture { width: calc(var(--across) * var(--room)); height: calc(var(--down) * var(--room)); min-width: 100%; min-height: 100%; }
+.map-picture { display: block; background: var(--void); }
+.areas .blood { fill: var(--area); stroke: none; }
+.map-blocked { fill: none; stroke: var(--soft); stroke-width: 4; stroke-linecap: round; }
+.map-lamp, .map-taken { pointer-events: none; }
+/* The hero walks, and the light goes along. */
+.map-walks { transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.map-built { animation: room-grows 0.36s ease-out; }
+.map-built .map-room-picture { animation: appear 0.25s 0.22s ease-out backwards; }
+@keyframes room-grows { from { opacity: 0; transform: scale(0.25); } }
+/* Without an animation it is not there at all. */
+.map-taken { opacity: 0; animation: tile-taken 0.45s ease-out; }
+@keyframes tile-taken { from { opacity: 1; } to { opacity: 0; transform: translateY(-46px); } }
+.map-door { transition: opacity 0.2s; }
+.map-door.dim { opacity: 0.4; }
+.map-door-glow { animation: door-glows 1.1s ease-in-out infinite alternate; }
+@keyframes door-glows { from { opacity: 0.55; } }
+.map-door-leaf { transform-box: fill-box; transform-origin: center; }
+.opening .map-door-leaf { animation: door-swings 0.35s ease-out; }
+@keyframes door-swings { 35% { transform: scale(0.35, 1); } }
+.map-preview { opacity: 0.65; }
+.map-spot { cursor: pointer; outline: none; }
+.map-spot rect { fill: transparent; stroke: none; }
+.map-spot.way:hover rect { fill: #ffffff14; }
+.map-spot.looked rect { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 14 8; }
+.map-spot:focus-visible rect { stroke: var(--text); stroke-width: 5; stroke-dasharray: none; }

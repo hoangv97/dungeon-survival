@@ -1,0 +1,58 @@
+/* Start screen and menus. */
+.title-screen { min-height: 100dvh; justify-content: center; }
+.title-screen h1 { margin-bottom: 1.5rem; font-size: 3rem; }
+/* The heroes stand in the lower part of the window. */
+.title-picture { display: grid; justify-items: center; align-items: end; width: min(100%, 22rem); margin: 0 auto -1rem; }
+.title-picture > * { grid-area: 1 / 1; }
+.title-picture > svg:last-child { width: 100%; }
+@media (max-height: 44rem) { .title-picture { width: 13rem; } .title-picture > svg:first-child { width: 8.5rem; height: 8.5rem; } .title-screen h1 { margin-bottom: 0.75rem; font-size: 2.4rem; } }
+@media (max-height: 30rem) { .title-picture { display: none; } }
+.new-run { max-width: 64rem; padding: 1.5rem 1rem; }
+.new-run p { margin: 0; }
+.hero-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; }
+.hero-cards .card { justify-content: flex-start; line-height: 1.25; }
+.hero-cards .card > strong { font: 700 1.3rem var(--title-font); }
+.menu { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.end { max-width: 32rem; padding: 1.5rem 1rem; text-align: center; }
+.end p { margin: 0; }
+.end-picture { display: grid; place-items: center; }
+.end.lost .end-picture { filter: saturate(0.7); }
+.end dl { margin: 0; text-align: left; }
+.end dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+.end dt { color: var(--soft); }
+.end dd { margin: 0; font-weight: 700; text-align: right; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 3px; }
+.tabs .button { padding: 0.25rem 0.65rem; }
+.tabs .button[aria-selected='true'] { border-color: var(--accent); }
+.tab-page { display: flex; flex-direction: column; gap: 0.75rem; }
+.entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
+.entries > div:not(.thing) { display: grid; }
+.not-found { place-items: center; grid-template-columns: 1fr; min-height: 5rem; border-style: dashed; background: none; color: var(--soft); font: 700 2rem var(--title-font); }
+.pair { display: grid; width: 48px; }
+.pair svg:last-child:not(:first-child) { justify-self: end; margin-top: -4px; }
+.attacks { margin-top: 0.35rem; }
+
+/* Every tab has about the same height, so the window does not jump. */
+.help { display: flex; flex-direction: column; gap: 0.75rem; min-height: min(25rem, 60dvh); }
+.help ul { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.help-lines li { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 1rem; font-size: 1.15rem; line-height: 1.3; }
+.help .kinds { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.help .kinds li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
+.help .kinds li > span { flex-basis: 100%; color: var(--soft); }
+.help table { width: 100%; margin-top: 0.4rem; border-collapse: collapse; }
+.help th, .help td { padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.help thead th { color: var(--soft); }
+
+.settings { display: flex; flex-direction: column; gap: 0.75rem; }
+.settings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.settings legend { padding: 0 0 0.35rem; font: 700 1.15rem var(--title-font); }
+.settings .choice { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.settings .choice legend { float: left; width: 100%; }
+.settings .choice label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.25rem 0.75rem; border: 2px solid var(--line); border-radius: 6px; background: var(--raised); }
+.settings .choice label.on { border-color: var(--accent); }
+.volume { display: grid; grid-template-columns: 6rem 1fr; align-items: center; min-height: 44px; }
+.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
+.check small { display: block; }
+@media (max-width: 40rem) { .help th, .help td { padding: 0.35rem 0.15rem; } .help td .element { white-space: nowrap; font-size: 0.93em; } }

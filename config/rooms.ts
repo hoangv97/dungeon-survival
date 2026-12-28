@@ -1,0 +1,31 @@
+import type { Config } from '../src/engine/types.ts';
+
+/** Rooms on cards (RULE.md section 7). doors: 0 means 2 to 4. ratio: how often it is drawn, compared with the others. */
+export const rooms: Config['rooms'] = {
+  nave: { type: 'path', doors: 0, ratio: 20 },
+  brokenStair: { type: 'path', doors: 2, ratio: 4 },
+  monsterRoom: { type: 'threat', doors: 3, ratio: 15 },
+  swarmRoom: { type: 'threat', doors: 2, ratio: 6 },
+  eliteRoom: { type: 'threat', doors: 2, ratio: 4 },
+  minibossSanctum: { type: 'threat', doors: 2, ratio: 1 },
+  emberRest: { type: 'haven', doors: 2, ratio: 5 },
+  manaSpring: { type: 'haven', doors: 2, ratio: 4 },
+  quietChapel: { type: 'haven', doors: 2, ratio: 2 },
+  armory: { type: 'arsenal', doors: 1, ratio: 3 },
+  skillShrine: { type: 'arsenal', doors: 2, ratio: 4 },
+  charmReliquary: { type: 'arsenal', doors: 1, ratio: 2 },
+  elementForge: { type: 'arsenal', doors: 2, ratio: 3 },
+  nightPeddler: { type: 'market', doors: 2, ratio: 5 },
+  bloodBroker: { type: 'market', doors: 2, ratio: 2 },
+  gambler: { type: 'market', doors: 3, ratio: 2 },
+  strangerAtTheDoor: { type: 'fate', doors: 2, ratio: 3 },
+  crackedMirror: { type: 'fate', doors: 2, ratio: 3 },
+  sealedCoffin: { type: 'fate', doors: 2, ratio: 3 },
+  woundedKnight: { type: 'fate', doors: 2, ratio: 3 },
+  burningLibrary: { type: 'fate', doors: 2, ratio: 3 },
+  altarOfHaste: { type: 'rite', doors: 1, ratio: 2 },
+  hourglassRoom: { type: 'rite', doors: 2, ratio: 2 },
+  cursedThrone: { type: 'rite', doors: 1, ratio: 2 },
+  watchersEye: { type: 'omen', doors: 2, ratio: 3 },
+  boneOracle: { type: 'omen', doors: 3, ratio: 2 },
+};

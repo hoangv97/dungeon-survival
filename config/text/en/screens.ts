@@ -1,0 +1,161 @@
+import type { Config } from '../../../src/engine/types.ts';
+import { percent } from '../numbers.ts';
+
+/** Start screen and menus. */
+export const screens = {
+  continue: 'Continue',
+  continueNote: (hero: string, act: number) => `${hero}, act ${act}`,
+  newRun: 'New run',
+  compendium: 'Compendium',
+  howToPlay: 'How to play',
+  settings: 'Settings',
+  toStart: 'Back to start',
+  toStartNote: 'Your run is saved.',
+
+  // New run.
+  chooseHero: 'Choose a hero',
+  chooseDifficulty: 'Difficulty',
+  difficultyNote: {
+    easy: 'Enemies are weaker, and you have more energy.',
+    normal: 'As the game is meant to be.',
+    hard: 'Enemies are stronger, and you have less energy.',
+  },
+  begin: 'Begin',
+  startsWith: 'Starts with',
+  replaceTitle: 'Replace your run?',
+  replaceNote: 'Your saved run will be lost. The Compendium stays.',
+  replace: 'Start a new run',
+
+  // End of a run.
+  won: 'You survived',
+  wonNote: 'Every boss is dead. The doors are quiet.',
+  lost: 'You fell',
+  lostTo: (enemy: string) => `Defeated by: ${enemy}`,
+  lostNote: 'You keep every attack you have seen. Next time, you will know it.',
+  roomsEntered: 'Rooms entered',
+  fightsWon: 'Fights won',
+  bossesBeaten: 'Bosses beaten',
+  newEntries: 'New in the Compendium',
+  none: 'None',
+
+  // Compendium.
+  tabs: {
+    rooms: 'Rooms', grounds: 'Ground', elements: 'Elements', enemies: 'Enemies', bosses: 'Bosses', weapons: 'Weapons',
+    skills: 'Skills', charms: 'Charms', items: 'Consumables', trophies: 'Trophies', curses: 'Curses',
+  },
+  found: (found: number, all: number) => `Found: ${found} of ${all}`,
+  reactions: 'Reactions',
+  traits: 'Traits',
+  attacks: (known: number, all: number) => `Attacks you know: ${known} of ${all}`,
+  strongAgainst: (element: string) => `Strong against ${element}`,
+  style: {
+    blade: ({ combat: { styles: { blade } } }: Config) => `Tempo from 0 to ${blade.max}. Each main action and counterattack adds 1, and each level gives ${percent(blade.damage)} more damage. A hit that lands on you takes ${blade.lostWhenHit}.`,
+    staff: ({ combat: { styles: { staff } } }: Config) => `Each skill leaves a mote of its element, up to ${staff.max}. The next skill uses up all motes of other elements, for ${percent(staff.damage)} more damage each.`,
+    scythe: ({ combat: { styles: { scythe } } }: Config) => `Attacks and skills leave an omen on each enemy hit, up to ${scythe.max}. Reap takes them all for ${percent(scythe.reap)} power each.`,
+    bow: ({ combat: { styles: { bow }, shot } }: Config) => `Precision shots deal ${percent(bow.shot)} power, not ${percent(shot.power)}. Basic attacks deal ${percent(bow.attack)}.`,
+  },
+  mark: {
+    fire: ({ elements: { marks } }: Config) => `Mark: ${marks.fire.damage} damage each turn.`,
+    ice: ({ elements: { marks } }: Config) => `Mark: ${percent(marks.ice.slower)} slower.`,
+    lightning: ({ elements: { marks } }: Config) => `Mark: takes ${percent(marks.lightning.stagger)} more stagger.`,
+    poison: ({ elements: { marks } }: Config) => `Mark: ${marks.poison.damage} damage each turn.`,
+    arcane: ({ elements: { marks } }: Config) => `Mark: your skills against it cost ${marks.arcane.cheaper} MP less, but at least 1.`,
+    light: ({ elements: { marks } }: Config) => `Mark: precision shots deal ${percent(marks.light.shots)} more damage.`,
+    dark: ({ elements: { marks } }: Config) => `Mark: you heal ${percent(marks.dark.heal)} of the damage you deal to it.`,
+  },
+  reaction: {
+    blast: ({ elements: { reactions } }: Config) => `${percent(reactions.blast.power)} power as damage to all enemies.`,
+    shatter: ({ elements: { reactions } }: Config) => `${reactions.shatter.stagger} stagger.`,
+    steam: ({ elements: { reactions } }: Config) => `Its next attack has fewer hits: ${reactions.steam.fewerHits} less.`,
+    contagion: ({ elements: { reactions } }: Config) => `All enemies get a Poison mark, ${reactions.contagion.strength} times as strong.`,
+    wither: ({ elements: { reactions } }: Config) => `It deals ${percent(reactions.wither.share)} less damage. Turns: ${reactions.wither.turns}.`,
+    sunfire: ({ elements: { reactions } }: Config) => `You heal ${reactions.sunfire.heal} HP.`,
+    eclipse: ({ elements: { reactions } }: Config) => `${percent(reactions.eclipse.power)} power as damage, and ${reactions.eclipse.stagger} stagger.`,
+    echo: ({ elements: { reactions } }: Config) => `The other mark stays, ${percent(reactions.echo.stronger)} stronger and longer.`,
+  },
+  anyOther: 'any other',
+
+  // How to play.
+  help: {
+    run: {
+      title: 'The run',
+      lines: [
+        ({ run }: Config) => `Build a map door by door. Entering a room costs ${run.energy.enter} energy.`,
+        ({ run }: Config) => `After ${run.countdown[0]} new rooms the boss comes. Bring the element that beats it.`,
+        ({ run }: Config) => `Beat ${run.countdown.length} bosses to win. If you fall, the run is over.`,
+      ],
+    },
+    map: {
+      title: 'The map',
+      lines: [
+        ({ map }: Config) => `Press a glowing door, choose 1 of ${map.cards} cards and build. Then go in.`,
+        () => 'A tile is a reward for the room you build on it.',
+        ({ run }: Config) => `After ${run.ambushAfter} peaceful rooms in a row, enemies wait in the next one.`,
+      ],
+    },
+    fight: {
+      title: 'Fights',
+      lines: [
+        () => 'Shoot and use items first. An attack or a skill ends your turn.',
+        () => 'Fill the stagger bar, and the enemy loses a turn.',
+        () => 'Hit with 2 elements that fit to set off a reaction.',
+      ],
+    },
+    defence: {
+      title: 'Defending',
+      lines: [
+        () => 'Press when a hit is on the line.',
+        ({ combat: { parry } }: Config) => `Dodging is easier. A parry gives ${parry.mp} MP, and a whole parried combo strikes back.`,
+        () => 'Too hard? Settings has slower and untimed modes.',
+      ],
+    },
+  },
+  controls: 'Controls',
+  controlRows: { keyboard: 'Keyboard', touch: 'Touch' },
+  controlMap: 'Choose a place on the map',
+  controlMapKeys: 'Arrow keys, then Enter',
+  controlMapTouch: 'Tap, then tap again',
+  controlZoom: 'Size of the map',
+  controlZoomKeys: 'Plus and minus',
+  controlZoomTouch: 'Two fingers',
+  controlMenu: 'Fight menu',
+  controlMenuKeys: 'Up and down, Enter, Escape',
+  controlMenuTouch: 'Tap a command',
+  controlTarget: 'Choose an enemy',
+  controlTargetKeys: 'Left and right arrows',
+  controlTargetTouch: 'Tap it',
+  buttonLeft: 'Button on the left',
+  buttonRight: 'Button on the right',
+  elementTable: 'Elements',
+  tableEnemy: 'Enemy is',
+  tableBring: 'Bring',
+  tableAvoid: 'Avoid',
+
+  // Settings.
+  language: 'Language',
+  device: 'As on this device',
+  defence: 'Defence',
+  defenceNote: {
+    normal: 'Dodge and parry with timing.',
+    wide: (times: number) => `The time to press is ${times} times as long.`,
+    noTiming: 'Choose an answer for each hit, without hurry.',
+  },
+  defenceLater: 'Used from the next fight on.',
+  sound: 'Sound',
+  on: 'On',
+  off: 'Off',
+  effectsVolume: 'Effects',
+  musicVolume: 'Music',
+  display: 'Display',
+  lessMotion: 'Less motion',
+  lessMotionNote: 'No shaking or flying numbers. The timing stays the same.',
+  largeText: 'Large text',
+  hints: 'Hints',
+  hintsNote: 'A short note the first time you meet something new.',
+  save: 'Saved run',
+  deleteSave: 'Delete the saved run',
+  deleteTitle: 'Delete the saved run?',
+  deleteNote: 'This cannot be undone. The Compendium and the settings stay.',
+  delete: 'Delete',
+  noSave: 'There is no saved run',
+};

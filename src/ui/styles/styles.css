@@ -1,0 +1,20 @@
+/* What every art style shares. The values come from the style itself: see variablesOf in index.tsx. */
+.page { position: relative; isolation: isolate; overflow: clip; }
+.backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.style-defs { position: absolute; width: 0; height: 0; }
+.page h1, .page h2 { text-shadow: var(--title-shadow); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); }
+.page .button, .page .card { background: var(--button-background); border: var(--button-border); border-radius: var(--button-radius); box-shadow: var(--button-shadow); }
+.page .card { border-radius: var(--panel-radius); }
+.page .button.main, .page .card[aria-pressed='true'] { background: var(--main-background); border: var(--main-border); border-radius: var(--main-radius); box-shadow: var(--main-shadow); }
+.page .card[aria-pressed='true'] { border-radius: var(--panel-radius); }
+/* Soft text would be too weak on these. */
+.page .button.main small, .page .card[aria-pressed='true'] .note { color: var(--text); }
+.page .button[aria-disabled] { border-style: dashed; box-shadow: none; }
+.page .button:not([aria-disabled]):hover { filter: brightness(1.2); }
+.page .panel { background: var(--panel-background); border: var(--panel-border); border-radius: var(--panel-radius); box-shadow: var(--panel-shadow); }
+.countdown { overflow: visible; }
+.burst { animation: burst 0.45s ease-out both; }
+@keyframes burst { from { opacity: 0; transform: scale(0.3) rotate(-12deg); } 30% { opacity: 1; transform: scale(1.1); } to { opacity: var(--burst-end, 0); transform: scale(1); } }
+.door-open { animation: door 2.4s ease-in-out infinite; }
+@keyframes door { 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .burst, .door-open { animation: none; } }

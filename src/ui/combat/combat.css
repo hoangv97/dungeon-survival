@@ -1,0 +1,285 @@
+/* The combat screen, like old role-playing games: a field with the hero left and the enemies right, and windows below. */
+.combat { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0.4rem; height: 100dvh; max-width: 76rem; margin: 0 auto; padding: 0.4rem; }
+/* A double line around a dark window. */
+.window { min-width: 0; padding: 0.55rem 0.75rem; border: 2px solid var(--text); border-radius: 8px; background: linear-gradient(var(--raised), var(--panel)); box-shadow: 0 0 0 2px var(--void), inset 0 0 0 2px var(--panel), inset 0 0 0 3px var(--line); }
+.combat-top { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.75rem; }
+.combat-top .button { margin-left: auto; }
+.combat-top .note { white-space: nowrap; }
+.fight-ground { line-height: 0; }
+.order { display: flex; gap: 0.2rem; min-width: 0; overflow: hidden; }
+.order span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); }
+.order span:first-child { border: 2px solid var(--accent); }
+.order .you { background: var(--raised); }
+/* What happened, always 2 lines high so nothing jumps. */
+.message { grid-area: 2 / 1; display: flex; flex-direction: column; justify-content: flex-end; height: calc(2.6em + 1.1rem + 4px); overflow: hidden; line-height: 1.3; }
+.message p { margin: 0; overflow: hidden; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; animation: arrive 0.25s ease-out; }
+.message p:last-child { color: var(--text); font-weight: 700; }
+
+/* The field: a wall, and from the horizon on the floor where everyone stands. */
+.stage { grid-area: 3 / 1; --horizon: 42%; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 1rem; min-height: 0; padding: 0.5rem 1rem 1rem 2.5rem; overflow: hidden; border-radius: 8px;
+  background:
+    linear-gradient(transparent var(--horizon), var(--line) var(--horizon), transparent calc(var(--horizon) + 3px)),
+    linear-gradient(transparent var(--horizon), color-mix(in srgb, var(--floor, var(--soft)) 24%, var(--void)) var(--horizon), var(--void) 130%),
+    radial-gradient(circle at 50% var(--horizon), var(--raised), var(--void) 70%); }
+.scenery { position: absolute; inset: 0 0 calc(100% - var(--horizon)); display: grid; place-items: end center; overflow: hidden; opacity: 0.22; pointer-events: none; }
+.scenery svg { width: auto; height: 100%; }
+.enemies { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 0.5rem; min-width: 0; height: 100%; }
+.fighter { position: relative; flex: 0 1 15rem; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.fighter.boss { flex-basis: 26rem; }
+/* Not in one line, but one behind the other. */
+.of-2 .fighter:nth-child(1), .of-3 .fighter:nth-child(2) { margin-bottom: clamp(0rem, 9dvh, 6rem); }
+.fighter { transition: translate 0.25s ease-out; }
+.fighter.attacks { translate: -0.75rem 0; }
+.fighter.dead { opacity: 0; translate: 0 2rem; filter: grayscale(1); transition: opacity 0.7s 0.1s, translate 0.7s 0.1s ease-in; }
+.figure { position: relative; display: block; line-height: 0; }
+/* A shadow on the floor. */
+.figure::after { content: ''; position: absolute; inset: auto 12% -5%; z-index: -1; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, #000000b0, transparent); }
+.fighter, .hero-figure { isolation: isolate; }
+/* Everyone breathes, each at their own pace. */
+.figure svg { transform-origin: 50% 100%; animation: breathe 1.9s ease-in-out infinite alternate; }
+.fighter:nth-child(2) .figure svg { animation-duration: 2.3s; }
+.fighter:nth-child(3) .figure svg { animation-duration: 1.6s; }
+@keyframes breathe { to { transform: scale(0.992, 1.022); } }
+.fighter .figure svg { width: min(100%, 11rem, 22dvh); height: auto; }
+.fighter.boss .figure svg { width: min(100%, 21rem, 36dvh); }
+.fighter[aria-pressed='true']::before { content: '▼'; color: var(--accent); font-size: 1.5rem; line-height: 1; text-shadow: 0 0 4px #000, 0 2px 2px #000; animation: point 0.9s steps(2, jump-none) infinite; }
+@keyframes point { to { transform: translateY(6px); } }
+.weak-point::before { content: ''; position: absolute; inset: 22% 22%; z-index: 1; border: 3px dashed var(--accent); border-radius: 50%; animation: aim 6s linear infinite; }
+@keyframes aim { to { transform: rotate(360deg); } }
+.hero-figure { position: relative; margin-bottom: 2dvh; }
+.hero-figure .figure svg { width: min(12rem, 24dvh, 28vw); height: auto; }
+.hero-figure { transition: translate 0.2s ease-out; }
+.hero-figure.steps-out { translate: 1.25rem 0; }
+.hero-figure { z-index: 1; }
+
+/* Below: hero, commands, enemies. An attack takes the place of the last two. */
+.windows { grid-area: 4 / 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.4rem; height: min(17.5rem, 42dvh); }
+.windows > .window { overflow-y: auto; }
+.defending .turn { grid-column: span 2; }
+.defending .roster { display: none; }
+/* While the names have no window, they stand below the figures. */
+.plate { display: none; width: 100%; }
+.defending .plate { display: flex; flex-direction: column; gap: 0.25rem; }
+.defending .fighter .figure svg { width: min(100%, 9rem, 17dvh); }
+.defending .fighter.boss .figure svg { width: min(100%, 18rem, 27dvh); }
+.defending .boss .plate { max-width: 20rem; }
+.enemy-row { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; margin: 0 0 0.35rem; padding: 0.3rem 0.4rem 0.3rem 1.3rem; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; position: relative; }
+.enemy-row[aria-pressed='true'] { background: #ffffff12; }
+.enemy-row[aria-pressed='true']::before { content: '▶'; position: absolute; left: 0.2rem; top: 0.3rem; color: var(--accent); }
+.enemy-row.dead { opacity: 0.45; }
+.enemy-row .fighter-name { text-align: left; }
+.enemy-row .signs { justify-content: flex-start; }
+.of-3 .enemy-row { gap: 0.15rem; margin-bottom: 0.1rem; padding-block: 0.2rem; }
+.of-3 .enemy-row .bar { height: 1.15rem; }
+.of-3 .enemy-row .bar-text { font-size: 0.82rem; line-height: 1.05rem; }
+.fighter-name { font-weight: 700; line-height: 1.15; text-align: center; }
+.bar { position: relative; display: block; width: 100%; height: 1.35rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--void); }
+/* Dimmed, so the text on it stays readable. */
+.bar-fill, .bar-lost { position: absolute; inset: 0 auto 0 0; }
+.bar-fill { background: color-mix(in srgb, var(--full) 38%, var(--void)); transition: width 0.25s; }
+.bar-lost { background: color-mix(in srgb, var(--text) 45%, var(--void)); transition: width 0.45s 0.4s ease-in; }
+.bar-text { position: relative; display: block; overflow: hidden; font-size: 0.9rem; font-weight: 700; line-height: 1.3rem; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; font-size: 0.92rem; line-height: 1.25; }
+.signs svg { vertical-align: middle; }
+.hot { color: var(--accent); }
+.ending { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 3rem var(--title-font); text-shadow: var(--title-shadow), 0 2px 12px #000; animation: appear 0.4s ease-out; pointer-events: none; }
+
+.hero { display: flex; flex-direction: column; gap: 0.35rem; }
+.hero .fighter-name { font: 700 1.2rem/1.15 var(--title-font); text-align: left; }
+.hero .signs { justify-content: flex-start; }
+
+/* Numbers that fly up. The lines above say the same, so with less motion they are left out. */
+.pops { position: absolute; top: 20%; left: 0; right: 0; z-index: 3; display: grid; justify-items: center; pointer-events: none; }
+.pops b { grid-area: 1 / 1; font: 700 2rem var(--title-font); text-shadow: 0 0 6px #000, 0 2px 3px #000; animation: pop 1s ease-out both; }
+.pops b:nth-child(2n) { margin-left: 3.5rem; }
+.pops b:nth-child(3n) { margin-right: 3.5rem; }
+.pops .strong { color: var(--accent); font-size: 2.6rem; }
+.pops .weak { color: var(--soft); font-size: 1.5rem; }
+.pops .hurt { color: var(--danger); font-size: 2.3rem; }
+.pops .heal { color: var(--hp); }
+.pops .word { color: var(--accent); font-size: 1.5rem; animation-delay: 0.12s; }
+@keyframes pop { 0% { opacity: 0; transform: translateY(12px) scale(0.6); } 12%, 25% { opacity: 1; transform: translateY(0) scale(1.15); } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+/* Pushed away from the attacker for a moment, then shaking. */
+[data-move^='hurt'] { --push: 9px; animation: hurt 0.42s linear; }
+.hero-figure [data-move='hurt'] { --push: -9px; }
+[data-move='hurt-hard'] { --push: 22px; animation-duration: 0.6s; }
+@keyframes hurt { 0%, 22% { transform: translateX(var(--push)); filter: brightness(2.6); } 40% { transform: translateX(calc(var(--push) * -0.8)); } 60% { transform: translateX(calc(var(--push) * 0.55)); } 80% { transform: translateX(calc(var(--push) * -0.3)); } 100% { transform: none; } }
+[data-move='strike'] { animation: strike 0.25s ease-out; }
+@keyframes strike { 0%, 20% { transform: translateX(-34px) scale(1.06); } 100% { transform: none; } }
+/* An enemy crouches before it attacks. */
+.attacks .figure:not([data-move]) { transform-origin: 50% 100%; animation: crouch 0.5s ease-in-out; }
+@keyframes crouch { 45%, 70% { transform: translateX(8px) scale(1.05, 0.88); } }
+/* The hero runs to the enemies and back, or raises the weapon for a skill, or starts back from a shot. */
+[data-move='run'], [data-move='finale'] { animation: run 0.45s ease-out; }
+@keyframes run { 28%, 50% { transform: translateX(min(24vw, 17rem)) rotate(5deg); } }
+[data-move='cast'] { animation: cast 0.45s ease-out; }
+@keyframes cast { 30%, 60% { transform: translateY(-10px) scale(1.05); } }
+[data-move='shoot'] { animation: recoil 0.35s ease-out; }
+@keyframes recoil { 20% { transform: translateX(-14px) rotate(-3deg); } }
+/* A glow in the color of the element. */
+[data-move='cast']::before, [data-move='finale']::before { content: ''; position: absolute; inset: -12%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, var(--tint), transparent); opacity: 0; animation: glow 0.5s ease-out; }
+@keyframes glow { 30% { opacity: 0.8; transform: scale(1.1); } 0%, 100% { opacity: 0; transform: scale(0.5); } }
+.impact { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+.impact i { grid-area: 1 / 1; opacity: 0; }
+.spark { width: 6rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--text), var(--tint) 35%, transparent); animation: spark 0.35s ease-out; }
+.spark.big { width: 11rem; animation-duration: 0.5s; }
+.streak ~ .spark { animation-delay: 0.1s; }
+@keyframes spark { 0% { opacity: 1; transform: scale(0.2); } 100% { opacity: 0; transform: scale(1.15); } }
+.streak { width: 7rem; height: 5px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--tint) 60%, var(--text)); animation: streak 0.16s linear; }
+@keyframes streak { from { opacity: 1; transform: translateX(-42vw); } to { opacity: 1; transform: none; } }
+.blaze { position: absolute; inset: 0; z-index: 2; background: var(--text); opacity: 0; pointer-events: none; animation: blaze 0.4s ease-out; }
+@keyframes blaze { 15% { opacity: 0.45; } }
+.cheers .figure { animation: cheer 0.45s ease-out 2; }
+@keyframes cheer { 45% { transform: translateY(-18px) rotate(-5deg); } }
+.ending.won { animation: lands 0.5s ease-out; }
+@keyframes lands { from { opacity: 0; transform: scale(1.7); } 55% { opacity: 1; transform: scale(0.93); } 78% { transform: scale(1.04); } }
+[data-motion='less'] .pops, [data-motion='less'] .burst-at { display: none; }
+
+.actions h2 { font-size: 1.15rem; }
+.actions .note { margin: 0; font-size: 0.95rem; line-height: 1.25; }
+/* Two columns, read downwards like the arrow keys move. */
+.commands { columns: 2; column-gap: 0.5rem; margin-top: 0.4rem; }
+.command { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; break-inside: avoid; align-items: center; gap: 0 0.5rem; min-height: 44px; padding: 0.15rem 0.5rem 0.15rem 1.4rem; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; line-height: 1.15; text-align: left; }
+.command > span { font-weight: 700; }
+.command small { color: var(--soft); text-align: right; }
+.command .about { grid-column: 1 / -1; text-align: left; }
+.command[aria-disabled] { cursor: not-allowed; }
+.command[aria-disabled] > span { color: var(--soft); font-weight: 400; }
+.command:hover, .command:focus { background: #ffffff12; }
+.command:hover::before, .command:focus::before { content: '▶'; position: absolute; left: 0.3rem; color: var(--accent); }
+.commands:focus-within .command:not(:focus)::before { content: none; }
+.commands.forward { animation: page-forward 0.18s ease-out; }
+.commands.backward { animation: page-backward 0.18s ease-out; }
+@keyframes page-forward { from { opacity: 0; transform: translateX(28px); } }
+@keyframes page-backward { from { opacity: 0; transform: translateX(-28px); } }
+.act-options { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.act-options label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.actions .keys { margin: 0; }
+
+.defence { display: flex; flex-direction: column; gap: 0.3rem; min-height: 100%; }
+.defence p { margin: 0; text-align: center; }
+.attack-line { color: var(--soft); min-height: 30px; }
+.lane { position: relative; height: 92px; overflow: hidden; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); }
+.lane > * { position: absolute; }
+.lane .zone, .lane .line { top: 0; bottom: 0; }
+.lane .line { width: 4px; margin-left: -2px; background: var(--text); }
+.lane .zone.dodge { background: color-mix(in srgb, var(--mp) 18%, transparent); }
+.lane .zone.parry { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.lane .mark { top: 16px; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 64px; margin-left: -32px; }
+.lane .mark.done { opacity: 0.2; }
+.lane .mark .hit-shape { width: 34px; height: 34px; }
+.lane .mark .hit-shape.bar { width: 14px; }
+.burst-at { top: -4px; margin-left: -48px; pointer-events: none; }
+.ready { inset: 0; display: grid; place-items: center; background: #00000099; font: 700 1.6rem var(--title-font); }
+.flash { min-height: 1.5em; font-size: 1.2rem; font-weight: 700; }
+.flash.perfect { color: var(--accent); }
+.flash.good { color: var(--mp); }
+.flash.miss { color: var(--danger); }
+.defend { flex: 1; display: flex; gap: 0.75rem; padding: 3px; }
+.defend .button { flex: 1; min-height: 76px; font-size: 1.4rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.go-on { min-height: 110px; }
+.focus-hits { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem; }
+.focus fieldset { display: flex; gap: 0.35rem; min-width: 0; margin: 0; padding: 0.35rem; border: 1px solid var(--line); border-radius: 6px; }
+.focus fieldset label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; min-height: 44px; border-radius: 4px; background: var(--raised); }
+.focus fieldset label.on { outline: 2px solid var(--accent); }
+.focus fieldset label:has(:disabled) { opacity: 0.45; cursor: not-allowed; }
+
+.timing-check { display: flex; flex-direction: column; gap: 0.5rem; }
+.check-lane { position: relative; height: 52px; overflow: hidden; border: 2px solid var(--line); border-radius: 8px; background: var(--void); }
+.check-lane .line { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: var(--text); }
+.check-lane i { position: absolute; top: 12px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--accent); }
+.check-tap { min-height: 90px; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* The buttons to defend must never be out of sight. */
+.focus > .button { position: sticky; bottom: 0; z-index: 1; }
+
+/* Phones: the field, the hero, then the commands. Names stand beside the figures. */
+@media (max-width: 48rem) {
+  .combat { grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0.35rem; padding: 0.35rem; }
+  .combat-top { gap: 0.4rem; }
+  .order span { width: 30px; height: 30px; }
+  .order svg { width: 26px; height: 26px; }
+  .window { padding: 0.4rem 0.55rem; }
+  .message { height: calc(2.6em + 0.8rem + 4px); font-size: 0.95rem; }
+  .stage { gap: 0.25rem; padding: 0.35rem; }
+  .enemies { flex-direction: column; justify-content: space-evenly; align-items: stretch; gap: 0.15rem; }
+  .fighter, .fighter.boss { flex: 0 1 auto; flex-direction: row-reverse; min-height: 0; gap: 0.4rem; }
+  .of-2 .fighter:nth-child(1), .of-3 .fighter:nth-child(2) { margin: 0 1rem 0 0; }
+  .fighter .figure, .fighter.boss .figure { flex: none; }
+  .fighter .figure svg, .defending .fighter .figure svg { width: min(5.2rem, 10dvh); }
+  .fighter.boss { flex-direction: column; }
+  .fighter.boss .figure svg, .defending .fighter.boss .figure svg { width: min(50vw, 16dvh); }
+  .fighter[aria-pressed='true']::before { position: absolute; top: -0.3rem; right: calc(min(5.2rem, 10dvh) / 2 - 0.6rem); z-index: 2; font-size: 1.2rem; }
+  .fighter.boss[aria-pressed='true']::before { right: calc(50% - 0.6rem); }
+  .plate, .defending .plate { display: flex; flex: 1; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  .fighter.boss .plate { flex: none; }
+  .plate .fighter-name { font-size: 0.92rem; text-align: right; }
+  .plate .bar { height: 1.1rem; }
+  .plate .bar-text { font-size: 0.8rem; line-height: 1.02rem; }
+  .plate .signs { justify-content: flex-end; font-size: 0.82rem; line-height: 1.1; }
+  .hero-figure .figure svg { width: min(26vw, 15dvh); }
+  .hero-figure.steps-out { translate: 0.4rem 0; }
+  .windows { display: flex; flex-direction: column; height: auto; }
+  .roster { display: none; }
+  .windows > .window { overflow: visible; }
+  .hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.2rem 0.35rem; }
+  .impact { inset: 0 0 0 auto; width: min(5.2rem, 10dvh); }
+  .fighter.boss .impact { width: auto; left: 0; }
+  .spark { width: 4rem; }
+  .spark.big { width: 7rem; }
+  .hero > .fighter-name { display: none; }
+  .hero .bar-text { font-size: 0.82rem; }
+  .hero .signs { grid-column: 1 / -1; font-size: 0.86rem; }
+  .windows > .turn { max-height: 40dvh; overflow-y: auto; }
+  .stage:has(.of-3) ~ .windows > .turn { max-height: 34dvh; }
+  .combat.defending .windows > .turn { max-height: none; }
+  .combat.defending .windows > .turn:has(.focus) { max-height: 48dvh; }
+  /* The number stands below the name. */
+  .command { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 50px; padding-left: 1.2rem; }
+  .command small { text-align: left; line-height: 1.1; }
+  .command:hover::before, .command:focus::before { left: 0.15rem; }
+  .lane { height: 84px; }
+  .defend .button { min-height: 92px; }
+}
+/* Wide and low, such as a phone on its side: the windows stand beside the field. */
+@media (max-height: 30rem) and (min-width: 48.01rem), (max-height: 30rem) and (orientation: landscape) {
+  .combat { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  .combat-top { grid-column: 1 / -1; }
+  .message { height: calc(1.3em + 0.8rem + 4px); }
+  .message p:not(:last-child) { display: none; }
+  .windows { grid-area: 2 / 2 / 4 / 3; display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .roster { display: none; }
+  .hero { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.2rem 0.35rem; }
+  .hero > .fighter-name { display: none; }
+  .hero .signs { grid-column: 1 / -1; font-size: 0.86rem; }
+  .fighter[aria-pressed='true']::before { right: calc(min(5rem, 22dvh) / 2 - 0.6rem); }
+  .windows > .turn, .stage:has(.of-3) ~ .windows > .turn, .defending .windows > .turn, .defending .windows > .turn:has(.focus) { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+  .plate, .defending .plate { display: flex; flex-direction: column; gap: 0.15rem; }
+  .plate .bar { height: 1.05rem; }
+  .plate .bar-text { font-size: 0.78rem; line-height: 0.95rem; }
+  .plate .fighter-name, .plate .signs { font-size: 0.85rem; }
+  .fighter .figure svg, .defending .fighter .figure svg { width: min(100%, 5rem, 22dvh); }
+  .fighter.boss .figure svg, .defending .fighter.boss .figure svg { width: min(100%, 9rem, 34dvh); }
+  .hero-figure .figure svg { width: min(6rem, 30dvh); }
+  .lane { height: 72px; }
+  .defend .button { min-height: 72px; }
+  .attack-line { display: none; }
+}
+
+/* Fights appear softly. A boss is announced first. */
+.enemies { animation: from-right 0.45s 0.12s ease-out backwards; }
+.hero-figure { animation: from-left 0.45s 0.12s ease-out backwards; }
+@keyframes from-right { from { opacity: 0; transform: translateX(30%); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-110%); } }
+.sweep { position: fixed; inset: 0; z-index: 5; display: grid; overflow: hidden; pointer-events: none; }
+/* Out of sight, also without an animation. */
+.sweep i { background: #000; visibility: hidden; animation: sweep 0.42s ease-in; }
+.sweep i:nth-child(2n) { --to: -100%; }
+@keyframes sweep { from { visibility: visible; transform: none; } to { visibility: visible; transform: translateX(var(--to, 100%)); } }
+.arrival { display: grid; height: 100dvh; background: radial-gradient(circle at 50% 45%, var(--raised), #000 75%); animation: appear 0.5s ease-out; }
+.arrival button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 1rem; border: 0; outline: none; background: none; color: var(--text); font: 400 1.3rem var(--text-font); text-align: center; }
+.arrival svg { max-width: 80vw; height: auto; max-height: 50dvh; animation: loom 2.4s ease-out both; }
+.arrival .window { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 2rem; }
+.arrival strong { font: 700 clamp(2rem, 8vw, 3.6rem)/1.1 var(--title-font); text-shadow: var(--title-shadow); }
+.arrival small { font-size: 0.95rem; }
+@keyframes loom { from { opacity: 0; transform: scale(0.55); } 60% { opacity: 1; } to { transform: scale(1); } }

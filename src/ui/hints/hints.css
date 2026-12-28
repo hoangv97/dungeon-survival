@@ -1,0 +1,11 @@
+/* First-time hints, over the map or the enemies. */
+.hint { display: flex; align-items: center; gap: 0.75rem; max-width: 34rem; padding: 0.6rem 0.75rem; border-color: var(--accent); pointer-events: auto; animation: appear 0.3s ease-out; }
+.hint p, .map-messages .hint p { margin: 0; padding: 0; background: none; line-height: 1.3; }
+.hint .button { flex: none; }
+/* Over the lines that tell what happened, so every enemy stays visible. */
+.combat > .hint { grid-area: 2 / 1; align-self: start; z-index: 4; justify-content: space-between; max-width: none; min-height: 100%; }
+@media (max-width: 52rem) {
+  .map-messages:has(.hint) { right: 0.5rem; }
+  .hint { padding: 0.4rem 0.5rem; font-size: 0.98rem; }
+  .hint .button { padding: 0.3rem 0.6rem; }
+}
