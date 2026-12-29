@@ -1,6 +1,7 @@
 /** The course of a fight: whose turn starts, enemy attacks, and how it ends. */
 import { bossDef, enemyDef, isBoss, patternKey } from '../lookup.ts';
 import { onDied, onFightWon } from '../run/afterFight.ts';
+import { timingFor } from '../../shared/timing.ts';
 import type { Combo, Fighter, FightTurn, Pattern, Turn } from '../types.ts';
 import { enemyByKey, living, nextActor, orderOf, waitOf } from './clock.ts';
 import { round } from './damage.ts';
@@ -69,7 +70,7 @@ function nextCombo(turn: FightTurn, enemy: Fighter): Combo {
   const name = order[enemy.step % order.length]!;
   enemy.step += 1;
   const combo: Combo = {
-    by: enemy.key, pattern: patternKey(enemy.id, name), hits: patterns[name]!.hits.map((hit) => ({ ...hit, at: round(hit.at * cfg.timing.slower) })),
+    by: enemy.key, pattern: patternKey(enemy.id, name), hits: patterns[name]!.hits.map((hit) => ({ ...hit, at: round(hit.at * timingFor(cfg, enemy.id).slower) })),
     hidden: [], next: 0, answers: [], focus: cfg.combat.focus.perCombo,
   };
   callRules(turn, (rule, owner) => rule.comboStart?.(turn, owner, combo));

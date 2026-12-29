@@ -1,5 +1,5 @@
 import { isSecond, Picture } from '../drawings/Picture.tsx';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, hits, joined, onCircle, pathOf, ROOM_TINTS, shardsOf, tile, times, TURN, turned } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, joined, onCircle, pathOf, ROOM_TINTS, shardsOf, tile, times, TURN, turned } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
 const TINT = 'var(--tint, #7ef0ff)';
@@ -53,7 +53,6 @@ export const neon: ArtStyle = {
     fog: { fill: '#191428', edge: '#9484bd', dash: '18 10' },
     collapse: { fill: '#030106', edge: '#4a3a70' },
   },
-  hits: hits('#ffffff', '#ff6f8e', '#62d5ff'),
   button: { background: '#1b103399', border: '1.5px solid #8f6be0', radius: '999px', shadow: '0 0 10px #8f6be055, inset 0 0 12px #8f6be033' },
   mainButton: { background: '#3a0f3d', border: '1.5px solid #ff7ae0', radius: '999px', shadow: '0 0 18px #ff4fd888, inset 0 0 16px #ff4fd844' },
   panel: { background: '#110a22', border: '1.5px solid #62d5ff', radius: '14px', shadow: '0 0 16px #62d5ff44, inset 0 0 30px #62d5ff18' },

@@ -87,9 +87,9 @@ input[type='checkbox'], input[type='radio'] { width: 1.2rem; height: 1.2rem; fle
 .thing-acts > .button { flex: 1; }
 .thing-acts > p { flex-basis: 100%; }
 .hit-shape { display: inline-block; flex: none; width: 22px; height: 22px; vertical-align: middle; font-style: normal; text-align: center; }
-.hit-shape.circle { border-radius: 50%; }
-.hit-shape.diamond { transform: rotate(45deg) scale(0.82); }
-.hit-shape.bar { width: 9px; margin: 0 6.5px; border-radius: 3px; }
+.hit-shape.circle { border-radius: 50%; background: linear-gradient(90deg, var(--dodge) 50%, var(--parry) 50%); }
+.hit-shape.diamond { background: var(--dodge); transform: rotate(45deg) scale(0.82); }
+.hit-shape.bar { background: var(--parry); width: 9px; margin: 0 6.5px; border-radius: 3px; }
 .hit-shape.unknown { border: 2px dashed var(--soft); border-radius: 50%; color: var(--soft); font-weight: 700; line-height: 18px; }
 /* The last hit is at 100%, so there must be room for it. */
 .hit-line { display: inline-block; position: relative; width: 11rem; max-width: 100%; height: 26px; margin: 2px 24px 2px 0; border-bottom: 2px solid var(--line); vertical-align: middle; }

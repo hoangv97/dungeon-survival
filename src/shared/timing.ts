@@ -1,5 +1,5 @@
 /** Judging a press. Used by the test arena and the combat screen, so both feel the same. */
-import type { Config, DefenceMode, TimingResult } from '../engine/types.ts';
+import type { Config, DefenceMode, FighterId, TimingResult } from '../engine/types.ts';
 
 export interface Windows {
   /** Milliseconds before and after the hit. */
@@ -12,6 +12,15 @@ export function judge(pressTime: number, hitTime: number, windows: Windows): Tim
   const off = Math.abs(pressTime - hitTime);
   if (off <= windows.perfect) return 'perfect';
   return off <= windows.good ? 'good' : 'miss';
+}
+
+/** config/timing.ts as it is against this enemy: how slow its attacks are, and how long the player can press. */
+export function timingFor(cfg: Config, id: FighterId): Config['timing'] {
+  const { timing } = cfg;
+  const { slower, window } = { ...cfg.enemies, ...cfg.bosses }[id]!;
+  const times = timing.windowTimes * window;
+  const scaled = ({ perfect, good }: Windows): Windows => ({ perfect: perfect * times, good: good * times });
+  return { ...timing, slower: timing.slower * slower, dodge: scaled(timing.dodge), parry: scaled(timing.parry) };
 }
 
 /** The windows for an answer. Without timing the screen does not call this: every answer counts as "good". */

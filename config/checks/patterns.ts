@@ -1,6 +1,16 @@
-import type { Config, Pattern } from '../../src/engine/types.ts';
+import type { Config, Pattern, AttackTiming } from '../../src/engine/types.ts';
 import { HIT_KINDS } from '../../src/engine/ids.ts';
 import type { Reporter } from './tools.ts';
+
+/** Its attacks are never too fast to react to, and there is time to press. */
+export function checkAttackTiming(r: Reporter, path: string, { slower, window }: AttackTiming, timing: Config['timing']): void {
+  r.positive(`${path}.slower`, slower);
+  r.positive(`${path}.window`, window);
+  const { firstHitAfter, betweenHits, least } = timing;
+  const needed = Math.max(least.first / firstHitAfter, least.between / betweenHits) / timing.slower;
+  // Rounded, because 1.8 × 1.05 is not exactly that for a computer.
+  if (slower < needed - 1e-9) r.add(`${path}.slower`, `must be at least ${needed.toFixed(2)}, or its hits come too fast (timing.least), but is ${slower}`);
+}
 
 /** Every pattern can be answered in time, and every list names patterns that exist. */
 export function checkPatterns(

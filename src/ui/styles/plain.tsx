@@ -1,5 +1,5 @@
 import { isSecond, Picture } from '../drawings/Picture.tsx';
-import { BossFrame, Burst, doorAt, FONTS, hits, ROOM_TINTS, wallsOf } from './parts.tsx';
+import { BossFrame, Burst, doorAt, FONTS, ROOM_TINTS, wallsOf } from './parts.tsx';
 import type { ArtStyle } from './types.ts';
 
 const HALF = 58;
@@ -32,7 +32,6 @@ export const plain: ArtStyle = {
     fog: { fill: '#2b2b33', edge: '#b3abc6', dash: '16 10' },
     collapse: { fill: '#08070a', edge: '#57516a' },
   },
-  hits: hits('#ece8f4', '#ff8a7a', '#8fb4ff'),
   button: { background: '#262331', border: '2px solid #57516a', radius: '6px', shadow: 'none' },
   mainButton: { background: '#262331', border: '2px solid #e0ad4f', radius: '6px', shadow: 'none' },
   panel: { background: '#1a1822', border: '2px solid #57516a', radius: '8px', shadow: 'none' },

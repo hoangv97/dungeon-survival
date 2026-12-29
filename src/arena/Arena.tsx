@@ -9,6 +9,7 @@ import { DEFENCE_MODES, ELEMENTS, WEAPON_STYLES } from '../engine/ids.ts';
 import { applyAction } from '../engine/reducer.ts';
 import type { ActorKey, Answer, Action, Config, Fighter, GameEvent, GameState } from '../engine/types.ts';
 import type { Judged } from '../shared/comboJudge.ts';
+import { timingFor } from '../shared/timing.ts';
 import { Button, Counter } from '../ui/kit/index.tsx';
 import { ComboLane } from './ComboLane.tsx';
 import { FocusPanel } from './FocusPanel.tsx';
@@ -208,7 +209,7 @@ function Practice({ setup, onAgain, onLeave }: { setup: Setup; onAgain: () => vo
       <p key={flash.id} class={`flash ${flash.kind}`} role="status">{flash.text || ' '}</p>
 
       {combo && fight.defence !== 'noTiming' && (
-        <ComboLane key={comboId} combo={combo} mode={fight.defence} timing={cfg.timing} onJudged={onJudged} onLanded={onLanded} />
+        <ComboLane key={comboId} combo={combo} mode={fight.defence} timing={timingFor(cfg, fight.enemies.find(({ key }) => key === combo.by)!.id)} onJudged={onJudged} onLanded={onLanded} />
       )}
       {combo && fight.defence === 'noTiming' && <FocusPanel key={comboId} combo={combo} focus={cfg.combat.focus} onDone={onFocus} />}
       {!combo && (

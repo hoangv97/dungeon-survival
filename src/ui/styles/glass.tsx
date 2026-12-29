@@ -1,6 +1,6 @@
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
 import type { BossId } from '../../engine/types.ts';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, hits, joined, mix, petal, ROOM_TINTS, shardsOf, tile, times, turned, wallsOf } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, joined, mix, petal, ROOM_TINTS, shardsOf, tile, times, turned, wallsOf } from './parts.tsx';
 import type { Point } from './parts.tsx';
 import type { ArtStyle, Looks, RoomFrameProps } from './types.ts';
 
@@ -119,7 +119,6 @@ export const glass: ArtStyle = {
     fog: { fill: '#262a3a', edge: '#8d93ad', dash: '4 9' },
     collapse: { fill: '#1b1d2a', edge: '#5b5f78' },
   },
-  hits: hits('#ffffff', '#ff7a5e', '#86b6ff'),
   button: { background: 'linear-gradient(160deg, #272a48, #171829)', border: '2px solid #4c4f66', radius: '4px', shadow: '0 0 0 3px #050507, inset 0 1px 0 #ffffff22' },
   mainButton: { background: 'linear-gradient(160deg, #6b3a10, #33180a)', border: '2px solid #ffcf5a', radius: '4px', shadow: '0 0 0 3px #050507, 0 0 18px #ffb84055' },
   panel: { background: '#12131f', border: '2px solid #4c4f66', radius: '18px 18px 4px 4px', shadow: '0 0 0 4px #050507, inset 0 0 40px #3b3f8c33' },

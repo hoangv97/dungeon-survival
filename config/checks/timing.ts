@@ -9,6 +9,7 @@ export const checkTiming: Check = ({ timing }) => {
   }
   if (!(timing.slower >= 1)) r.add('timing.slower', `must be at least 1, or hits come too close together, but is ${timing.slower}`);
   if (timing.wideTimes < 1) r.add('timing.wideTimes', `must be at least 1, but is ${timing.wideTimes}`);
+  r.positive('timing.windowTimes', timing.windowTimes);
   r.positive('timing.firstHitAfter', timing.firstHitAfter);
   r.positive('timing.betweenHits', timing.betweenHits);
   r.notNegative('timing.ready', timing.ready);

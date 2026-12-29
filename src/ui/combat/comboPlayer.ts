@@ -31,6 +31,8 @@ interface Options {
 export interface ComboPlayer {
   /** "time" is that of the input event. */
   press(answer: 'dodge' | 'parry', time: number): void;
+  /** The hit that a press now would be in time for, or null. */
+  inTime(answer: 'dodge' | 'parry', now: number): number | null;
   /** Once per frame. */
   frame(now: number): void;
   /** Before a break: answers that were given count, also when their hit has not landed yet. */
@@ -48,6 +50,7 @@ export function comboPlayer({ hits, first, startedAt, mode, timing, delay, onJud
   };
   return {
     press: (answer, time) => add(judge.press(answer, time - delay)),
+    inTime: (answer, now) => judge.peek(answer, now - delay),
     frame(now) {
       add(judge.pass(now - delay));
       while (waiting[0] && waiting[0].at <= now) onLanded(waiting.shift()!);

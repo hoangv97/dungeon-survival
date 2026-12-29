@@ -81,8 +81,8 @@ export interface ArtStyle {
   /** How strongly pictures of rooms on the map show, from 0 to 1. "tint" gives all of them one color. */
   roomPicture?: { opacity: number; tint?: string };
   ground: Record<GroundKind, { fill: string; edge: string; dash?: string }>;
-  /** A shape for each kind, so color is never the only sign. */
-  hits: Record<HitKind, { color: string; shape: 'circle' | 'diamond' | 'bar' }>;
+  /** The colors of the two answers to an attack: a blue and a gold. Missing means "mp" and "energy" of this style. */
+  answers?: { dodge: string; parry: string };
   button: Surface;
   mainButton: Surface;
   panel: Surface;

@@ -1,5 +1,5 @@
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, FONTS, hits, joined, rough, shardsOf, tile, times, turned } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, FONTS, joined, rough, shardsOf, tile, times, turned } from './parts.tsx';
 import type { Point } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
@@ -43,7 +43,6 @@ export const abyss: ArtStyle = {
     fog: { fill: '#122a31', edge: '#6d989c', dash: '20 12' },
     collapse: { fill: '#010406', edge: '#1f4a55' },
   },
-  hits: hits('#eafffb', '#ff8c78', '#74c8f0'),
   button: { background: 'linear-gradient(#103543, #081d26)', border: '1px solid #2c7482', radius: '16px 16px 20px 20px', shadow: 'inset 0 -10px 20px #020a0f88' },
   mainButton: { background: 'radial-gradient(90% 140% at 50% 0%, #7a5220, #1c1d1a)', border: '1px solid #ffc46a', radius: '16px 16px 20px 20px', shadow: '0 0 26px #ffc46a33' },
   panel: { background: 'linear-gradient(#0a222c, #051118)', border: '1px solid #1f5663', radius: '26px', shadow: '0 20px 50px #000a' },

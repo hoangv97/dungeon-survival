@@ -17,6 +17,8 @@ import { Actions } from './Actions.tsx';
 import { Defence } from './Defence.tsx';
 import { EnemyFigure, EnemyRow, HeroFigure, HeroStatus, Order } from './Fighters.tsx';
 import type { HeroMove, Shown } from './Fighters.tsx';
+import { Verdict } from './Ring.tsx';
+import type { Shown as Answered } from './Ring.tsx';
 import { linesOf, namesOf, popsOf } from './feed.ts';
 import type { HeroAct } from './feed.ts';
 import { Focus } from './Focus.tsx';
@@ -26,6 +28,8 @@ const LINES = 2;
 const STRIPES = 6;
 /** Longer than the numbers fly. */
 const POP_TIME = 1250;
+/** How long the worth of an answer stays. */
+const VERDICT_TIME = 900;
 
 export type Ending = 'won' | 'lost' | 'fled';
 
@@ -33,6 +37,8 @@ const MOVES: Record<HeroAct, HeroMove['kind']> = { attack: 'run', reap: 'run', c
 /** What the hero visibly does in these events, or null. */
 function moveIn(events: GameEvent[]): Omit<HeroMove, 'id'> | null {
   if (events.some((event) => event.type === 'hitAnswered' && event.damage > 0)) return { kind: 'hurt' };
+  const answered = events.find((event) => event.type === 'hitAnswered');
+  if (answered && answered.result !== 'miss' && (answered.answer === 'dodge' || answered.answer === 'parry')) return { kind: answered.answer };
   const acted = events.find((event) => event.type === 'heroActed');
   return acted ? { kind: MOVES[acted.action], element: acted.element } : null;
 }
@@ -83,7 +89,8 @@ export function CombatScreen({ state, fight, events, ending, onLeave }: Props) {
   const [target, setTarget] = useState(0);
   const [menu, setMenu] = useState(false);
   const covered = useContext(Paused);
-  const [strikes, setStrikes] = useState(0);
+  const field = useRef<HTMLDivElement>(null);
+  const [verdict, setVerdict] = useState<Answered | null>(null);
   const { lines, pops, move } = useFeed(fight, events);
   const hint = useHint(ending ? null : state);
   const nameOf = namesOf(t, fight.enemies);
@@ -94,6 +101,13 @@ export function CombatScreen({ state, fight, events, ending, onLeave }: Props) {
   const known = !!combo && state.learned.includes(combo.pattern);
   const comboId = combo && `${fight.round} ${fight.clock} ${combo.by}`;
   const { room } = state.map.rooms[state.map.player]!;
+
+  useEffect(() => {
+    if (!verdict) return;
+    const timer = setTimeout(() => setVerdict(null), VERDICT_TIME);
+    return () => clearTimeout(timer);
+  }, [verdict]);
+  const timed = !!combo && fight.defence !== 'noTiming';
 
   useEffect(() => {
     if (combo || ending) return;
@@ -108,7 +122,7 @@ export function CombatScreen({ state, fight, events, ending, onLeave }: Props) {
   });
 
   return (
-    <main class={`combat${ending ? ' over' : ''}${combo ? ' defending' : ''}`}>
+    <main class={`combat${ending ? ' over' : ''}${combo ? ' defending' : ''}${timed ? ' timed' : ''}`}>
       <h1 class="only-spoken">{t.combat.title}</h1>
       <header class="combat-top">
         <Order fight={fight} hero={state.hero} nameOf={nameOf} />
@@ -117,13 +131,13 @@ export function CombatScreen({ state, fight, events, ending, onLeave }: Props) {
         <Button onClick={() => setMenu(true)}>{t.common.menu}</Button>
       </header>
       <div class="window message" role="log">{lines.map(({ id, text }) => <p key={id}>{text}</p>)}</div>
-      <div class="stage" style={ground?.kind === 'element' ? { '--floor': colorOf(ground.element) } : undefined}>
+      <div class="stage" ref={field} style={ground?.kind === 'element' ? { '--floor': colorOf(ground.element) } : undefined}>
         <div class="scenery" aria-hidden="true">{room && <Drawing id={room} size={300} tint="var(--soft)" />}</div>
         <HeroFigure hero={state.hero} element={ending ? undefined : fight.hero.status?.element} move={move} ready={!combo && !ending} won={ending === 'won'} pops={pops.filter(({ where }) => where === 'hero')} />
         <div class={`enemies of-${fight.enemies.length}`} role="group" aria-label={t.combat.target}>
           {fight.enemies.map((enemy) => (
             <EnemyFigure
-              key={enemy.key} enemy={enemy} name={nameOf(enemy.key)} aimed={enemy === aim && !combo && !ending} attacking={attacker === enemy} strikes={strikes}
+              key={enemy.key} enemy={enemy} name={nameOf(enemy.key)} aimed={enemy === aim && !combo && !ending} attacking={attacker === enemy}
               pops={pops.filter(({ where }) => where === enemy.key)} onAim={() => setTarget(enemy.key)}
             />
           ))}
@@ -138,12 +152,13 @@ export function CombatScreen({ state, fight, events, ending, onLeave }: Props) {
           {ending ? null
             : !combo ? <Actions key={fight.round} state={state} fight={fight} aim={aim} quiet={menu} />
               : fight.defence === 'noTiming' ? <Focus key={comboId} combo={combo} known={known} />
-                : <Defence key={comboId} combo={combo} mode={fight.defence} known={known} fades={!!attacker?.data[FADED]} stopped={covered || menu || !!hint.id} onStrike={() => setStrikes((n) => n + 1)} />}
+                : <Defence key={comboId} combo={combo} by={attacker!.id} field={field} mode={fight.defence} known={known} fades={!!attacker?.data[FADED]} stopped={covered || menu || !!hint.id} onVerdict={(shown) => setVerdict((before) => ({ ...shown, id: (before?.id ?? 0) + 1 }))} />}
         </div>
         <div class={`window roster of-${fight.enemies.length}`} role="group" aria-label={t.map.enemies}>
           {fight.enemies.map((enemy) => <EnemyRow key={enemy.key} enemy={enemy} name={nameOf(enemy.key)} aimed={enemy === aim} onAim={() => setTarget(enemy.key)} />)}
         </div>
       </div>
+      {verdict && <Verdict key={verdict.id} shown={verdict} />}
       {/* The map is swept away in stripes. */}
       <div class="sweep" aria-hidden="true">{Array.from({ length: STRIPES }, (_, i) => <i key={i} />)}</div>
       {menu && <RunMenu onClose={() => setMenu(false)} onLeave={onLeave} />}

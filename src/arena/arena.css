@@ -17,14 +17,12 @@
 .lane > span { position: absolute; }
 .lane .line { top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--text); }
 .lane .zone { top: 0; bottom: 0; }
-.lane .zone.dodge { background: color-mix(in srgb, var(--mp) 18%, transparent); }
-.lane .zone.parry { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.lane .zone.dodge { background: color-mix(in srgb, var(--dodge) 18%, transparent); }
+.lane .zone.parry { background: color-mix(in srgb, var(--parry) 35%, transparent); }
 .lane .hit { top: 18px; width: 60px; margin-left: -30px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .lane .hit.done { opacity: 0.25; }
-.lane i { width: 34px; height: 34px; }
-.lane i.circle { border-radius: 50%; }
-.lane i.diamond { transform: rotate(45deg) scale(0.85); }
-.lane i.bar { width: 14px; height: 40px; margin: -3px 0; border-radius: 4px; }
+.lane .hit-shape { width: 34px; height: 34px; }
+.lane .hit-shape.bar { width: 14px; }
 .defend { display: flex; gap: 1rem; }
 .defend .button { flex: 1; min-height: 110px; font-size: 1.4rem; touch-action: none; user-select: none; -webkit-user-select: none; }
 .focus { display: flex; flex-direction: column; gap: 0.75rem; }

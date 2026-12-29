@@ -92,12 +92,10 @@ export const EnemyRow = ({ enemy, name, aimed, onAim }: RowProps) => (
 
 interface EnemyProps extends RowProps {
   attacking: boolean;
-  /** Changes with every hit of this enemy that lands, to show it. */
-  strikes: number;
   pops: Shown[];
 }
 /** An enemy on the field. The status below it only shows while the window with the names does not: see combat.css. */
-export function EnemyFigure({ enemy, name, aimed, attacking, strikes, pops, onAim }: EnemyProps) {
+export function EnemyFigure({ enemy, name, aimed, attacking, pops, onAim }: EnemyProps) {
   const { BossPicture } = useStyle();
   const { hp, maxHp, element } = enemy;
   const tint = colorOf(element);
@@ -106,12 +104,15 @@ export function EnemyFigure({ enemy, name, aimed, attacking, strikes, pops, onAi
   const boss = isBoss(enemy.id);
   return (
     <button type="button" class={`fighter${hp <= 0 ? ' dead' : ''}${attacking ? ' attacks' : ''}${boss ? ' boss' : ''}`} tabIndex={-1} disabled={hp <= 0} aria-pressed={aimed} onClick={onAim}>
-      <span class={enemy.weakPointOpen && hp > 0 ? 'figure weak-point' : 'figure'} key={`${attacking ? strikes : 0} ${hurt ?? ''}`} style={{ '--wait': hit?.wait ?? 0 }} data-move={hit ? (hit.by === 'finale' ? 'hurt-hard' : 'hurt') : attacking && strikes > 0 ? 'strike' : undefined}>
+      {/* "place" stays where the enemy stands. An attack moves what is in it: see Defence.tsx. */}
+      <span class="place"><span class="mover">
+      <span class={enemy.weakPointOpen && hp > 0 ? 'figure weak-point' : 'figure'} key={hurt ?? ''} style={{ '--wait': hit?.wait ?? 0 }} data-move={hit ? (hit.by === 'finale' ? 'hurt-hard' : 'hurt') : undefined}>
         {isBoss(enemy.id) ? <BossPicture boss={enemy.id} share={hp / maxHp} size={220} tint={tint} /> : <Drawing id={enemy.id} size={140} tint={tint} />}
         {hp > 0 && enemy.mark && !enemy.frozen && <ElementOn element={enemy.mark.element} stacks={enemy.mark.stacks} />}
         {hp > 0 && enemy.frozen && <Frozen />}
         {hp > 0 && enemy.blinded && <Blind />}
       </span>
+      </span></span>
       {hit && (
         <span class="impact" key={hit.id} aria-hidden="true" style={{ '--wait': hit.wait ?? 0, '--tint': hit.element ? colorOf(hit.element) : 'var(--text)' }}>
           {hit.by === 'shoot' && <i class="streak" />}<i class={hit.by && hit.by !== 'attack' ? 'spark big' : 'spark'} />
@@ -124,7 +125,7 @@ export function EnemyFigure({ enemy, name, aimed, attacking, strikes, pops, onAi
 }
 
 /** What the hero did last. A new id plays it again. */
-export interface HeroMove { kind: 'hurt' | 'run' | 'cast' | 'shoot' | 'finale'; element?: Element; id: number }
+export interface HeroMove { kind: 'hurt' | 'dodge' | 'parry' | 'run' | 'cast' | 'shoot' | 'finale'; element?: Element; id: number }
 
 export const HeroFigure = ({ hero, element, move, ready, won, pops }: { hero: SeenState['hero']; /** An effect on them. */ element?: Element; move: HeroMove | null; ready: boolean; won: boolean; pops: Shown[] }) => (
   <div class={`hero-figure${ready ? ' steps-out' : ''}${won ? ' cheers' : ''}`}>

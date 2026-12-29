@@ -7,8 +7,9 @@ import { enemiesRules } from '../../src/engine/combat/rules/enemies.ts';
 import { bossesRules } from '../../src/engine/combat/rules/bosses.ts';
 import { BOSSES, ELITES, ENEMIES, MINIBOSSES, MONSTERS } from '../../src/engine/ids.ts';
 import { newRun } from '../../src/engine/run/newRun.ts';
-import type { EnemyId, Ground, Hit } from '../../src/engine/types.ts';
+import type { EnemyId, FighterId, Ground, Hit } from '../../src/engine/types.ts';
 import { comboJudge } from '../../src/shared/comboJudge.ts';
+import { timingFor } from '../../src/shared/timing.ts';
 
 const cfg = configFor('normal');
 const state = newRun({ seed: 'choose', hero: 'duelist', difficulty: 'normal', defence: 'normal', learned: [] }, cfg);
@@ -46,11 +47,12 @@ describe('everyone', () => {
   });
 
   it('can be survived without damage in Normal and Wide mode', () => {
-    const all: [string, Hit[]][] = [...Object.entries(cfg.enemies), ...Object.entries(cfg.bosses)]
-      .flatMap(([id, { patterns }]) => Object.entries(patterns).map(([name, { hits }]): [string, Hit[]] => [`${id}.${name}`, hits]));
-    for (const mode of ['normal', 'wide'] as const) for (const [name, written] of all) {
-      const hits = written.map((hit) => ({ ...hit, at: hit.at * cfg.timing.slower }));
-      const judge = comboJudge(hits, 0, 0, mode, cfg.timing);
+    const all: [FighterId, string, Hit[]][] = [...Object.entries(cfg.enemies), ...Object.entries(cfg.bosses)]
+      .flatMap(([id, { patterns }]) => Object.entries(patterns).map(([name, { hits }]): [FighterId, string, Hit[]] => [id as FighterId, `${id}.${name}`, hits]));
+    for (const mode of ['normal', 'wide'] as const) for (const [id, name, written] of all) {
+      const timing = timingFor(cfg, id);
+      const hits = written.map((hit) => ({ ...hit, at: hit.at * timing.slower }));
+      const judge = comboJudge(hits, 0, 0, mode, timing);
       const answers = hits.flatMap(({ kind, at }) => judge.press(canAnswer(kind, 'dodge') ? 'dodge' : 'parry', at));
       expect(answers.map(({ result }) => result), `${name} ${mode}`).toEqual(hits.map(() => 'perfect'));
       expect(hits.every(({ kind }) => canAnswer(kind, 'dodge') || canAnswer(kind, 'parry'))).toBe(true);

@@ -1,5 +1,5 @@
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, hits, joined, onCircle, pathOf, ROOM_TINTS, shardsOf, tile, times, TURN, turned } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, joined, onCircle, pathOf, ROOM_TINTS, shardsOf, tile, times, TURN, turned } from './parts.tsx';
 import type { Point } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
@@ -49,7 +49,6 @@ export const kintsugi: ArtStyle = {
     fog: { fill: '#2a2d32', edge: '#92969c', dash: '18 10' },
     collapse: { fill: '#030304', edge: '#474b54' },
   },
-  hits: hits('#fbf6e8', '#f28b7a', '#93bde2'),
   button: { background: 'linear-gradient(155deg, #2c3037, #181a1f)', border: '1px solid #4e535d', radius: '14px 9px 16px 8px', shadow: 'inset 0 1px 0 #ffffff22, 0 4px 12px #0009' },
   mainButton: { background: 'linear-gradient(155deg, #3d3a33, #23221f)', border: '2px solid #e6b650', radius: '14px 9px 16px 8px', shadow: 'inset 0 1px 0 #ffffff22, 0 4px 12px #0009' },
   panel: { background: 'linear-gradient(155deg, #1d2025, #121316)', border: '1px solid #4e535d', radius: '26px 14px 30px 16px', shadow: 'inset 0 1px 0 #ffffff1c, 0 10px 34px #000a' },

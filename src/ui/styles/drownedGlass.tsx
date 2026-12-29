@@ -1,4 +1,4 @@
-import { Backdrop, BossFrame, Burst, colors, Dial, doorAt, elements, hits } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, colors, Dial, doorAt, elements } from './parts.tsx';
 import { glass, GlassBoss, GlassDefs, GlassRoom, Rose, WindowFrame } from './glass.tsx';
 import type { ArtStyle } from './types.ts';
 
@@ -19,7 +19,6 @@ export const drownedGlass: ArtStyle = {
     fog: { fill: '#17313a', edge: '#7fa9ab', dash: '18 10' },
     collapse: { fill: '#010506', edge: '#2a5f69' },
   },
-  hits: hits('#effff9', '#ff907c', '#7ecbff'),
   button: { background: 'linear-gradient(160deg, #15404b, #0a2028)', border: '2px solid #2a5f69', radius: '4px 4px 14px 14px', shadow: '0 0 0 3px #02080b, inset 0 -12px 18px #02080b88' },
   mainButton: { background: 'linear-gradient(160deg, #1c6b5c, #0b2c2c)', border: '2px solid #8ff0cf', radius: '4px 4px 14px 14px', shadow: '0 0 0 3px #02080b, 0 0 20px #8ff0cf44' },
   panel: { background: 'linear-gradient(#0b2530, #06141a)', border: '2px solid #2a5f69', radius: '22px 22px 4px 4px', shadow: '0 0 0 4px #02080b' },

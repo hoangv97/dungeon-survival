@@ -31,10 +31,6 @@ export const FONTS = {
   plain: { title: "'Alegreya Sans', system-ui, sans-serif", text: "'Alegreya Sans', system-ui, sans-serif" },
 };
 
-/** Quick, Heavy and Sweep always have these shapes, so they are the same to learn in every style. */
-export const hits = (quick: string, heavy: string, sweep: string): ArtStyle['hits'] =>
-  ({ quick: { color: quick, shape: 'circle' }, heavy: { color: heavy, shape: 'diamond' }, sweep: { color: sweep, shape: 'bar' } });
-
 /** Element symbols filled with their own color. */
 export const elementLook = (edge: string): Record<LayerName, LayerLook> => ({
   shape: { fill: 'var(--tint, var(--text))', stroke: edge, strokeWidth: 1.4 },

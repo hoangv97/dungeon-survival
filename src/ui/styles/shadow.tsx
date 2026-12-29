@@ -1,5 +1,5 @@
 import { isSecond, Picture } from '../drawings/Picture.tsx';
-import { Backdrop, BossFrame, Burst, colors, Dial, doorAt, elementLook, elements, FONTS, hits, ROOM_TINTS, times, turned } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, colors, Dial, doorAt, elementLook, elements, FONTS, ROOM_TINTS, times, turned } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
 const BLACK = '#0b0503';
@@ -47,7 +47,6 @@ export const shadow: ArtStyle = {
     fog: { fill: '#3a2a1f', edge: '#b0916f', dash: '18 10' },
     collapse: { fill: '#060302', edge: '#5a3820' },
   },
-  hits: hits('#fff2cf', '#ff8a6a', '#9fc8e6'),
   button: { background: 'linear-gradient(#4a2814, #2b150b)', border: '1px solid #9a6434', radius: '10px', shadow: '0 4px 14px #000a' },
   mainButton: { background: 'radial-gradient(110% 160% at 50% 110%, #94501a, #4a1f0c 75%)', border: '1px solid #ffcf85', radius: '10px', shadow: '0 0 24px #ffb95e44' },
   panel: { background: 'radial-gradient(120% 120% at 50% 100%, #4a2512, #1d0e08 75%)', border: '6px solid #3d0f0c', radius: '4px 4px 10px 10px', shadow: '0 0 0 1px #80502c, 0 10px 40px #000c' },

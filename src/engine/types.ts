@@ -560,7 +560,15 @@ export interface Special {
   values?: Record<string, number>;
 }
 
-export interface EnemyDef {
+/** How hard an enemy is to answer in time. */
+export interface AttackTiming {
+  /** Its attacks take this many times as long. Higher is slower. */
+  slower: number;
+  /** Factor on the time to press. Higher is easier. */
+  window: number;
+}
+
+export interface EnemyDef extends AttackTiming {
   tier: 'monster' | 'elite' | 'miniboss';
   hp: number;
   speed: number;
@@ -581,7 +589,7 @@ export interface EnemyDef {
   onlyIn?: ('swarm' | 'pair')[];
 }
 
-export interface BossDef {
+export interface BossDef extends AttackTiming {
   element: Element;
   hp: PerAct;
   damage: PerAct;
@@ -758,8 +766,12 @@ export interface Config {
     dodge: { perfect: number; good: number };
     parry: { perfect: number; good: number };
     wideTimes: number;
+    /** Factor on all windows. Set by the difficulty. */
+    windowTimes: number;
     firstHitAfter: number;
     betweenHits: number;
+    /** What must be left of these two after everything that makes attacks faster or slower. */
+    least: { first: number; between: number };
     /** Pause before a combo goes on after a break or a reload. */
     ready: number;
   };

@@ -1,6 +1,6 @@
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
 import { rngFor } from '../../engine/rng.ts';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, FONTS, hits, joined, ROOM_TINTS, shardsOf, tile, times, wallsOf } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, FONTS, joined, ROOM_TINTS, shardsOf, tile, times, wallsOf } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
 const RED = '#a3201a';
@@ -63,7 +63,6 @@ export const lacquer: ArtStyle = {
     fog: { fill: '#33231b', edge: '#a98d72', dash: '18 10' },
     collapse: { fill: '#050201', edge: '#5a3018' },
   },
-  hits: hits('#fff3da', '#ff7a5e', '#a9c6d8'),
   button: { background: 'linear-gradient(170deg, #45150e, #240c08)', border: '2px solid #9a5f22', radius: '3px', shadow: 'inset 0 1px 0 #ffd98a33, 0 3px 0 #080302' },
   mainButton: { background: 'linear-gradient(170deg, #a3201a, #5e0f0c)', border: '2px solid #f0b84a', radius: '3px', shadow: 'inset 0 1px 0 #ffd98a66, 0 3px 0 #080302' },
   panel: { background: 'linear-gradient(165deg, #2a110c, #170a07)', border: '3px double #b97a2a', radius: '3px', shadow: 'inset 0 0 40px #0008, 0 6px 24px #000a' },

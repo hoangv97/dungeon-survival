@@ -9,6 +9,7 @@ import { DRAWINGS } from '../drawings/Picture.tsx';
 import { Drawing } from '../drawings/index.tsx';
 import type { DrawingId } from '../drawings/index.tsx';
 import { Button, Card, Counter, Panel } from '../kit/index.tsx';
+import { HitShape } from '../kit/Things.tsx';
 import { MapWindow } from '../map/MapPicture.tsx';
 import { chosenStyle, STYLES, StyleProvider, useStyle } from '../styles/index.tsx';
 import { STYLE_IDS } from '../styles/types.ts';
@@ -39,7 +40,7 @@ function Fighters({ title, list }: { title: string; list: typeof HEROES }) {
 }
 
 function Fight() {
-  const { HitEffect, hits } = useStyle();
+  const { HitEffect } = useStyle();
   const [played, setPlayed] = useState(0);
   return (
     <>
@@ -49,7 +50,7 @@ function Fight() {
         {HIT_KINDS.map((kind, i) => (
           <figure key={kind}>
             <HitEffect kind={kind} result={RESULTS[i]!} />
-            <figcaption><i class={`lab-hit ${hits[kind].shape}`} style={{ background: hits[kind].color }} /> {TEXTS.en.common.hitKind[kind]}, {RESULTS[i]}</figcaption>
+            <figcaption><HitShape kind={kind} /> {TEXTS.en.common.hitKind[kind]}, {RESULTS[i]}</figcaption>
           </figure>
         ))}
         <Button onClick={() => setPlayed(played + 1)}>Play again</Button>

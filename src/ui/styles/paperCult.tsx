@@ -4,7 +4,7 @@ import { HERO_DRAWINGS } from '../drawings/heroes.ts';
 import type { Parts } from '../drawings/types.ts';
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
 import type { BossId } from '../../engine/types.ts';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, hits, mix, onCircle, pathOf, tile, times, TURN, turned, wallsOf } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, mix, onCircle, pathOf, tile, times, TURN, turned, wallsOf } from './parts.tsx';
 import type { Point } from './parts.tsx';
 import type { ArtStyle, Looks, RoomFrameProps } from './types.ts';
 import { woodcut } from './woodcut.tsx';
@@ -101,6 +101,7 @@ export const paperCult: ArtStyle = {
   id: 'paperCult',
   name: 'L · Paper cult',
   rough: true,
+  answers: { dodge: '#86b8ff', parry: '#ffc65e' },
   colors: colors('#1c1419', '#271b23', '#34232f', '#6e355e', '#f2ead9', '#cbb8c0', '#ffd08a', '#ff8279', '#ff8279', '#a9c8f5', '#ffd08a', '#e8c77c'),
   elements: elements('#ff8a5c', '#9adcf5', '#ffdf6b', '#a6dc7c', '#e39af0', '#fff6dc', '#b3a5f2'),
   layers,
@@ -115,7 +116,6 @@ export const paperCult: ArtStyle = {
     fog: { fill: '#3a3038', edge: '#a3909b', dash: '4 9' },
     collapse: { fill: '#33271f', edge: '#a58258' },
   },
-  hits: hits(BONE, '#ff6f68', '#d08bbd'),
   button: { background: '#34232f', border: `3px solid ${BONE}`, radius: '14px', shadow: `0 0 0 3px ${INK}, 0 6px 0 3px #0d080b` },
   mainButton: { background: 'linear-gradient(#b3181f, #97131a)', border: `3px solid ${BONE}`, radius: '14px', shadow: `0 0 0 3px ${INK}, 0 6px 0 3px #0d080b, inset 0 0 0 2px ${CRIMSON}` },
   panel: { background: '#271b23', border: `3px solid ${BONE}`, radius: '16px', shadow: `0 0 0 4px ${INK}, 0 8px 0 4px #0d080b, inset 0 0 0 3px ${PLUM}` },

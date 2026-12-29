@@ -27,6 +27,7 @@ describe('config', () => {
     ['too many stacks at once', (c) => { c.weapons.techniques.daggers!.effects = [{ do: 'damage', power: 1, stacks: 4 }]; }, 'config/weapons.ts: weapons.techniques.daggers.effects gives more stacks than elements.maxStacks (3)'],
     ['too few bosses', (c) => { for (const id of ['furnaceKing', 'stormCantor', 'motherBlight', 'unwritten', 'hollowSun'] as const) c.enabled.bosses[id] = false; }, 'config/bosses.ts: enabled.bosses must leave at least 3 bosses on, one for each act, but leaves 2'],
     ['hits too close together', (c) => { c.enemies.nightHound!.patterns.bites!.hits[1]!.at = 800; }, 'config/enemies.ts: enemies.nightHound.patterns.bites.hits.1.at must be at least 250 after the hit before it (timing.betweenHits), but is 100 after it'],
+    ['an enemy that is too fast', (c) => { c.enemies.nightHound!.slower = 0.5; }, 'config/enemies.ts: enemies.nightHound.slower must be at least 0.90, or its hits come too fast (timing.least), but is 0.5'],
     ['a pattern that does not exist', (c) => { c.enemies.slowHusk!.order = ['slma']; }, 'config/enemies.ts: enemies.slowHusk.order names the pattern "slma", which does not exist'],
     ['a price that makes gold', (c) => { c.shop.sellFor = 35; }, 'config/shop.ts: shop.sellFor must be below the cheapest weapon or charm (35), or buying and selling makes gold'],
     ['a hero with an unknown skill', (c) => { delete c.skills.kindle; }, 'config/heroes.ts: heroes.weaver.skills names "kindle", which is not in config/skills.ts'],

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../config/index.ts';
 import { judge, windowsFor } from '../src/shared/timing.ts';
-import { STYLES } from '../src/ui/styles/index.tsx';
+import { STYLES, variablesOf } from '../src/ui/styles/index.tsx';
 import type { ColorName } from '../src/ui/styles/types.ts';
 
 describe('judging a press', () => {
@@ -33,6 +33,16 @@ describe('art styles', () => {
     const backs: ColorName[] = ['void', 'panel', 'raised'];
     const texts = Object.entries({ ...colors, ...elements }).filter(([name]) => !['void', 'panel', 'raised', 'line'].includes(name));
     for (const [name, color] of texts) for (const back of backs) expect(contrast(color, colors[back]), `${name} on ${back}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(Object.values(STYLES))('$id has a blue for dodge and a gold for parry, both readable', (style) => {
+    const colors = variablesOf(style);
+    const [dodge, parry] = [colors['--dodge']!, colors['--parry']!];
+    for (const color of [dodge, parry]) for (const back of ['void', 'panel', 'raised'] as const) expect(contrast(color, style.colors[back])).toBeGreaterThanOrEqual(4.5);
+    // How much more red than blue: far apart, so nobody has to guess which is which.
+    const warmth = (hex: string) => parseInt(hex.slice(1, 3), 16) - parseInt(hex.slice(5, 7), 16);
+    expect(warmth(dodge)).toBeLessThan(-40);
+    expect(warmth(parry)).toBeGreaterThan(80);
   });
 
   it.each(Object.values(STYLES))('$id has readable text on its buttons and panels', ({ button, mainButton, panel, colors }) => {

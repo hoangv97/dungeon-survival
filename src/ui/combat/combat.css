@@ -1,5 +1,5 @@
 /* The combat screen, like old role-playing games: a field with the hero left and the enemies right, and windows below. */
-.combat { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0.4rem; height: 100dvh; max-width: 76rem; margin: 0 auto; padding: 0.4rem; }
+.combat { position: relative; display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0.4rem; height: 100dvh; max-width: 76rem; margin: 0 auto; padding: 0.4rem; }
 /* A double line around a dark window. */
 .window { min-width: 0; padding: 0.55rem 0.75rem; border: 2px solid var(--text); border-radius: 8px; background: linear-gradient(var(--raised), var(--panel)); box-shadow: 0 0 0 2px var(--void), inset 0 0 0 2px var(--panel), inset 0 0 0 3px var(--line); }
 .combat-top { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.75rem; }
@@ -29,7 +29,14 @@
 /* Not in one line, but one behind the other. */
 .of-2 .fighter:nth-child(1), .of-3 .fighter:nth-child(2) { margin-bottom: clamp(0rem, 9dvh, 6rem); }
 .fighter { transition: translate 0.25s ease-out; }
-.fighter.attacks { translate: -0.75rem 0; }
+/* What attacks is in front of everything but the ring. The others wait. */
+.fighter.attacks { z-index: 2; }
+.combat:not(.timed) .fighter.attacks { translate: -0.75rem 0; }
+.place, .mover { display: block; }
+.mover { transition: transform 0.35s ease-in-out; }
+.timed .attacks .mover { transition: none; }
+.place { transition: opacity 0.3s; }
+.timed .fighter:not(.attacks) .place { opacity: 0.4; }
 .fighter.dead { opacity: 0; translate: 0 2rem; filter: grayscale(1); transition: opacity 0.7s 0.1s, translate 0.7s 0.1s ease-in; }
 .figure { position: relative; display: block; line-height: 0; }
 /* A shadow on the floor. */
@@ -61,7 +68,7 @@
 .plate { display: none; width: 100%; }
 .defending .plate { display: flex; flex-direction: column; gap: 0.25rem; }
 .defending .fighter .figure svg { width: min(100%, 9rem, 17dvh); }
-.defending .fighter.boss .figure svg { width: min(100%, 18rem, 27dvh); }
+.defending .fighter.boss .figure svg { width: min(100%, 18rem, 25dvh); }
 .defending .boss .plate { max-width: 20rem; }
 .enemy-row { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; margin: 0 0 0.35rem; padding: 0.3rem 0.4rem 0.3rem 1.3rem; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; position: relative; }
 .enemy-row[aria-pressed='true'] { background: #ffffff12; }
@@ -131,8 +138,11 @@
 .hero-figure [data-move='hurt'] { --push: -9px; }
 [data-move='hurt-hard'] { --push: 22px; animation-duration: 0.6s; }
 @keyframes hurt { 0%, 22% { transform: translateX(var(--push)); filter: brightness(2.6); } 40% { transform: translateX(calc(var(--push) * -0.8)); } 60% { transform: translateX(calc(var(--push) * 0.55)); } 80% { transform: translateX(calc(var(--push) * -0.3)); } 100% { transform: none; } }
-[data-move='strike'] { animation: strike 0.25s ease-out; }
-@keyframes strike { 0%, 20% { transform: translateX(-34px) scale(1.06); } 100% { transform: none; } }
+/* The hero jumps aside, or pushes back. */
+[data-move='dodge'] { animation: dodges 0.38s ease-out; }
+@keyframes dodges { 25%, 55% { transform: translate(-34px, -10px) rotate(-7deg); } }
+[data-move='parry'] { animation: parries 0.32s ease-out; }
+@keyframes parries { 20%, 45% { transform: translateX(16px) scale(1.05); filter: brightness(1.5); } }
 /* An enemy crouches before it attacks. */
 .attacks .figure:not([data-move]) { transform-origin: 50% 100%; animation: crouch 0.5s ease-in-out; }
 @keyframes crouch { 45%, 70% { transform: translateX(8px) scale(1.05, 0.88); } }
@@ -186,24 +196,41 @@
 .defence { display: flex; flex-direction: column; gap: 0.3rem; min-height: 100%; }
 .defence p { margin: 0; text-align: center; }
 .attack-line { color: var(--soft); min-height: 30px; }
-.lane { position: relative; height: 92px; overflow: hidden; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); }
-.lane > * { position: absolute; }
-.lane .zone, .lane .line { top: 0; bottom: 0; }
-.lane .line { width: 4px; margin-left: -2px; background: var(--text); }
-.lane .zone.dodge { background: color-mix(in srgb, var(--mp) 18%, transparent); }
-.lane .zone.parry { background: color-mix(in srgb, var(--accent) 35%, transparent); }
-.lane .mark { top: 16px; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 64px; margin-left: -32px; }
-.lane .mark.done { opacity: 0.2; }
-.lane .mark .hit-shape { width: 34px; height: 34px; }
-.lane .mark .hit-shape.bar { width: 14px; }
-.burst-at { top: -4px; margin-left: -48px; pointer-events: none; }
-.ready { inset: 0; display: grid; place-items: center; background: #00000099; font: 700 1.6rem var(--title-font); }
-.flash { min-height: 1.5em; font-size: 1.2rem; font-weight: 700; }
-.flash.perfect { color: var(--accent); }
-.flash.good { color: var(--mp); }
+/* The circle beside the hero: see Ring.tsx. It lies over the field, though it belongs to the window below. */
+.closing-ring { position: absolute; z-index: 4; translate: -50% -50%; pointer-events: none; }
+.ring-part { position: absolute; inset: 0; container-type: inline-size; opacity: 0; }
+.closing-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.closing-ring circle { fill: none; }
+.closing-ring .ground { fill: color-mix(in srgb, var(--void) 88%, transparent); }
+.closing-ring .aim { stroke: var(--text); stroke-width: 3; }
+.closing-ring .band { opacity: 0.32; }
+.closing-ring .band[data-lit] { opacity: 0.85; }
+.closing-ring circle.dodge { stroke: var(--dodge); }
+.closing-ring circle.parry { stroke: var(--parry); }
+.closing-ring .edge { stroke: var(--void); }
+.ring-word { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: max(0.72rem, 6.2cqw); line-height: 1.1; text-transform: uppercase; }
+.ring-word .hit-shape { width: 1em; height: 1em; margin-bottom: 0.2em; }
+.ring-word .hit-shape.bar { width: 0.45em; }
+.ring-word .dodge { color: var(--dodge); }
+.ring-word .parry { color: var(--parry); }
+.ready { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.8rem var(--title-font); text-shadow: 0 0 6px #000, 0 2px 4px #000; }
+.verdict { position: absolute; z-index: 5; display: grid; justify-items: center; translate: -50% -50%; pointer-events: none; }
+.burst-at { line-height: 0; }
+.burst-at svg { width: calc(var(--size) * 0.55); height: calc(var(--size) * 0.55); }
+.flash { max-width: 14rem; margin: 0; padding: 0.1rem 0.8rem; border-radius: 6px; background: color-mix(in srgb, var(--void) 88%, transparent); font: 700 1.5rem/1.2 var(--title-font); text-align: center; animation: arrive 0.12s ease-out; }
+.flash.perfect { color: var(--energy); }
+.flash.good { color: var(--text); }
 .flash.miss { color: var(--danger); }
 .defend { flex: 1; display: flex; gap: 0.75rem; padding: 3px; }
-.defend .button { flex: 1; min-height: 76px; font-size: 1.4rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Blue is dodge and gold is parry, as on the ring. While a press counts, the button is filled. */
+.page .answer { border-color: var(--answer); color: var(--answer); box-shadow: none; background: color-mix(in srgb, var(--answer) 14%, var(--panel)); }
+.answer.dodge { --answer: var(--dodge); }
+.answer.parry { --answer: var(--parry); }
+.answer small { color: var(--text); }
+.answer.useless { --answer: var(--soft); opacity: 0.5; }
+.page .answer[data-lit] { background: var(--answer); color: var(--void); }
+.answer[data-lit] small { color: var(--void); }
+.defend .button { flex: 1; min-height: 110px; font-size: 1.4rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .go-on { min-height: 110px; }
 .focus-hits { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem; }
 .focus fieldset { display: flex; gap: 0.35rem; min-width: 0; margin: 0; padding: 0.35rem; border: 1px solid var(--line); border-radius: 6px; }
@@ -232,7 +259,7 @@
   .enemies { flex-direction: column; justify-content: space-evenly; align-items: stretch; gap: 0.15rem; }
   .fighter, .fighter.boss { flex: 0 1 auto; flex-direction: row-reverse; min-height: 0; gap: 0.4rem; }
   .of-2 .fighter:nth-child(1), .of-3 .fighter:nth-child(2) { margin: 0 1rem 0 0; }
-  .fighter .figure, .fighter.boss .figure { flex: none; }
+  .fighter .place, .fighter.boss .place { flex: none; }
   .fighter .figure svg, .defending .fighter .figure svg { width: min(5.2rem, 10dvh); }
   .fighter.boss { flex-direction: column; }
   .fighter.boss .figure svg, .defending .fighter.boss .figure svg { width: min(50vw, 16dvh); }
@@ -265,7 +292,6 @@
   .command { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 50px; padding-left: 1.2rem; }
   .command small { text-align: left; line-height: 1.1; }
   .command:hover::before, .command:focus::before { left: 0.15rem; }
-  .lane { height: 84px; }
   .defend .button { min-height: 92px; }
 }
 /* Wide and low, such as a phone on its side: the windows stand beside the field. */
@@ -288,7 +314,6 @@
   .fighter .figure svg, .defending .fighter .figure svg { width: min(100%, 5rem, 22dvh); }
   .fighter.boss .figure svg, .defending .fighter.boss .figure svg { width: min(100%, 9rem, 34dvh); }
   .hero-figure .figure svg { width: min(6rem, 30dvh); }
-  .lane { height: 72px; }
   .defend .button { min-height: 72px; }
   .attack-line { display: none; }
 }

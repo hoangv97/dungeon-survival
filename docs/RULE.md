@@ -411,13 +411,27 @@ Your hero fights 1 to 3 enemies.
 
 | Answer | Difficulty | Result |
 |---|---|---|
-| **Dodge** | Window of ±240 ms | No damage. Within ±90 ms it is perfect, and adds 4 to the finale gauge |
-| **Parry** | Window of ±140 ms | No damage, 1 MP, 10 stagger, 8 to the finale gauge. Within ±60 ms it is perfect: 20 stagger |
+| **Dodge** (blue) | Window of ±240 ms | No damage. Within ±90 ms it is perfect, and adds 4 to the finale gauge |
+| **Parry** (gold) | Window of ±140 ms | No damage, 1 MP, 10 stagger, 8 to the finale gauge. Within ±60 ms it is perfect: 20 stagger |
 | Nothing, or too early or late | | Full damage |
 
+- ✅ **On the field:** the enemy runs up to you and strikes once for each hit. A ring closes on a circle beside you and meets it exactly when the hit lands. Colored bands around the circle are the time to press, and the button of that color lights up as long as a press counts.
+- ✅ **One color for each answer, everywhere:** blue is dodge, gold is parry. A Heavy hit has a blue ring, a Sweep a gold one, and a Quick one is half and half. The word also stands in the circle.
+- ✅ **Each enemy has its own timing.** The windows above are multiplied by its `window`, and the length of its attacks by its `slower`:
+
+| Enemies | Attacks take | Time to press |
+|---|---|---|
+| Slow Husk, Chapel Rat | × 1.4 | × 1.25 |
+| Candle Thief, Choir Shade, Shield Penitent | × 1.3 | × 1.15 |
+| Night Hound, Bone Archer, Glass Leech | × 1.25 | × 1.1 |
+| Elites | × 1.15 to 1.25 | × 0.95 to 1.05 |
+| Minibosses | × 1.1 to 1.15 | × 0.9 to 0.95 |
+| Bosses | × 1.05 to 1.1 | × 0.85 to 0.9 |
+
+- Difficulty changes both once more: section 14.
 - **Counterattack:** parry every hit of a combo of 2 or more to strike back at once for 120% power.
 - One press per hit. A press outside the window counts as a miss, so pressing quickly again and again does not work.
-- Hits come in 3 kinds, each with its own color, shape and sound:
+- Hits come in 3 kinds, each with its own shape and sound, in the colors of the answers that work:
 
 | Kind | Dodge | Parry |
 |---|---|---|
@@ -442,7 +456,7 @@ Your hero fights 1 to 3 enemies.
 | Guard | 0 | Half damage |
 
 - Half of the hits, rounded down, are shown as "?" until you have learned that pattern (section 15).
-- Every pattern gives time to react: the first hit comes at least 960 ms after the attack starts, and hits are at least 400 ms apart. One number in the config, `timing.slower`, sets the speed of all attacks.
+- Every pattern gives time to react: for every enemy on every difficulty, the first hit comes at least 1.08 s after the attack starts, and hits are at least 450 ms apart. One number in the config, `timing.slower`, sets the speed of all attacks.
 
 ### Stagger
 
@@ -514,7 +528,7 @@ In a fight every enemy has 4% less HP than its number (`combat.enemyHp`).
 |---|---|---|---|
 | The Furnace King | Fire | Arcane | **Heat** rises by 1 each round. At 5 he unleashes 5 hits, then it is 0. Parrying a whole combo lowers it by 2 |
 | The Frost Matriarch | Ice | Fire | Freezes 1 of your skills each turn. A parry thaws all |
-| The Storm Cantor | Lightning | Ice | Each combo is 8% faster than the last, but hits stay at least 250 ms apart. Staggering them resets it |
+| The Storm Cantor | Lightning | Ice | Each combo is 8% faster than the last, but hits never come closer than the limit for all attacks. Staggering them resets it |
 | Mother Blight | Poison | Lightning | Each hit you take adds 1 poison: 1 damage at the start of your turn. A perfect dodge or parry removes 1 |
 | The Unwritten | Arcane | Poison | Hides the turn order, and swaps the MP costs of your skills each round |
 | The Blind Seraph | Light | Dark | Has 3 halos that each take 20% off your damage. Only precision shots break them. They regrow every 4 rounds |
@@ -723,6 +737,8 @@ You may refuse a choice and take 5 gold instead.
 | Enemy HP | × 0.85 | × 1 | × 1.15 |
 | Enemy damage | × 0.75 | × 1 | × 1.25 |
 | Shop prices | × 0.8 | × 1 | × 1.2 |
+| Length of enemy attacks | × 1.15 | × 1 | × 0.9 |
+| Time to dodge or parry | × 1.25 | × 1 | × 0.85 |
 | Collapse areas | 2 | 3 | 4 |
 
 - Everything else is the same. Difficulty cannot change during a run.

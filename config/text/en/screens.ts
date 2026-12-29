@@ -112,7 +112,7 @@ export const screens = {
     defence: {
       title: 'Defending',
       lines: [
-        () => 'Press when a hit is on the line.',
+        () => 'A ring closes on the circle beside you. Press when the button lights up: blue is dodge, gold is parry.',
         ({ combat: { parry } }: Config) => `Dodging is easier. A parry gives ${parry.mp} MP, and a whole parried combo strikes back.`,
         () => 'Too hard? Settings has slower and untimed modes.',
       ],

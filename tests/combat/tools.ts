@@ -16,13 +16,13 @@ export function testConfig(): Config {
   cfg.combat.enemyHp = 1;
   cfg.enemies = {
     // As fast as the hero, so turns alternate.
-    slowHusk: { tier: 'monster', hp: 100, speed: 10, damage: 5, patterns: { a: pattern('quick', 'quick') }, order: ['a'], flee: { gold: 3, energy: 1 }, rule: 'test' },
-    nightHound: { tier: 'monster', hp: 100, speed: 20, damage: 5, patterns: { a: pattern('quick') }, order: ['a'], flee: { gold: 9, energy: 2 } },
-    bellGolem: { tier: 'elite', hp: 100, speed: 5, damage: 5, patterns: { a: pattern('heavy', 'sweep', 'quick') }, order: ['a'], flee: { gold: 7, energy: 4 } },
-    gatekeeper: { tier: 'miniboss', hp: 100, speed: 10, damage: 5, patterns: { a: pattern('quick'), b: { ...pattern('sweep'), opensWeakPoint: true } }, order: ['a'], secondHalf: ['b'] },
+    slowHusk: { tier: 'monster', hp: 100, speed: 10, slower: 1, window: 1, damage: 5, patterns: { a: pattern('quick', 'quick') }, order: ['a'], flee: { gold: 3, energy: 1 }, rule: 'test' },
+    nightHound: { tier: 'monster', hp: 100, speed: 20, slower: 1, window: 1, damage: 5, patterns: { a: pattern('quick') }, order: ['a'], flee: { gold: 9, energy: 2 } },
+    bellGolem: { tier: 'elite', hp: 100, speed: 5, slower: 1, window: 1, damage: 5, patterns: { a: pattern('heavy', 'sweep', 'quick') }, order: ['a'], flee: { gold: 7, energy: 4 } },
+    gatekeeper: { tier: 'miniboss', hp: 100, speed: 10, slower: 1, window: 1, damage: 5, patterns: { a: pattern('quick'), b: { ...pattern('sweep'), opensWeakPoint: true } }, order: ['a'], secondHalf: ['b'] },
   };
   cfg.bosses.frostMatriarch = {
-    element: 'ice', hp: [160, 270, 415], damage: [8, 11, 14], speed: 10, rule: 'test', values: {},
+    element: 'ice', hp: [160, 270, 415], damage: [8, 11, 14], speed: 10, slower: 1, window: 1, rule: 'test', values: {},
     patterns: { a: pattern('quick', 'quick', 'heavy', 'quick', 'sweep') }, order: ['a'], secondHalf: ['a'],
   };
   cfg.skills = {

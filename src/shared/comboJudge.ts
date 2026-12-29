@@ -18,6 +18,8 @@ export interface ComboJudge {
    * Outside the window it is a miss, so pressing again and again wastes every answer. Returns nothing after the last hit.
    */
   press(answer: 'dodge' | 'parry', time: number): Judged[];
+  /** Whether a press now would be in time, and for which hit. Changes nothing. */
+  peek(answer: 'dodge' | 'parry', time: number): number | null;
   /** Call often, with the time now. Returns hits that passed without an answer. */
   pass(time: number): Judged[];
 }
@@ -36,6 +38,12 @@ export function comboJudge(hits: Hit[], first: number, startedAt: number, mode: 
   };
   return {
     pass,
+    peek(answer, time) {
+      let hit = next;
+      while (hit < hits.length && time > landing(hit) + longest) hit++;
+      while (hit + 1 < hits.length && time - landing(hit) > landing(hit + 1) - time) hit++;
+      return hit < hits.length && judge(time, landing(hit), windowsFor(answer, mode, timing)) !== 'miss' ? hit : null;
+    },
     press(answer, time) {
       const judged = pass(time);
       while (next + 1 < hits.length && time - landing(next) > landing(next + 1) - time) judged.push(unanswered());

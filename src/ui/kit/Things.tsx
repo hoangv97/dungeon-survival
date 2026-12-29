@@ -5,7 +5,6 @@ import { colorOf, describeSkill, describeWeapon } from '../describe.ts';
 import type { Shown } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useText } from '../game.tsx';
-import { useStyle } from '../styles/index.tsx';
 
 /** The symbol of an element with its name, or only spoken. */
 export function ElementSign({ element, size = 20, name = true }: { element: Element; size?: number; name?: boolean }) {
@@ -41,10 +40,10 @@ export function StartsWith({ hero, cfg }: { hero: HeroId; cfg: Config }) {
   return <>{t.screens.startsWith}: {describeWeapon(t, cfg, weapon).name} <ElementSign element={weapon.element} size={16} name={false} />, {skills.map((skill) => describeSkill(t, cfg, { id: skill, upgraded: false }).name).join(', ')}</>;
 }
 
-/** Quick is a circle, Heavy a diamond, Sweep a bar, so color is never the only sign. */
+const SHAPES: Record<HitKind, 'circle' | 'diamond' | 'bar'> = { quick: 'circle', heavy: 'diamond', sweep: 'bar' };
+/** Quick is a circle, Heavy a diamond, Sweep a bar, so color is never the only sign. The color is that of the answers that work: see .hit-shape in base.css. */
 export function HitShape({ kind }: { kind: HitKind | null }) {
-  const { hits } = useStyle();
-  return kind ? <i class={`hit-shape ${hits[kind].shape}`} style={{ background: hits[kind].color }} /> : <i class="hit-shape unknown">?</i>;
+  return kind ? <i class={`hit-shape ${SHAPES[kind]}`} /> : <i class="hit-shape unknown">?</i>;
 }
 
 /** An attack as a line of hits, with the time between them. */

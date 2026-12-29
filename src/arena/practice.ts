@@ -14,21 +14,21 @@ export const PRACTICE: Record<string, Practice> = {
   quick: {
     name: 'Practice: quick', id: 'nightHound',
     enemy: {
-      tier: 'monster', hp: 45, speed: 12, damage: 3, flee: { gold: 5, energy: 1 },
+      tier: 'monster', hp: 45, speed: 12, slower: 1, window: 1, damage: 3, flee: { gold: 5, energy: 1 },
       patterns: { two: hits(['quick', 700], ['quick', 1050]), three: hits(['quick', 750], ['quick', 1050], ['quick', 1550]) }, order: ['two', 'three'],
     },
   },
   heavy: {
     name: 'Practice: heavy', id: 'slowHusk',
     enemy: {
-      tier: 'monster', hp: 60, speed: 6, damage: 7, shields: 1, flee: { gold: 3, energy: 1 },
+      tier: 'monster', hp: 60, speed: 6, slower: 1, window: 1, damage: 7, shields: 1, flee: { gold: 3, energy: 1 },
       patterns: { slam: { ...hits(['heavy', 1200]), opensWeakPoint: true }, double: hits(['heavy', 1100], ['heavy', 1900]) }, order: ['slam', 'double'],
     },
   },
   mixed: {
     name: 'Practice: mixed', id: 'bellGolem',
     enemy: {
-      tier: 'elite', hp: 80, speed: 10, damage: 4, flee: { gold: 12, energy: 3 },
+      tier: 'elite', hp: 80, speed: 10, slower: 1, window: 1, damage: 4, flee: { gold: 12, energy: 3 },
       patterns: {
         feint: hits(['quick', 750], ['heavy', 1350], ['quick', 1700]),
         scythe: { ...hits(['sweep', 900], ['quick', 1250], ['sweep', 1900]), opensWeakPoint: true },
@@ -38,7 +38,7 @@ export const PRACTICE: Record<string, Practice> = {
   boss: {
     name: 'Practice: boss with 5 hits', id: 'frostMatriarch',
     boss: {
-      element: 'ice', hp: [160, 270, 415], damage: [8, 11, 14], speed: 10, rule: 'practice', values: {},
+      element: 'ice', hp: [160, 270, 415], damage: [8, 11, 14], speed: 10, slower: 1, window: 1, rule: 'practice', values: {},
       patterns: {
         storm: hits(['quick', 750, 0.6], ['quick', 1050, 0.6], ['heavy', 1750, 1.2], ['quick', 2200, 0.6], ['sweep', 2850]),
         tides: { ...hits(['sweep', 900], ['sweep', 1500], ['heavy', 2300, 1.2]), opensWeakPoint: true },
@@ -69,6 +69,8 @@ export const opponents = (cfg: Config): [key: string, name: string][] => [
 
 export function startPractice(setup: Setup, seed: string): { state: GameState; events: GameEvent[]; cfg: Config } {
   const cfg = configFor('normal', { 'timing.slower': setup.slower });
+  // Here you choose the speed, also one that is too fast for the game.
+  cfg.timing.least = { first: 0, between: 0 };
   const practice = PRACTICE[setup.opponent];
   const id = practice?.id ?? (setup.opponent as FighterId);
   if (practice?.enemy) cfg.enemies[id as EnemyId] = practice.enemy;

@@ -1,4 +1,5 @@
 /** Sample states for building and testing each part on its own. Every call makes a fresh copy. Open them with ?fixture. */
+import { timingFor } from '../src/shared/timing.ts';
 import { configFor } from '../config/index.ts';
 import { startFight } from '../src/engine/combat/startFight.ts';
 import { makeOffer } from '../src/engine/gear/offers.ts';
@@ -142,7 +143,7 @@ export const FIXTURES = {
     const { hits } = cfg.enemies.nightHound!.patterns.bites!;
     state.fight!.order = [0, 'hero', 0, 0, 'hero', 0];
     state.fight!.combo = {
-      by: 0, pattern: patternKey('nightHound', 'bites'), hits: structuredClone(hits), hidden: [1], next: 1,
+      by: 0, pattern: patternKey('nightHound', 'bites'), hits: hits.map((hit) => ({ ...hit, at: Math.round(hit.at * timingFor(cfg, 'nightHound').slower) })), hidden: [1], next: 1,
       answers: [{ answer: 'parry', result: 'good', damage: 0 }], focus: cfg.combat.focus.perCombo,
     };
     return state;

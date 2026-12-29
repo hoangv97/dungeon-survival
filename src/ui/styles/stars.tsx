@@ -1,5 +1,5 @@
 import { isSecond, Picture } from '../drawings/Picture.tsx';
-import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, FONTS, hits, joined, onCircle, pathOf, ROOM_TINTS, shardsOf, tile, times, TURN, turned } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, FONTS, joined, onCircle, pathOf, ROOM_TINTS, shardsOf, tile, times, TURN, turned } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
 const GOLD = '#ecd08a';
@@ -53,7 +53,6 @@ export const stars: ArtStyle = {
     fog: { fill: '#1c2440', edge: '#8c98c4', dash: '18 10' },
     collapse: { fill: '#010208', edge: '#364474' },
   },
-  hits: hits('#ffffff', '#ff8f86', '#8dbcff'),
   button: { background: '#0e1733', border: '1px solid #6d7fb8', radius: '2px', shadow: 'inset 0 0 0 3px #0e1733, inset 0 0 0 4px #3f4f86' },
   mainButton: { background: '#1d2a5c', border: '1px solid #ecd08a', radius: '2px', shadow: 'inset 0 0 0 3px #0e1733, inset 0 0 0 4px #ecd08a88, 0 0 18px #8dbcff33' },
   panel: { background: 'linear-gradient(#0e1735, #080e22)', border: '1px solid #ecd08a', radius: '2px', shadow: '0 0 0 5px #080e22, 0 0 0 6px #ecd08a77' },

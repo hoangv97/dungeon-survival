@@ -1,7 +1,7 @@
 import type { Check } from './tools.ts';
 import { entries, reporter } from './tools.ts';
 
-import { checkPatterns } from './patterns.ts';
+import { checkPatterns, checkAttackTiming } from './patterns.ts';
 
 export const checkEnemies: Check = ({ enemies, timing }) => {
   const r = reporter('config/enemies.ts');
@@ -17,6 +17,7 @@ export const checkEnemies: Check = ({ enemies, timing }) => {
       r.whole(`${path}.flee.gold`, enemy.flee.gold, 1);
       r.whole(`${path}.flee.energy`, enemy.flee.energy, 1);
     }
+    checkAttackTiming(r, path, enemy, timing);
     checkPatterns(r, path, enemy.patterns, { order: enemy.order, secondHalf: enemy.secondHalf }, timing);
   }
   return r.problems;

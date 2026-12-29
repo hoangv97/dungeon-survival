@@ -1,5 +1,5 @@
 import { isSecond, Picture } from '../drawings/Picture.tsx';
-import { Backdrop, BossFrame, Burst, colors, Dial, doorAt, elementLook, elements, FONTS, hits, ROOM_TINTS, tile, times, turned, wallsOf } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, colors, Dial, doorAt, elementLook, elements, FONTS, ROOM_TINTS, tile, times, turned, wallsOf } from './parts.tsx';
 import type { ArtStyle, LayerLook, LayerName, RoomFrameProps } from './types.ts';
 
 const GOLD = 'url(#manuscript-gold)';
@@ -53,7 +53,6 @@ export const manuscript: ArtStyle = {
     fog: { fill: '#25262f', edge: '#96938a', dash: '18 10' },
     collapse: { fill: '#030305', edge: '#4f482f' },
   },
-  hits: hits('#fdf5dc', '#f58a72', '#8fb2f2'),
   button: { background: '#141a33', border: '1px solid #b08d45', radius: '0', shadow: 'inset 0 0 0 3px #0b0b10, inset 0 0 0 4px #6a5a34' },
   mainButton: { background: 'linear-gradient(#24468f, #16295a)', border: '1px solid #f3cf74', radius: '0', shadow: 'inset 0 0 0 3px #0b0b10, inset 0 0 0 4px #e8bf62' },
   panel: { background: '#101118', border: '9px solid #1c3a7c', radius: '0', shadow: '0 0 0 1px #e8bf62, inset 0 0 0 1px #e8bf62' },

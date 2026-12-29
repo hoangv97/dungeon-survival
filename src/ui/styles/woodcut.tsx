@@ -1,7 +1,7 @@
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
 import type { BossId } from '../../engine/types.ts';
 import { rngFor } from '../../engine/rng.ts';
-import { ALL_DIRS, Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, hits, inkWall, onCircle, oneTint, pathOf, rough, tile, times, TURN, turned } from './parts.tsx';
+import { ALL_DIRS, Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elements, FONTS, inkWall, onCircle, oneTint, pathOf, rough, tile, times, TURN, turned } from './parts.tsx';
 import type { Point } from './parts.tsx';
 import type { ArtStyle, Looks, RoomFrameProps } from './types.ts';
 
@@ -85,6 +85,8 @@ export const woodcut: ArtStyle = {
   id: 'woodcut',
   name: 'B · Woodcut',
   rough: false,
+  // The only place with other colors than red, because they say what to press.
+  answers: { dodge: '#8dbcf0', parry: '#f0c04e' },
   colors: colors('#0a0908', '#161412', '#221f1b', '#6d675b', '#f1ead9', '#bcb4a2', '#f1ead9', '#ff6a5c', '#ff7466', '#c9c2b2', '#e8d9a8', '#dccb9a'),
   // Pale printing inks. The symbol of an element matters more than its color here.
   elements: elements('#ff7a68', '#cfdde4', '#efe2a6', '#c2cfa4', '#dcc0dc', '#fffaf0', '#a59fb0'),
@@ -99,7 +101,6 @@ export const woodcut: ArtStyle = {
     fog: { fill: '#2d2a25', edge: '#a39b8a', dash: '4 9' },
     collapse: { fill: '#2a2621', edge: '#7d7566' },
   },
-  hits: hits('#f1ead9', '#ff6a5c', '#bcb4a2'),
   button: { background: '#161412', border: '3px solid #ece4d0', radius: '2px 5px 3px 6px', shadow: 'inset 0 0 0 3px #0a0908, inset 0 0 0 4px #6d675b' },
   mainButton: { background: 'repeating-linear-gradient(115deg, #7a1510 0 7px, #651009 7px 9px)', border: '3px solid #ece4d0', radius: '2px 5px 3px 6px', shadow: 'inset 0 0 0 3px #0a0908' },
   panel: { background: '#161412', border: '4px solid #ece4d0', radius: '3px 6px 4px 7px', shadow: 'inset 0 0 0 4px #0a0908, inset 0 0 0 5px #6d675b' },

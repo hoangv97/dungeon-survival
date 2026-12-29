@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { configFor } from '../../config/index.ts';
 import type { Answer, GameEvent, SkillId, TimingResult } from '../../src/engine/types.ts';
+import { timingFor } from '../../src/shared/timing.ts';
 import { damages, TestFight } from '../combat/tools.ts';
 import type { Options } from '../combat/tools.ts';
 
@@ -252,22 +253,22 @@ describe('bosses', () => {
   it('The Storm Cantor gets 8% faster with each combo, never too fast, until staggered', () => {
     const one = boss('stormCantor');
     const { patterns, order } = one.cfg.bosses.stormCantor!;
-    const { slower, firstHitAfter, betweenHits } = one.cfg.timing;
+    const { slower, firstHitAfter, betweenHits } = timingFor(one.cfg, 'stormCantor');
     const first = () => {
       untilCombo(one);
       const { hits } = one.fight.combo!;
-      hits.forEach((hit, i) => expect(hit.at - (hits[i - 1]?.at ?? 0)).toBeGreaterThanOrEqual((i === 0 ? firstHitAfter : betweenHits) * slower));
+      hits.forEach((hit, i) => expect(hit.at - (hits[i - 1]?.at ?? 0)).toBeGreaterThanOrEqual((i === 0 ? firstHitAfter : betweenHits) * slower - 1));
       defend(one, 'avoid');
       return hits[0]!.at;
     };
-    expect(first()).toBe(patterns[order[0]!]!.hits[0]!.at * slower);
+    expect(first()).toBe(Math.round(patterns[order[0]!]!.hits[0]!.at * slower));
     expect(first()).toBe(Math.round(patterns[order[1]!]!.hits[0]!.at * slower * 0.92));
     for (let i = 0; i < 40; i++) first();
     one.enemy().staggered = true;
     one.attack();
     while (one.enemy().staggered) one.attack();
     // The combo after the lost turn has its written speed.
-    const written = Object.fromEntries(Object.entries(patterns).map(([name, { hits }]) => [`stormCantor.${name}`, hits[0]!.at * slower]));
+    const written = Object.fromEntries(Object.entries(patterns).map(([name, { hits }]) => [`stormCantor.${name}`, Math.round(hits[0]!.at * slower)]));
     untilCombo(one);
     expect(one.fight.combo!.hits[0]!.at).toBe(written[one.fight.combo!.pattern]);
   });

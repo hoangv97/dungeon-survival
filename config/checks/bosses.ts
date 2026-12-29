@@ -1,7 +1,7 @@
 import type { Check } from './tools.ts';
 import { entries, reporter } from './tools.ts';
 
-import { checkPatterns } from './patterns.ts';
+import { checkPatterns, checkAttackTiming } from './patterns.ts';
 
 export const checkBosses: Check = ({ bosses, enabled, run, timing }) => {
   const r = reporter('config/bosses.ts');
@@ -11,6 +11,7 @@ export const checkBosses: Check = ({ bosses, enabled, run, timing }) => {
     boss.damage.forEach((damage, act) => r.positive(`${path}.damage.${act}`, damage));
     r.positive(`${path}.speed`, boss.speed);
     r.element(`${path}.element`, boss.element);
+    checkAttackTiming(r, path, boss, timing);
     checkPatterns(r, path, boss.patterns, { order: boss.order, secondHalf: boss.secondHalf }, timing);
   }
   const ready = entries(bosses).filter(([id]) => enabled.bosses[id]).length;

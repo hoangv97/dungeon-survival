@@ -1,6 +1,6 @@
 import { rngFor } from '../../engine/rng.ts';
 import { isSecond, Picture, useOutline } from '../drawings/Picture.tsx';
-import { ALL_DIRS, Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, hits, inkWall, mix, pathOf, rough, tile, times, turned } from './parts.tsx';
+import { ALL_DIRS, Backdrop, BossFrame, Burst, Clip, colors, Dial, doorAt, elementLook, elements, inkWall, mix, pathOf, rough, tile, times, turned } from './parts.tsx';
 import type { Point } from './parts.tsx';
 import type { ArtStyle, Looks, RoomFrameProps } from './types.ts';
 import { woodcut } from './woodcut.tsx';
@@ -84,6 +84,7 @@ export const campfire: ArtStyle = {
   id: 'campfire',
   name: 'M · Ink and campfire',
   rough: true,
+  answers: { dodge: '#86bdd8', parry: '#f5b84a' },
   colors: colors('#1a150c', '#241c11', '#312718', '#6d5b2d', '#f0e6c4', '#c7b78c', '#ecdb82', '#ff8f6a', '#ff8f6a', '#a9c7d2', '#f2b866', '#dcc06a'),
   elements: elements('#f5935c', '#a5cdd6', '#f0dc6e', '#aec578', '#d8a8cd', '#f7efd2', '#b7accf'),
   layers,
@@ -97,7 +98,6 @@ export const campfire: ArtStyle = {
     fog: { fill: '#373222', edge: '#a8986a', dash: '4 9' },
     collapse: { fill: '#33230f', edge: BARK },
   },
-  hits: hits(GLOW, '#ff7d55', '#c29a4a'),
   button: { background: '#312718', border: `3px solid ${PAPER}`, radius: '3px 9px 4px 7px / 7px 4px 9px 3px', shadow: `inset 0 0 0 3px ${INK}, inset 0 0 0 4px ${OCHRE}` },
   mainButton: { background: 'repeating-linear-gradient(100deg, #7a4022 0 9px, #6d381d 9px 11px)', border: `3px solid ${GLOW}`, radius: '3px 9px 4px 7px / 7px 4px 9px 3px', shadow: `inset 0 0 0 3px ${INK}, 0 0 16px #ecdb8233` },
   panel: { background: '#241c11', border: `4px solid ${PAPER}`, radius: '4px 11px 5px 9px / 9px 5px 11px 4px', shadow: `inset 0 0 0 4px ${INK}, inset 0 0 0 5px ${OCHRE}, 0 0 0 3px ${INK}` },

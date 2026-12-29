@@ -21,10 +21,6 @@ describe('every style', () => {
     expect(new Set(STYLE_IDS.map((id) => STYLES[id].name)).size).toBe(STYLE_IDS.length);
   });
 
-  it.each(Object.values(STYLES))('$id tells hits apart by shape, not only by color', ({ hits }) => {
-    expect(new Set(Object.values(hits).map(({ shape }) => shape)).size).toBe(3);
-  });
-
   it.each(Object.values(STYLES))('$id gives each element its own color', ({ elements }) => {
     expect(new Set(Object.values(elements)).size).toBe(7);
   });

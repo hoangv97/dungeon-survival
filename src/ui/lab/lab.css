@@ -21,10 +21,6 @@
 .lab-bosses svg { max-width: 100%; height: auto; }
 .lab-bosses figcaption { font: 700 1.3rem var(--title-font); }
 .lab-elements span { display: inline-flex; flex-direction: column; align-items: center; font-weight: 700; }
-.lab-hit { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }
-.lab-hit.circle { border-radius: 50%; }
-.lab-hit.diamond { transform: rotate(45deg) scale(0.85); }
-.lab-hit.bar { width: 6px; height: 18px; border-radius: 2px; }
 .lab-all { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.75rem; font-size: 0.8rem; overflow-wrap: anywhere; }
 @media (max-width: 40rem) {
   .lab-bar { gap: 0.1rem 0.6rem; padding: 0.25rem 0.5rem; font-size: 0.85rem; }

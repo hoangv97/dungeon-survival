@@ -40,7 +40,9 @@ const surface = (name: string, { background, border, radius, shadow: around }: S
   ({ [`--${name}-background`]: background, [`--${name}-border`]: border, [`--${name}-radius`]: radius, [`--${name}-shadow`]: around });
 
 /** Everything CSS needs as variables, such as var(--accent) and var(--fire). */
-export const variablesOf = ({ colors, elements, fonts, button, mainButton, panel, title }: ArtStyle): Record<string, string> => ({
+export const variablesOf = ({ colors, elements, fonts, button, mainButton, panel, title, answers }: ArtStyle): Record<string, string> => ({
+  '--dodge': answers?.dodge ?? colors.mp,
+  '--parry': answers?.parry ?? colors.energy,
   ...Object.fromEntries([...Object.entries(colors), ...Object.entries(elements)].map(([name, color]) => [`--${name}`, color])),
   '--title-font': fonts.title,
   '--text-font': fonts.text,

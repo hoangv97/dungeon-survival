@@ -4,7 +4,7 @@ import { configFor } from '../../../config/index.ts';
 import { applyAction } from '../../../src/engine/reducer.ts';
 import type { Action, DefenceMode, GameEvent, GameState } from '../../../src/engine/types.ts';
 import type { Settings } from '../../../src/store/types.ts';
-import { windowsFor } from '../../../src/shared/timing.ts';
+import { timingFor, windowsFor } from '../../../src/shared/timing.ts';
 import { forecast } from '../../../src/ui/combat/Actions.tsx';
 import { canPress, openPage, withoutReason } from '../page.ts';
 import type { Page } from '../page.ts';
@@ -183,12 +183,36 @@ describe('the combat screen', () => {
     for (; fightOf(page)?.combo?.next === 1 && at < 6000; at += 10) await page.wait(10);
     await page.close();
     page = await openPage({ start: FIXTURES.fightCombo(), frame: 4 });
-    await page.wait(at - windowsFor('dodge', 'normal', cfg.timing).good - 60);
+    await page.wait(at - windowsFor('dodge', 'normal', timingFor(cfg, 'nightHound')).good - 60);
     const answer = hits[1]!.kind === 'heavy' ? 'Dodge' : 'Parry';
     page.touch(answer);
     await page.wait(5);
     expect(flash()).not.toBe('');
     expect(fightOf(page)!.combo!.next).toBe(1);
+  });
+
+  it.each([['quick', true, true], ['heavy', true, false], ['sweep', false, true]] as const)('shows how to answer a hit, and lights up only while a press counts: %s', async (kind, dodge, parry) => {
+    const start = FIXTURES.fightCombo();
+    const { combo } = start.fight!;
+    combo!.hits[1]!.kind = kind;
+    page = await openPage({ start, frame: 4 });
+    const button = (name: string) => page.elements().find((element) => element.matches(`.${name}`) && element.matches('.answer'))!;
+    const lit = (name: string) => button(name).getAttribute('data-lit') !== null;
+    const right = { dodge, parry };
+    for (const name of ['dodge', 'parry'] as const) {
+      expect(button(name).matches('.useless'), name).toBe(!right[name]);
+      expect(page.elements().some((element) => element.getAttribute('data-band') === name), name).toBe(right[name]);
+      expect(lit(name)).toBe(false);
+    }
+    const time = { dodge: 0, parry: 0 };
+    for (let i = 0; i < 6000 && fightOf(page)?.combo?.next === 1; i += 4) {
+      await page.wait(4);
+      if (fightOf(page)?.combo) for (const name of ['dodge', 'parry'] as const) if (lit(name)) time[name] += 4;
+    }
+    for (const name of ['dodge', 'parry'] as const) {
+      const { good } = windowsFor(name, 'normal', timingFor(cfg, 'nightHound'));
+      expect(Math.abs(time[name] - (right[name] ? good * 2 : 0)), name).toBeLessThanOrEqual(right[name] ? 20 : 0);
+    }
   });
 
   it.each(['the menu', 'another tab'])('stops for %s and goes on after "Ready"', async (why) => {

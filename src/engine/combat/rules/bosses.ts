@@ -1,6 +1,7 @@
 /** The own rule of each boss (RULE.md section 11). The names are those of "rule" in config/bosses.ts. */
 import { change } from '../../effects.ts';
 import { bossDef, isBoss, patternKey } from '../../lookup.ts';
+import { timingFor } from '../../../shared/timing.ts';
 import type { ActorKey, BossDef, Combo, CombatRule, Fighter, FightTurn } from '../../types.ts';
 import { enemyByKey } from '../clock.ts';
 import { round } from '../damage.ts';
@@ -44,7 +45,7 @@ export const bossesRules: Record<string, CombatRule> = {
       if (combo.by !== owner || !unleash || Number(enemy.data[HEAT] ?? 0) < valueOf(turn, enemy, 'full')) return;
       enemy.data[HEAT] = 0;
       combo.pattern = patternKey(enemy.id, 'unleash');
-      combo.hits = unleash.hits.map((hit) => ({ ...hit, at: round(hit.at * turn.cfg.timing.slower) }));
+      combo.hits = unleash.hits.map((hit) => ({ ...hit, at: round(hit.at * timingFor(turn.cfg, enemy.id).slower) }));
       show(turn, owner, 'unleash');
     },
     afterDefence(turn, owner, combo) {
@@ -84,7 +85,7 @@ export const bossesRules: Record<string, CombatRule> = {
     comboStart(turn, owner, combo) {
       if (combo.by !== owner) return;
       const enemy = self(turn, owner);
-      const { slower, firstHitAfter, betweenHits } = turn.cfg.timing;
+      const { slower, firstHitAfter, betweenHits } = timingFor(turn.cfg, enemy.id);
       const combos = Number(enemy.data.combos ?? 0);
       const times = (1 - valueOf(turn, enemy, 'faster')) ** combos;
       let before = 0;

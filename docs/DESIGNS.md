@@ -115,7 +115,7 @@ Everything about a style is in its own file, such as `src/ui/styles/glass.tsx`: 
    Colors must be written as `#rrggbb`, so the tests can check that text is readable.
 3. **Register it.** Import it in `src/ui/styles/index.tsx` and add it to `STYLES`.
 4. **Look at it.** Add its id to `finalists` in `config/theme.ts`. It then shows at `?lab` and `?lab=designs`.
-5. **Check it.** Run `npm test -- styles screen` and `npm run build`. The tests check readable text, different element colors, hits that differ by shape, and that nothing is missing in `Defs`.
+5. **Check it.** Run `npm test -- styles screen` and `npm run build`. The tests check readable text, different element colors, a blue for dodge and a gold for parry (`answers`, if `mp` and `energy` do not fit), and that nothing is missing in `Defs`.
 
 To make it the main style, set `artStyle` in `config/theme.ts`.
 

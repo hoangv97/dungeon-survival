@@ -4,7 +4,7 @@ import type { ComboJudge, Judged } from '../shared/comboJudge.ts';
 import { windowsFor } from '../shared/timing.ts';
 import type { Combo, Config, DefenceMode, HitKind } from '../engine/types.ts';
 import { playCues } from '../audio/cues.ts';
-import { useStyle } from '../ui/styles/index.tsx';
+import { HitShape } from '../ui/kit/Things.tsx';
 
 /** Milliseconds that fit on the lane to the right of the line, and where the line is. */
 const SPAN = 2400;
@@ -25,7 +25,6 @@ interface LaneProps {
 
 /** Plays a combo. Hits move left and land on the line. Mount it again for the next combo. */
 export function ComboLane({ combo, mode, timing, onJudged, onLanded }: LaneProps) {
-  const style = useStyle();
   const marks = useRef<(HTMLElement | null)[]>([]);
   const judgeNow = useRef<ComboJudge | null>(null);
   const waiting = useRef<Judged[]>([]);
@@ -98,11 +97,10 @@ export function ComboLane({ combo, mode, timing, onJudged, onLanded }: LaneProps
         <span class="zone parry" style={zone('parry')} />
         <span class="line" style={{ left: `${LINE}%` }} />
         {hits.map((hit, i) => {
-          const { color, shape } = style.hits[hit.kind];
           const hidden = combo.hidden.includes(i);
           return (
             <span key={i} ref={(element) => { marks.current[i] = element; }} class={i < combo.next ? 'hit done' : 'hit'} style={{ left: '120%' }}>
-              <i class={hidden ? 'circle' : shape} style={{ background: hidden ? 'var(--soft)' : color }} />
+              <HitShape kind={hidden ? null : hit.kind} />
               <small>{hidden ? '?' : hit.kind}</small>
             </span>
           );

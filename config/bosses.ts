@@ -8,7 +8,7 @@ const numbers = (hp: Numbers, damage: Numbers): Pick<BossDef, 'hp' | 'damage' | 
 /** Bosses (RULE.md section 11). "secondHalf" is used from half HP on. The rules are in src/engine/combat/rules/bosses.ts. */
 export const bosses: Config['bosses'] = {
   furnaceKing: {
-    element: 'fire', ...numbers([230, 420, 625], [4, 5, 5.5]),
+    element: 'fire', ...numbers([230, 420, 625], [4, 5, 5.5]), slower: 1.1, window: 0.9,
     patterns: {
       hammer: hits(['heavy', 1100, 1.2], ['quick', 1700, 0.8], ['quick', 2050, 0.8]),
       bellows: opening(['sweep', 900], ['sweep', 1500], ['heavy', 2300, 1.2]),
@@ -23,7 +23,7 @@ export const bosses: Config['bosses'] = {
     rule: 'heat', values: { full: 5, lessWhenParried: 2 },
   },
   frostMatriarch: {
-    element: 'ice', ...numbers([285, 505, 760], [4.5, 5.5, 6]),
+    element: 'ice', ...numbers([285, 505, 760], [4.5, 5.5, 6]), slower: 1.1, window: 0.9,
     patterns: {
       needles: hits(['quick', 700, 0.7], ['quick', 1000, 0.7], ['quick', 1300, 0.7], ['heavy', 2100, 1.2]),
       veil: opening(['sweep', 1000], ['quick', 1500, 0.8], ['sweep', 2200]),
@@ -37,7 +37,7 @@ export const bosses: Config['bosses'] = {
     rule: 'frozenSkill', values: { skills: 1 },
   },
   stormCantor: {
-    element: 'lightning', ...numbers([265, 475, 715], [4, 5, 5.5]),
+    element: 'lightning', ...numbers([265, 475, 715], [4, 5, 5.5]), slower: 1.1, window: 0.9,
     patterns: {
       verse: hits(['quick', 750, 0.7], ['quick', 1150, 0.7], ['sweep', 1700, 0.9]),
       refrain: opening(['quick', 800, 0.7], ['sweep', 1300, 0.9], ['quick', 1800, 0.7], ['sweep', 2300, 0.9]),
@@ -50,7 +50,7 @@ export const bosses: Config['bosses'] = {
     rule: 'faster', values: { faster: 0.08 },
   },
   motherBlight: {
-    element: 'poison', ...numbers([220, 395, 595], [2.5, 3, 3.5]),
+    element: 'poison', ...numbers([220, 395, 595], [2.5, 3, 3.5]), slower: 1.08, window: 0.88,
     patterns: {
       spores: hits(['sweep', 800, 0.8], ['sweep', 1250, 0.8], ['sweep', 1700, 0.8]),
       roots: opening(['heavy', 1200, 1.2], ['quick', 1600, 0.8], ['heavy', 2400, 1.2]),
@@ -63,7 +63,7 @@ export const bosses: Config['bosses'] = {
     rule: 'blight', values: { damagePerPoison: 1 },
   },
   unwritten: {
-    element: 'arcane', ...numbers([275, 490, 735], [4, 5, 6]),
+    element: 'arcane', ...numbers([275, 490, 735], [4, 5, 6]), slower: 1.05, window: 0.85,
     patterns: {
       margin: hits(['quick', 800, 0.7], ['heavy', 1450, 1.1], ['quick', 1800, 0.7]),
       erasure: opening(['sweep', 950, 0.9], ['quick', 1350, 0.7], ['quick', 2050, 0.7], ['sweep', 2500, 0.9]),
@@ -76,7 +76,7 @@ export const bosses: Config['bosses'] = {
     rule: 'unwritten', values: {},
   },
   blindSeraph: {
-    element: 'light', ...numbers([265, 475, 705], [4, 5, 5.5]),
+    element: 'light', ...numbers([265, 475, 705], [4, 5, 5.5]), slower: 1.08, window: 0.88,
     patterns: {
       feathers: hits(['quick', 700, 0.7], ['quick', 1000, 0.7], ['sweep', 1500, 0.9]),
       judgment: opening(['heavy', 1200, 1.2], ['sweep', 1900, 0.9], ['heavy', 2600, 1.2]),
@@ -90,7 +90,7 @@ export const bosses: Config['bosses'] = {
     rule: 'halos', values: { halos: 3, less: 0.2, everyRounds: 4 },
   },
   hollowSun: {
-    element: 'dark', ...numbers([270, 485, 715], [4, 5, 5.5]),
+    element: 'dark', ...numbers([270, 485, 715], [4, 5, 5.5]), slower: 1.05, window: 0.9,
     patterns: {
       corona: hits(['sweep', 900, 0.9], ['heavy', 1550, 1.1], ['sweep', 2150, 0.9]),
       flare: opening(['quick', 750, 0.7], ['quick', 1150, 0.7], ['heavy', 1900, 1.2]),

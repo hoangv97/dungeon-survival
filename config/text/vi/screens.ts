@@ -108,7 +108,7 @@ export const screens: typeof en = {
     defence: {
       title: 'Phòng thủ',
       lines: [
-        () => 'Hãy bấm khi đòn nằm trên vạch.',
+        () => 'Một vòng khép dần vào hình tròn cạnh bạn. Bấm khi nút sáng lên: xanh là né, vàng là đỡ.',
         ({ combat: { parry } }: Config) => `Né dễ hơn. Đỡ cho ${parry.mp} MP, và đỡ hết cả chuỗi sẽ phản công.`,
         () => 'Quá khó? Cài đặt có chế độ chậm hơn và chế độ không canh giờ.',
       ],

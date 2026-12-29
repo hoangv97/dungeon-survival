@@ -1,4 +1,4 @@
-import { Backdrop, BossFrame, Burst, Dial, doorAt, elementLook, hits, mix, oneTint, onCircle, pathOf, rough, tile, times, TURN } from './parts.tsx';
+import { Backdrop, BossFrame, Burst, Dial, doorAt, elementLook, mix, oneTint, onCircle, pathOf, rough, tile, times, TURN } from './parts.tsx';
 import { GlassBoss, GlassDefs, Rose, WindowFrame } from './glass.tsx';
 import type { ArtStyle } from './types.ts';
 import { BONE, INK, woodcut, WoodDefs, WoodRoom } from './woodcut.tsx';
@@ -14,7 +14,6 @@ export const glassWoodcut: ArtStyle = {
   elementLayers: elementLook(INK),
   rooms: oneTint(INK),
   ground: { ...woodcut.ground, blood: { fill: '#1c1917', edge: '#ece4d0' } },
-  hits: hits('#f1ead9', '#f1ead9', '#f1ead9'),
   mainButton: { background: '#322d26', border: '5px solid #ece4d0', radius: '2px 5px 3px 6px', shadow: 'inset 0 0 0 2px #0a0908, inset 0 0 0 4px #ece4d0' },
   title: { shadow: 'none', transform: 'none', spacing: '0' },
   Defs: () => <><GlassDefs /><WoodDefs /></>,
