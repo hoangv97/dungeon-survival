@@ -70,6 +70,7 @@ Everything you can change is in [config](config). If a number is wrong, the game
 | How heroes, enemies and rooms look, or add an art style | [docs/DESIGNS.md](docs/DESIGNS.md) |
 | Names, descriptions and hints | [config/text](config/text) |
 | Sounds | [src/audio/sounds.ts](src/audio/sounds.ts) |
+| Music | [src/audio/music.ts](src/audio/music.ts) |
 
 ## Find your way around
 

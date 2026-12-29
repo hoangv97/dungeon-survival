@@ -26,7 +26,6 @@ class Memory implements SaveStorage {
 }
 const start: Action = { type: 'startRun', seed: 's', hero: 'duelist', difficulty: 'normal', defence: 'normal', learned: [] };
 const names = Object.keys(FIXTURES) as FixtureName[];
-const ended = (state: GameState) => state.phase === 'won' || state.phase === 'lost';
 /** A store that goes on from a saved sample state. */
 const storeWith = (state: GameState, storage = new Memory()) => {
   saveRun(storage, state);
@@ -46,7 +45,7 @@ describe('saving the run', () => {
     const state = FIXTURES[name]();
     const storage = new Memory();
     expect(saveRun(storage, state)).toBe(true);
-    expect(loadRun(storage)).toEqual(ended(state) ? { kind: 'none' } : { kind: 'ok', state });
+    expect(loadRun(storage)).toEqual(state.phase === 'lost' ? { kind: 'none' } : { kind: 'ok', state });
   });
 
   it('happens after every action, and the run goes on after a reload', () => {
@@ -202,10 +201,34 @@ describe('upgrades', () => {
     const storage = new Memory();
     storage.setItem(KEYS.run, JSON.stringify(old));
     const store = createStore({ storage });
-    expect(store.get().state!.map.rooms[cell]).toEqual({ room: 'monsterRoom', doors: [1, 3], entered: false, safe: false, used: false, enemies: guards });
+    expect(store.get().state!.map.rooms[cell]).toEqual({ room: 'monsterRoom', doors: [1, 3], entered: false, safe: false, used: false, enemies: guards, act: 1 });
     expect(store.get().state!.map).not.toHaveProperty('paths');
     expect(store.send({ type: 'enterRoom', cell })).toBeNull();
     expect(store.get().state!.phase).toBe('fight');
+  });
+
+  /** As version 2 saved it: with marks for ambushes, and without the center or the act of rooms. */
+  const version2 = (state: GameState, more: object = {}) => {
+    const { center: _, ...map } = structuredClone(state.map);
+    const rooms = Object.fromEntries(Object.entries(map.rooms).map(([cell, { act: __, ...room }]) => [cell, room]));
+    const storage = new Memory();
+    storage.setItem(KEYS.run, JSON.stringify({ ...state, version: 2, ambushMarks: 2, map: { ...map, rooms }, ...more }));
+    return createStore({ storage }).get().state!;
+  };
+
+  it('take the ambushes out of version 2, and count its rooms for the act it was in', () => {
+    const state = version2(FIXTURES.act2());
+    expect(state).toMatchObject({ version: STATE_VERSION, act: 2, map: { center: '0,0' } });
+    expect(state).not.toHaveProperty('ambushMarks');
+    for (const { nest, act } of Object.values(state.map.rooms)) expect(act).toBe(nest === undefined ? 2 : undefined);
+    const fight = FIXTURES.fightTurn();
+    expect(version2(fight, { fight: { ...fight.fight, reason: 'ambush' } })).toMatchObject({ phase: 'fight', fight: { reason: 'room' } });
+  });
+
+  it('begin the next act for a run that was saved between two', () => {
+    const state = FIXTURES.explored();
+    state.stats.bossesBeaten = [state.bosses[0]!];
+    expect(version2(state)).toMatchObject({ act: 2, phase: 'map', map: { center: state.map.player } });
   });
 
   it('go from version to version', () => {

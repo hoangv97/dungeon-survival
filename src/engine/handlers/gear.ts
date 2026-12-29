@@ -90,7 +90,7 @@ function goBack(turn: Turn, cell?: CellKey): Refusal | null {
   const room = cell === undefined ? undefined : map.rooms[cell];
   if (cell === undefined || !room || !room.entered || cell === map.player) return 'notHere';
   if (!room.safe) return 'notSafe';
-  return goTo(turn, cell);
+  return goTo(turn, [cell]);
 }
 
 function handle(turn: Turn, action: GearAction): Refusal | null {

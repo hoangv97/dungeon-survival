@@ -7,7 +7,7 @@ import { typeOf } from '../../../src/engine/map/roomType.ts';
 import { ROOMS } from '../../../src/engine/ids.ts';
 import { newRun } from '../../../src/engine/run/newRun.ts';
 import type { GameState } from '../../../src/engine/types.ts';
-import { openPage, withoutReason } from '../page.ts';
+import { FakeEvent, openPage, withoutReason } from '../page.ts';
 import type { Page } from '../page.ts';
 
 const cfg = configFor('normal');
@@ -248,5 +248,88 @@ describe('the map screen', () => {
     expect(page.elements().some(({ localName }) => localName === 'dialog')).toBe(false);
     await page.press(/Frost Matriarch/);
     expect(page.words()).toContain('Attacks you know: 0 of 5');
+  });
+
+  const drawn = (name: string) => page.elements().filter((element) => element.matches(name));
+
+  it('shows the doors of a chosen card on the map, with nothing around them', async () => {
+    page = await openPage({ start: FIXTURES.cards() });
+    await page.press(page.cell('0,-4'));
+    expect(drawn('.map-corners')).toHaveLength(1);
+    expect(drawn('.map-preview')).toHaveLength(0);
+    await page.press(cards()[0]!);
+    expect(drawn('.map-corners')).toHaveLength(0);
+    expect(drawn('.map-preview')).toHaveLength(1);
+    // The Nave has doors to the north, south and west. The southern one leads to the hero.
+    const doors = drawn('.map-door').length;
+    await page.press(cards()[0]!);
+    expect(doors - drawn('.map-door').length + drawn('.map-blocked').length).toBeGreaterThan(0);
+    expect(drawn('.map-corners')).toHaveLength(1);
+  });
+
+  it('walks to a far room, says the price, and shows the way', async () => {
+    const start = FIXTURES.explored();
+    const { player } = start.map;
+    start.energy = 15;
+    page = await openPage({ start });
+    const far = '0,0';
+    expect(player).not.toBe(far);
+    expect(drawn('.map-way')).toHaveLength(0);
+    await page.press(page.cell(far));
+    expect(drawn('.map-way')).toHaveLength(1);
+    const button = page.button(/^Go here/);
+    const price = Number(button.textContent.match(/(\d+) Energy/)![1]);
+    expect(price).toBeGreaterThan(1);
+    await page.press(button);
+    expect(page.store.get().state!).toMatchObject({ energy: 15 - price, map: { player: far } });
+  });
+
+  it('says why a far room is too far', async () => {
+    const start = FIXTURES.explored();
+    start.energy = 1;
+    page = await openPage({ start });
+    await page.press(page.cell('0,0'));
+    expect(page.button(/^Go here/).getAttribute('aria-disabled')).toBe('true');
+    await page.press(page.cell('0,0'));
+    expect(page.store.get().state!.map.player).toBe(start.map.player);
+  });
+
+  it('shows news for a moment in the middle, and keeps the warning on top', async () => {
+    const start = FIXTURES.cards();
+    start.energy = 3;
+    page = await openPage({ start });
+    const news = () => drawn('.news').map(({ textContent }) => textContent);
+    expect(news()).toHaveLength(1);
+    await page.wait(2700);
+    expect(news()).toEqual([]);
+    expect(page.words()).toMatch(/only 3 energy/i);
+    await page.press(page.cell('0,-4'));
+    await page.press(cards()[0]!);
+    await page.press('Build this room');
+    expect(news()).toEqual([expect.stringContaining('Room built')]);
+    await page.wait(2700);
+    expect(news()).toEqual([]);
+  });
+
+  it('has the boss, then the numbers, the bag and the menu in its bar', async () => {
+    page = await openPage({ start: FIXTURES.explored() });
+    const bar = drawn('.top-bar')[0]!;
+    const names = (of: typeof bar) => of.children.map((child) => (child as typeof bar).getAttribute('class')?.split(' ').at(-1));
+    expect(names(bar)).toEqual(['boss-button', 'top-right']);
+    expect(names(drawn('.top-right')[0]!)).toEqual(['stats', 'top-acts']);
+  });
+
+  it('moves with the mouse, and the end of that is no press', async () => {
+    page = await openPage({ start: FIXTURES.cards() });
+    const [frame, moved] = [drawn('.map-window')[0]!, drawn('.map-moved')[0]!];
+    const at = () => moved.style.transform;
+    const send = (type: string, x: number, on = frame) => on.dispatchEvent(new FakeEvent(type, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: 0 }));
+    const before = at();
+    send('pointerdown', 0);
+    send('pointermove', 3);
+    expect(at()).toBe(before);
+    send('pointermove', 60);
+    expect(at()).not.toBe(before);
+    send('pointerup', 60);
   });
 });

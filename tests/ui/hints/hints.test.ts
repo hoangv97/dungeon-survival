@@ -32,7 +32,7 @@ describe('hints', () => {
     const untimed = fightCombo();
     untimed.fight!.defence = 'noTiming';
     const moments: Record<HintId, [yes: GameState, no: GameState]> = {
-      firstDoor: [atDoor, fightTurn()], energy: [explored(), newRun()], countdown: [explored(), newRun()], ambush: [explored(), newRun()], fog: [foggy, newRun()], nest: [near, fightTurn()],
+      firstDoor: [atDoor, fightTurn()], energy: [explored(), newRun()], countdown: [explored(), newRun()], fog: [foggy, newRun()], nest: [near, fightTurn()],
       firstFight: [fightTurn(), fightCombo()], dodge: [fightCombo(), untimed], parry: [fightCombo(), fightTurn()], focus: [untimed, fightCombo()],
       elements: [late, fightTurn()], reaction: [bossHalf(), fightTurn()], stagger: [bossHalf(), fightTurn()], boss: [bossHalf(), fightTurn()],
     };

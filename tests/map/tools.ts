@@ -7,6 +7,7 @@ import { createMap } from '../../src/engine/map/createMap.ts';
 import { breakWall, openDoors, waysOn } from '../../src/engine/map/waysOn.ts';
 import { applyAction } from '../../src/engine/reducer.ts';
 import { rngFor } from '../../src/engine/rng.ts';
+import { nextAct } from '../../src/engine/run/nextAct.ts';
 import { newRun } from '../../src/engine/run/newRun.ts';
 import type { Action, CellKey, Config, Dir, GameEvent, GameState, RoomId } from '../../src/engine/types.ts';
 import { problemsInState } from '../../src/engine/validate.ts';
@@ -84,6 +85,48 @@ export function checkMaps(act: number, count = 1_000): void {
       const problems = [...mapProblems(state, cfg), ...problemsInState(state, cfg)];
       if (problems.length > 0) throw new Error(`Map ${i}, act ${act}, ${difficulty}: ${problems.join(', ')}`);
     }
+  }
+}
+
+/** The next act on a map where the player walked and built for a while. */
+export function checkGrowing(count = 60): void {
+  for (let i = 0; i < count; i++) {
+    const { state } = randomWalk(`grow ${i}`, i % 2 === 1, 14);
+    const name = `Map ${i}, act ${state.act}`;
+    const before = structuredClone(state.map);
+    const act = state.act + 1;
+    nextAct({ state, events: [], cfg: cfgs.normal });
+    const { map } = state;
+    expect(map.center, name).toBe(before.player);
+    expect(problemsInState(state, cfgs.normal), name).toEqual([]);
+    for (const [cell, { doors, entered }] of Object.entries(before.rooms)) {
+      expect(map.rooms[cell], name).toMatchObject({ doors, entered });
+      // What an open door leads to is as it was: a place for a room of the player.
+      for (const dir of doors) {
+        const next = neighbor(cell, dir);
+        if (!before.rooms[next]) expect([map.rooms[next], map.ground[next], map.tiles[next]], name).toEqual([undefined, before.ground[next], before.tiles[next]]);
+      }
+    }
+    const fresh = map.nests.slice(before.nests.length);
+    expect(fresh.length, name).toBeGreaterThan(0);
+    for (const nest of fresh) for (const cell of nest.cells) {
+      expect(distance(cell, map.center), name).toBeGreaterThanOrEqual(cfgs.normal.map.nests.nearest);
+      expect(map.rooms[cell]!.enemies.every(({ rank }) => rank >= Math.min(act, 3)), name).toBe(true);
+    }
+    const tiles = Object.keys(map.tiles).filter((cell) => !before.tiles[cell]);
+    expect(tiles.length, name).toBeGreaterThan(3);
+    for (const cell of tiles) expect(distance(cell, map.center), name).toBeLessThanOrEqual(cfgs.normal.map.tiles.farthest);
+    // New Collapse and nests never close off a way that was open before.
+    const { farthest } = cfgs.normal.map.tiles;
+    const wide = cellsWithin(0, farthest + 12, map.center);
+    const parts = (one: GameState['map']) => {
+      const open = new Set(wide.filter((cell) => isEmptyCell(one, cell)));
+      let found = 0;
+      while (open.size > 0) { for (const cell of reachableFrom([...open][0]!, (next) => open.has(next))) open.delete(cell); found += 1; }
+      return found;
+    };
+    expect(parts(map), name).toBeLessThanOrEqual(parts(before));
+    expect(waysOn(state).length, name).toBeGreaterThan(0);
   }
 }
 

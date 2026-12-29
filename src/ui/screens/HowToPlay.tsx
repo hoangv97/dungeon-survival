@@ -11,7 +11,7 @@ import { ElementSign, HitShape } from '../kit/Things.tsx';
 /** One picture for each line of the texts. */
 const PICTURES = {
   run: ['threshold', 'furnaceKing', 'duelist'],
-  map: ['skillShrine', 'tile-gold', 'monsterRoom'],
+  map: ['skillShrine', 'tile-gold', 'pilgrimsShoes'],
   fight: ['blade', 'bellShard', 'element-fire'],
   defence: ['featherPin', 'fencersRing', 'slowClock'],
 } satisfies Record<string, DrawingId[]>;
@@ -53,7 +53,7 @@ function Controls() {
   const controls: [string, string, string][] = [
     [combat.dodge, combat.dodgeKeys, screens.buttonLeft], [combat.parry, combat.parryKeys, screens.buttonRight],
     [screens.controlMenu, screens.controlMenuKeys, screens.controlMenuTouch], [screens.controlTarget, screens.controlTargetKeys, screens.controlTargetTouch],
-    [screens.controlMap, screens.controlMapKeys, screens.controlMapTouch], [screens.controlZoom, screens.controlZoomKeys, screens.controlZoomTouch],
+    [screens.controlMap, screens.controlMapKeys, screens.controlMapTouch], [screens.controlDrag, screens.controlDragKeys, screens.controlDragTouch], [screens.controlZoom, screens.controlZoomKeys, screens.controlZoomTouch],
   ];
   return (
     <table>

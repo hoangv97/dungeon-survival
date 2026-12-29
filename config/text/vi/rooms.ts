@@ -15,7 +15,7 @@ export const rooms: typeof en = {
   room: {
     threshold: {
       name: 'Ngưỡng Cửa',
-      effect: 'Nơi mỗi hồi bắt đầu.',
+      effect: 'Nơi chuyến đi của bạn bắt đầu.',
     },
     bossRoom: {
       name: 'Phòng Trùm',

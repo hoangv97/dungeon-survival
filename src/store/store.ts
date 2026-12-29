@@ -2,7 +2,8 @@
 import { configFor } from '../../config/index.ts';
 import type { Overrides } from '../../config/overrides.ts';
 import { applyAction } from '../engine/reducer.ts';
-import type { Action, GameEvent, GameState } from '../engine/types.ts';
+import { actIsOver, settleMap } from '../engine/run/settle.ts';
+import type { Action, GameEvent, GameState, Turn } from '../engine/types.ts';
 import { addFound, beginCount, EMPTY, loadCompendium } from './compendium.ts';
 import { loadRun, saveRun } from './save.ts';
 import { loadSettings } from './settings.ts';
@@ -11,10 +12,18 @@ import type { SaveStorage } from './storage.ts';
 import { DEFAULT_SETTINGS } from './types.ts';
 import type { Snapshot, Store } from './types.ts';
 
+/** In older versions a run could be saved between two acts. Now the next one begins by itself. */
+function goOn(state: GameState): GameState {
+  if (state.phase !== 'map' || !actIsOver(state)) return state;
+  const turn: Turn = { state: structuredClone(state), events: [], cfg: configFor(state.difficulty) };
+  settleMap(turn);
+  return turn.state;
+}
+
 /** Without storage everything stays in memory, for tests and sample states. "start" is used in place of a saved run. */
 export function createStore({ start = null, storage = null, changes = {} }: { start?: GameState | null; storage?: SaveStorage | null; changes?: Overrides } = {}): Store {
   const loaded = storage && !start ? loadRun(storage) : { kind: 'none' as const };
-  const state = loaded.kind === 'ok' ? loaded.state : start;
+  const state = loaded.kind === 'ok' ? goOn(loaded.state) : start;
   let now: Snapshot = {
     state, cfg: configFor(state?.difficulty ?? 'normal', changes), changes, settings: storage ? loadSettings(storage) : DEFAULT_SETTINGS,
     compendium: storage ? loadCompendium(storage) : EMPTY, cannotSave: false, unreadable: loaded.kind === 'unreadable',

@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
-import { actIsOver } from '../../engine/run/settle.ts';
 import { useGame, useText } from '../game.tsx';
 import { Button } from '../kit/index.tsx';
 import { Compendium } from './Compendium.tsx';
 import { HowToPlay } from './HowToPlay.tsx';
+import { LivingMap } from './LivingMap.tsx';
 import { NewRun } from './NewRun.tsx';
 import { Settings } from './Settings.tsx';
 import { TitlePicture } from './TitlePicture.tsx';
@@ -16,13 +16,14 @@ export function StartScreen({ onPlay, first = null }: { onPlay: () => void; firs
   const { common, screens, gear } = useText();
   const [page, setPage] = useState<Page | null>(first);
   const back = () => setPage(null);
-  const saved = state && state.phase !== 'won' && state.phase !== 'lost' ? state : null;
+  const saved = state && state.phase !== 'lost' ? state : null;
   if (page === 'newRun') return <NewRun replaces={!!saved} onBack={back} onStart={onPlay} />;
   return (
     <main class="start title-screen">
+      <LivingMap />
       <TitlePicture />
       <h1>{common.gameName}</h1>
-      {saved && <Button main onClick={onPlay}>{screens.continue}<small>{screens.continueNote(gear.hero[saved.hero].name, saved.act + (actIsOver(saved) ? 1 : 0))}</small></Button>}
+      {saved && <Button main onClick={onPlay}>{screens.continue}<small>{screens.continueNote(gear.hero[saved.hero].name, saved.act)}</small></Button>}
       <Button main={!saved} onClick={() => setPage('newRun')}>{screens.newRun}</Button>
       <Button onClick={() => setPage('compendium')}>{screens.compendium}</Button>
       <Button onClick={() => setPage('howToPlay')}>{screens.howToPlay}</Button>

@@ -32,8 +32,8 @@ export function stepsBetween(a: CellKey, b: CellKey): number {
   const [bx, by] = parseCell(b);
   return Math.abs(ax - bx) + Math.abs(ay - by);
 }
-/** Steps along the grid from the Threshold. */
-export const distance = (cell: CellKey) => stepsBetween(cell, THRESHOLD);
+/** Steps along the grid from where the act began. */
+export const distance = (cell: CellKey, center: CellKey = THRESHOLD) => stepsBetween(cell, center);
 
 export const doorKey = (cell: CellKey, dir: Dir): DoorKey => `${cell},${dir}`;
 

@@ -6,7 +6,6 @@ import { waysOn } from '../../src/engine/map/waysOn.ts';
 import { rngFor } from '../../src/engine/rng.ts';
 import type { Rng } from '../../src/engine/rng.ts';
 import type { Action } from '../../src/engine/types.ts';
-import { actIsOver } from '../../src/engine/run/settle.ts';
 import { startRun } from '../../src/engine/handlers/run.ts';
 import { cfgs } from '../map/tools.ts';
 import { around, TestRun } from './tools.ts';
@@ -42,31 +41,42 @@ function tryAny(run: TestRun, rng: Rng): boolean {
  * The state is checked after each action. Half of the runs always have energy, so the boss comes by the countdown.
  */
 export function playWholeRuns(part: number, count = 100): void {
-  const seen = { stuck: 0, boss: 0, ambush: 0, fled: 0 };
+  const seen = { stuck: 0, boss: 0, later: 0, far: 0, fled: 0 };
   for (let i = 0; i < count; i++) {
     const rng = rngFor('whole runs', part, i);
     const difficulty = rng.pick(DIFFICULTIES);
     const started = startRun({ type: 'startRun', seed: `whole ${part}/${i}`, hero: rng.pick(HEROES), difficulty, defence: 'normal', learned: [] }, cfgs[difficulty]);
     if (typeof started === 'string') throw new Error(started);
     const run = new TestRun(started.state, cfgs[difficulty]);
-    for (let steps = 0; run.state.phase !== 'won'; steps++) {
-      if (steps > 1_500) throw new Error(`Run ${part}/${i} does not end`);
+    // Some go on after the third boss.
+    const last = i % 4 === 0 ? 5 : 3;
+    for (let steps = 0; run.state.stats.bossesBeaten.length < last; steps++) {
+      if (steps > 3_000) throw new Error(`Run ${part}/${i} does not end`);
       const { state } = run;
       if (i % 2 === 0) state.energy = Math.max(state.energy, 5);
+      if (state.phase === 'won') { seen.later += 1; run.act({ type: 'keepExploring' }); continue; }
       if (tryAny(run, rng)) continue;
       if (state.phase === 'loot') run.act(state.replacing ? { type: 'replaceGear' } : { type: 'refuseOffer' });
       else if (state.phase === 'fight') {
         const { reason } = state.fight!;
-        if (reason === 'stuck' || reason === 'boss' || reason === 'ambush') seen[reason] += 1;
+        if (reason === 'stuck' || reason === 'boss') seen[reason] += 1;
         if (rng.next() < 0.15 && run.refused({ type: 'flee', pay: 'energy' }) === undefined) {
           seen.fled += 1;
           run.act({ type: 'flee', pay: 'energy' });
         } else run.win();
-      } else if (actIsOver(state)) run.act({ type: 'continueToNextAct' });
+      }
       else if (state.energy === 0) run.act({ type: 'faceBoss' });
       else {
-        expect(waysOn(state).length).toBeGreaterThan(0);
+        const ways = waysOn(state);
+        expect(ways.length).toBeGreaterThan(0);
         const { map } = state;
+        // Sometimes far, to where something is left to do.
+        const far = rng.pick(ways).cell;
+        if (rng.next() < 0.2 && run.refused({ type: 'enterRoom', cell: far }) === undefined) {
+          seen.far += 1;
+          run.enter(far);
+          continue;
+        }
         const dirs = run.room.doors.filter((dir) => doorStatus(map, map.player, dir) === 'unopened');
         const dir = dirs.length > 0 ? rng.pick(dirs) : undefined;
         if (dir !== undefined && rng.next() < 0.7) {
@@ -80,7 +90,7 @@ export function playWholeRuns(part: number, count = 100): void {
         }
       }
     }
-    expect(run.state.stats.bossesBeaten).toHaveLength(3);
+    expect(run.state.stats.bossesBeaten).toHaveLength(last);
   }
   for (const [what, times] of Object.entries(seen)) expect(times, what).toBeGreaterThan(10);
 }

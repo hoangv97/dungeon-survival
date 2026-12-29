@@ -1,6 +1,12 @@
 /* Start screen and menus. */
 .title-screen { min-height: 100dvh; justify-content: center; }
 .title-screen h1 { margin-bottom: 1.5rem; font-size: 3rem; }
+/* Moves by one whole part and begins again: see LivingMap.tsx. Darker in the middle, behind the texts. */
+.living-map { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.living-map > svg { display: block; will-change: transform; animation: living-map 150s linear infinite; }
+.living-map .door-open { animation: none; }
+.living-map::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 34rem 75% at center, color-mix(in srgb, var(--void) 90%, transparent) 35%, color-mix(in srgb, var(--void) 38%, transparent) 100%); }
+@keyframes living-map { to { transform: translate(calc(-1 * var(--across)), calc(-1 * var(--down))); } }
 /* The heroes stand in the lower part of the window. */
 .title-picture { display: grid; justify-items: center; align-items: end; width: min(100%, 22rem); margin: 0 auto -1rem; }
 .title-picture > * { grid-area: 1 / 1; }

@@ -28,7 +28,10 @@ export const screens = {
 
   // End of a run.
   won: 'You survived',
-  wonNote: 'Every boss is dead. The doors are quiet.',
+  wonNote: 'The third boss is dead. You may stop here, or see how far you get.',
+  keepExploring: 'Keep exploring',
+  keepExploringNote: 'Ever stronger bosses, until you fall',
+  lostAfterWin: (bosses: number) => `You had already won this run. Bosses beaten: ${bosses}`,
   lost: 'You fell',
   lostTo: (enemy: string) => `Defeated by: ${enemy}`,
   lostNote: 'You keep every attack you have seen. Next time, you will know it.',
@@ -82,7 +85,7 @@ export const screens = {
       lines: [
         ({ run }: Config) => `Build a map door by door. Entering a room costs ${run.energy.enter} energy.`,
         ({ run }: Config) => `After ${run.countdown[0]} new rooms the boss comes. Bring the element that beats it.`,
-        ({ run }: Config) => `Beat ${run.countdown.length} bosses to win. If you fall, the run is over.`,
+        ({ run }: Config) => `Beat ${run.countdown.length} bosses to win. After each one the map goes on, with stronger enemies.`,
       ],
     },
     map: {
@@ -90,7 +93,7 @@ export const screens = {
       lines: [
         ({ map }: Config) => `Press a glowing door, choose 1 of ${map.cards} cards and build. Then go in.`,
         () => 'A tile is a reward for the room you build on it.',
-        ({ run }: Config) => `After ${run.ambushAfter} peaceful rooms in a row, enemies wait in the next one.`,
+        ({ run }: Config) => `Press a far room to walk there. Each room on the way costs ${run.energy.enter} energy.`,
       ],
     },
     fight: {
@@ -115,8 +118,11 @@ export const screens = {
   controlMap: 'Choose a place on the map',
   controlMapKeys: 'Arrow keys, then Enter',
   controlMapTouch: 'Tap, then tap again',
+  controlDrag: 'Move the map',
+  controlDragKeys: 'Drag with the mouse',
+  controlDragTouch: 'Drag with a finger',
   controlZoom: 'Size of the map',
-  controlZoomKeys: 'Plus and minus',
+  controlZoomKeys: 'Plus and minus, or the wheel',
   controlZoomTouch: 'Two fingers',
   controlMenu: 'Fight menu',
   controlMenuKeys: 'Up and down, Enter, Escape',

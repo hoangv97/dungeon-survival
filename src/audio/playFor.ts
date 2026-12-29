@@ -15,7 +15,7 @@ export const SOUND_OF: { [Type in EventType]: Chosen<Type> } = {
   cardsDrawn: 'door',
   roomPlaced: 'stone',
   wallBroke: 'stone',
-  moved: 'step',
+  moved: ({ way }) => (way.length > 1 ? 'walk' : 'step'),
   roomEntered: SILENT, // moved
   roomSafe: 'safe',
   roomUsed: SILENT, // what it gives has its own sound
@@ -29,7 +29,6 @@ export const SOUND_OF: { [Type in EventType]: Chosen<Type> } = {
   tileTaken: 'gain',
   nestCleared: 'treasure',
   nestRevealed: 'omen',
-  ambush: 'ambush',
   bossComes: 'bell',
   curseGained: 'curse',
   curseRemoved: 'treasure',
@@ -42,7 +41,7 @@ export const SOUND_OF: { [Type in EventType]: Chosen<Type> } = {
   bought: 'gain',
   betEnded: ({ won }) => (won ? 'treasure' : 'lose'),
   patternLearned: 'omen',
-  fightStarted: ({ reason }) => (reason === 'boss' || reason === 'stuck' || reason === 'ambush' ? null : 'begin'), // bossComes and ambush were heard
+  fightStarted: ({ reason }) => (reason === 'boss' || reason === 'stuck' ? null : 'begin'), // bossComes was heard
   turnStarted: SILENT, // too often
   heroActed: ({ action }) => (action === 'counter' ? 'counter' : null), // else enemyHit
   enemyHit: ({ how, weakPoint }) => (how === 'strong' || weakPoint ? 'strong' : how === 'weak' ? 'dull' : 'strike'),
@@ -78,6 +77,13 @@ export const soundsFor = (events: GameEvent[]): SoundName[] => [...new Set(event
 /** The sounds of what just happened. */
 export function playFor(events: GameEvent[], play: (name: SoundName, after: number) => void = playNamed): void {
   soundsFor(events).forEach((name, i) => play(name, i * APART));
+}
+
+/** A soft sound for buttons and cards. Answers to hits have their own, and must not be disturbed. */
+export function playForPress(event: Event): void {
+  const pressed = (event.target as Element | null)?.closest?.('button, [role="button"]');
+  if (!pressed || pressed.closest('.defend, .check') || pressed.getAttribute('aria-disabled') === 'true') return;
+  playNamed(pressed.matches('.card') ? 'card' : 'click');
 }
 
 export function playNamed(name: SoundName, after = 0): void {

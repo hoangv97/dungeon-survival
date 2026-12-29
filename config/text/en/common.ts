@@ -1,6 +1,6 @@
 /** Words used everywhere, and the name of the game. */
 export const common = {
-  gameName: 'Untitled',
+  gameName: 'Dungeon Survival',
   element: {
     fire: 'Fire',
     ice: 'Ice',

@@ -23,14 +23,28 @@ Shortlist: Every Door Hungers, Until It Comes, The House That Hunts, The Third T
 
 ## 2. The run
 
-- A run has 3 acts. Each act is a new map with its own boss.
+- A run has 3 acts, each with its own boss. ✅ **All of them are on one map**, which goes on without an end in every direction.
 - HP, MP, gold, energy and all gear carry over. What happens after a boss is in section 3.
-- ✅ Dying ends the run. Beating the third boss wins it.
+- ✅ Dying ends the run. Beating the third boss wins it. Then you may keep exploring.
 
 | | Act 1 | Act 2 | Act 3 |
 |---|---|---|---|
 | New rooms until the boss comes | 14 | 15 | 16 |
 | Normal enemy rank | 1 | 2 | 3 |
+
+### The next act
+
+- ✅ After the trophy of a boss, the next act starts by itself, in the same room. Everything you built stays.
+- New tiles, nests and special ground appear around that room, as around the Threshold at the start. Nothing appears behind doors that are there already, and nothing gets closed in.
+- Enemies left in old rooms rise by one rank too, and are healed. A boss room you never entered becomes a Nave.
+- Cards on closed doors are drawn again. What may come only once per act may come again.
+
+### After the third boss
+
+- ✅ The run is won. **Keep exploring** gives the reward of that boss, and act 4 begins. There is no other end than losing.
+- Bosses you have not met come first, then all 7 again in a new order, never the same twice in a row.
+- From act 4 on, a boss has 35% more HP and 20% more damage for each act after the third. Normal enemies rise by one rank per act. Loot does not get better any more.
+- The countdown is 16, and nests are those of act 3.
 
 ### The countdown
 
@@ -46,14 +60,22 @@ Shortlist: Every Door Hungers, Until It Comes, The House That Hunts, The Third T
 
 The boss room keeps the special ground of its cell (section 6). So you can choose good ground for the fight, and position matters until the end.
 
+### Going to a far room
+
+✅ You can choose any room that you can walk to through visited, safe rooms. The last one may be new or hold enemies.
+
+- It costs the same as going step by step on the shortest way. The map shows the way and the price first. Without enough for all of it, you stay.
+- Pilgrim's Shoes and Red Pact count for every step.
+- At countdown 0 the boss waits in the room you chose, not on the way. After fleeing you are in the last room before it.
+
 ### What happens when you enter a room
 
 Always in this order:
 
-1. Pay 1 energy.
+1. Pay 1 energy for each room on the way.
 2. If the countdown is at 0, the boss fight starts. Nothing below happens.
 3. If the room is new, the countdown drops by 1, except on a Time Rift.
-4. If the room holds enemies, or this is an ambush, the fight starts.
+4. If the room holds enemies, the fight starts.
 5. Once the room is safe, you collect its resource tile and can use the room.
 
 ## 3. Resources
@@ -75,19 +97,19 @@ Always in this order:
 - ✅ Opening a door and placing a room is free.
 - ✅ **Entering a room costs 1 energy, every time**, also when you go back.
 - ✅ At 0 energy you cannot move.
-- An act needs about 20 energy: 14 new rooms, the boss room and some walking back. You must find a little more, so loops and short ways back are valuable.
+- The first act needs about 20 energy: 14 new rooms, the boss room and some walking back. You must find a little more, so loops and short ways back are valuable.
 
 ### Stuck at 0 energy
 
 ✅ First you may still use items, shops and the room where you stand. If nothing gives you energy, **the boss comes at once, 20% stronger**.
 
 - "20% stronger" means 20% more HP and damage.
-- The fight takes place in the room where you stand, on its ground.
+- The fight takes place in the room where you stand, on its ground. The room stays as it is, so a shop or an event there can still be used afterwards.
 - At 0 energy a **Face it** button is always there, so you may also choose this yourself.
 
 ## 4. Building the map
 
-You start each act in the **Threshold**, a safe room with 4 doors. It does not count as a new room.
+You start the run in the **Threshold**, a safe room with 4 doors. It does not count as a new room.
 
 ✅ Nothing is built around it. Behind each of its doors lies a room that you choose yourself, from normal cards.
 
@@ -108,7 +130,7 @@ You start each act in the **Threshold**, a safe room with 4 doors. It does not c
 `weight = base ratio × zone × repeat`
 
 - **Base ratio:** in the room table, section 7.
-- **Zone:** by steps from the Threshold, across plus up or down.
+- **Zone:** by steps from the center of the act: the Threshold, later the room of the last boss. Counted across plus up or down.
 
 | Type | Near (up to 4) | Middle (5 to 6) | Far (7+) |
 |---|---|---|---|
@@ -137,13 +159,13 @@ You start each act in the **Threshold**, a safe room with 4 doors. It does not c
 
 | Tile | Gives | Per act |
 |---|---|---|
-| Energy | 5 energy | 3 |
+| Energy | 5 energy | 4 |
 | Gold | 8 gold | 3 |
 | Healing | 12 HP | 2 |
 | Mana | 4 MP | 2 |
 | Element shard | 1 shard of the element shown | 2 |
 
-- They lie 3 to 7 steps from the Threshold. At least 2 energy tiles are within 5 steps, on cells you can reach.
+- They lie 3 to 7 steps from the center of the act. At least 2 energy tiles are within 5 steps, on cells you can reach.
 - Tiles and special ground can share a cell. A tile is never on Collapse or under a nest.
 
 ### Nests
@@ -154,7 +176,8 @@ You start each act in the **Threshold**, a safe room with 4 doors. It does not c
 - You need a door that faces one of its doors. There are no cards to choose.
 - Entering costs energy and moves the countdown like any new room.
 - Clearing every room of a nest gives an extra reward.
-- They are at least 4 steps from the Threshold and never close anything in.
+- ✅ Their rooms have a door on every side 80% of the time, so they are easy to get into. Sides next to Collapse stay closed.
+- They are at least 4 steps from the center of the act and never close anything in.
 
 | Nest | Rooms | Extra reward |
 |---|---|---|
@@ -163,15 +186,6 @@ You start each act in the **Threshold**, a safe room with 4 doors. It does not c
 | Miniboss | 1 Miniboss Sanctum and 1 Monster Room | 20 gold and 1 charm, one rank better |
 
 Act 1 has a monster nest and an elite nest. Acts 2 and 3 have one of each.
-
-### Ambush
-
-After 3 peaceful rooms in a row, the next peaceful room you enter for the first time holds monsters.
-
-- Every room that is not a Threat is peaceful.
-- 3 small marks show how close an ambush is.
-- Only winning a fight resets the marks. Fleeing does not.
-- After you win, the room works as usual.
 
 ## 5. Fleeing
 
@@ -217,7 +231,7 @@ After 3 peaceful rooms in a row, the next peaceful room you enter for the first 
 |---|---|---|---|---|
 | Nave | Path | 2 to 4 | 20 | Only leads on |
 | Broken Stair | Path | 2 | 4 | Gives 2 energy the first time |
-| Monster Room | Threat | 3 | 15 | 1 or 2 monsters |
+| Monster Room | Threat | 3 | 26 | 1 or 2 monsters |
 | Swarm Room | Threat | 2 | 6 | 3 weak monsters |
 | Elite Room | Threat | 2 | 4 | 1 elite |
 | Miniboss Sanctum | Threat | 2 | 1 | 1 miniboss. No fleeing |
@@ -609,7 +623,7 @@ A charm one rank better has numbers half as large again. Charms where that makes
 | Whetstone | 8 | 40% more damage for this turn | In a fight |
 | Shield Salt | 8 | The next hit on you does nothing | In a fight |
 | Bell Shard | 11 | 25 stagger | In a fight |
-| Chalk of Return | 14 | Go to any visited, safe room of this act for 1 energy | Outside fights |
+| Chalk of Return | 14 | Go to any visited, safe room for 1 energy, also one you cannot walk to | Outside fights |
 
 Chalk of Return counts as entering that room.
 
@@ -626,7 +640,7 @@ You may refuse a choice and take 5 gold instead.
 
 ### Boss trophies
 
-✅ Trophies change how you play. You get one after the first and second boss, and they last for the run.
+✅ Trophies change how you play. You get one after every boss, and they last for the run.
 
 | Trophy | Effect |
 |---|---|
@@ -635,11 +649,11 @@ You may refuse a choice and take 5 gold instead.
 | Patient Blade | A parried combo of only 1 hit also gives a counterattack |
 | Seventh Seal | Every element fits every other: pairs without a reaction set off a Blast of half strength |
 | Broken Hourglass | The countdown starts 3 higher in each act |
-| Hollow Lantern | Fog and Collapse are gone from later acts |
+| Hollow Lantern | From the next act on, there is no Fog and no Collapse on the map |
 | Thief's Crown | Shops let you take the first thing for free |
 | Red Pact | At 0 energy you may enter rooms for 8 HP each |
 | Standing Ovation | The finale gauge starts every fight at 40 or more |
-| Quiet Step | Ambushes come after 5 peaceful rooms, not 3 |
+| Quiet Step | Fleeing costs half |
 | Mirror Soul | The first skill in each fight is used twice |
 | Endless Thread | You carry 5 skills |
 
@@ -658,7 +672,7 @@ You may refuse a choice and take 5 gold instead.
 | | Easy | Normal | Hard |
 |---|---|---|---|
 | Energy at the start, and at least after a boss | 20 | 18 | 16 |
-| Energy tiles per act | 4 | 3 | 2 |
+| Energy tiles per act | 5 | 4 | 3 |
 | Enemy HP | × 0.85 | × 1 | × 1.15 |
 | Enemy damage | × 0.75 | × 1 | × 1.25 |
 | Shop prices | × 0.8 | × 1 | × 1.2 |
@@ -684,11 +698,12 @@ You may refuse a choice and take 5 gold instead.
 - ✅ **Settings:** language, defence mode, timing check (for screens and speakers with a delay), sound and music volume, less motion, large text, hints and delete save.
 - ✅ **Languages:** English and Vietnamese. The first choice follows the device.
 - **Hints:** a short note the first time you meet something new, one at a time. The first attack waits until its hint is closed. Switching hints on again shows them all once more.
-- **End of a run:** what defeated you, rooms entered, bosses beaten, new Compendium entries, and a **New run** button.
+- **End of a run:** what defeated you, rooms entered, bosses beaten, new Compendium entries, and a **New run** button. After winning also **Keep exploring**. A won run stays saved until you choose.
 - **Accessibility:** colors are never the only sign. Everything works by keyboard. Less motion never changes the timing.
 
 | Action | Keyboard | Touch |
 |---|---|---|
+| Map | Arrow keys look at any place, + and − zoom | Drag, 2 fingers zoom. With a mouse: drag and wheel |
 | Fight menu | Up and down, Enter, Escape to go back. Left and right change the target | Press a command or an enemy |
 | Dodge | Space or D | Large button on the left |
 | Parry | F or J | Large button on the right |

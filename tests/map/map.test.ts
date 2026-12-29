@@ -3,13 +3,13 @@ import { FIXTURES } from '../../fixtures/index.ts';
 import { configFor } from '../../config/index.ts';
 import { doorKey, neighbor } from '../../src/engine/grid.ts';
 import { counterOf } from '../../src/engine/lookup.ts';
-import { createMap } from '../../src/engine/map/createMap.ts';
+import { createMap, growMap } from '../../src/engine/map/createMap.ts';
 import { candidatesFor } from '../../src/engine/map/draw.ts';
 import { seenState } from '../../src/engine/map/seenState.ts';
 import { breakWall, waysOn } from '../../src/engine/map/waysOn.ts';
 import { applyAction } from '../../src/engine/reducer.ts';
 import type { Action, CellKey, Dir, GameEvent, GameState, MapRoom, RoomId } from '../../src/engine/types.ts';
-import { cfgs, stateFor } from './tools.ts';
+import { cfgs, checkGrowing, stateFor } from './tools.ts';
 
 const cfg = cfgs.normal;
 const act = (state: GameState, action: Action) => {
@@ -79,11 +79,30 @@ describe('making a map', () => {
     expect(counters / 800).toBeLessThan(0.56);
   });
 
+  // Those beside Collapse or another room have a wall there.
+  it('gives most rooms of nests a door on every side', () => {
+    let [all, open] = [0, 0];
+    for (let i = 0; i < 200; i++) for (const room of Object.values(stateFor(`doors ${i}`).map.rooms)) if (room.nest !== undefined) { all += 1; if (room.doors.length === 4) open += 1; }
+    expect(open / all).toBeGreaterThan(0.6);
+    expect(open / all).toBeLessThan(0.8);
+  });
+
   it('has no Fog and no Collapse with the Hollow Lantern', () => {
     const state = stateFor('lantern', 2);
     state.gear.trophies.push('hollowLantern');
     const kinds = Object.values(createMap(state, cfg).ground).map(({ kind }) => kind);
     expect(new Set(kinds)).toEqual(new Set(['element', 'blood', 'rift']));
+  });
+});
+
+describe('the map after a boss', () => {
+  it('keeps every room, and has new finds around the hero that close off nothing', () => checkGrowing());
+
+  it('loses its Fog and Collapse with the Hollow Lantern', () => {
+    const state = stateFor('lantern');
+    state.gear.trophies.push('hollowLantern');
+    growMap(state, cfg);
+    expect(Object.values(state.map.ground).filter(({ kind }) => kind === 'fog' || kind === 'collapse')).toEqual([]);
   });
 });
 
@@ -152,8 +171,12 @@ describe('cards', () => {
       state.map.draws[`${HERE},0`] = { cards: [{ room, doors: [0, 2] }], redraws: 0 };
       expect(has(state, room)).toBe(false);
       state.map.draws = {};
-      state.map.rooms['9,9'] = { room, doors: [0], entered: true, safe: true, used: true, enemies: [] };
+      state.map.rooms['9,9'] = { room, doors: [0], entered: true, safe: true, used: true, enemies: [], act: 1 };
       expect(has(state, room)).toBe(false);
+      // In every act again.
+      state.act = 2;
+      expect(has(state, room)).toBe(true);
+      state.act = 1;
       // Those in nests do not count.
       state.map.rooms['9,9']!.nest = 0;
       expect(has(state, room)).toBe(true);
@@ -216,7 +239,7 @@ describe('what the screen may know', () => {
     const placed = act(state, { type: 'placeRoom', dir: NORTH, card: 0 }).state;
     expect(placed.map.rooms['0,-4']!.enemies).not.toEqual([]);
     const seen = seenState(placed, cfg);
-    expect(seen.map.rooms['0,-4']).toEqual({ room: null, type: 'threat', doors: [1, 2], entered: false, safe: false, used: false, enemies: [] });
+    expect(seen.map.rooms['0,-4']).toEqual({ room: null, type: 'threat', doors: [1, 2], entered: false, safe: false, used: false, enemies: [], act: 1 });
     placed.map.rooms['0,-4']!.entered = true;
     expect(seenState(placed, cfg).map.rooms['0,-4']).toEqual(placed.map.rooms['0,-4']);
   });

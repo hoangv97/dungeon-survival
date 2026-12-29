@@ -10,7 +10,7 @@ export function buildRoom({ state, events, cfg }: Turn, cell: CellKey, { room, d
   const isThreat = !isPeaceful(room, cfg);
   // The boss comes when the player enters.
   const enemies = isThreat && room !== 'bossRoom' ? enemiesFor(state, { place: room as SpawnPlace, cell, ground: map.ground[cell] ?? null }, cfg) : [];
-  map.rooms[cell] = { room, doors: [...doors], entered: false, safe: !isThreat, used: false, enemies };
+  map.rooms[cell] = { room, doors: [...doors], entered: false, safe: !isThreat, used: false, enemies, act: state.act };
   // No other door can lead to a new room here now.
   for (const dir of DIRS) delete map.draws[doorKey(neighbor(cell, dir), opposite(dir))];
   events.push({ type: 'roomPlaced', cell, room });

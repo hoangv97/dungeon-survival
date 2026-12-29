@@ -71,7 +71,7 @@ describe('actions', () => {
   const one: { [Type in Action['type']]: Extract<Action, { type: Type }> } = {
     openDoor: { type: 'openDoor', dir: 0 }, redraw: { type: 'redraw', dir: 0 }, placeRoom: { type: 'placeRoom', dir: 0, card: 0 },
     startRun: { type: 'startRun', seed: 'a', hero: 'duelist', difficulty: 'normal', defence: 'normal', learned: [] },
-    enterRoom: { type: 'enterRoom', cell: '0,-1' }, faceBoss: { type: 'faceBoss' }, continueToNextAct: { type: 'continueToNextAct' },
+    enterRoom: { type: 'enterRoom', cell: '0,-1' }, faceBoss: { type: 'faceBoss' }, keepExploring: { type: 'keepExploring' },
     setDefence: { type: 'setDefence', defence: 'wide' },
     attack: { type: 'attack', target: 0 }, skill: { type: 'skill', skill: 0, target: 0 }, finale: { type: 'finale', target: 0 },
     reap: { type: 'reap', target: 0 }, shoot: { type: 'shoot', target: 0 }, swapWeapon: { type: 'swapWeapon', weapon: 0 },

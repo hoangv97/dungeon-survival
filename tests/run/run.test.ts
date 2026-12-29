@@ -3,13 +3,11 @@ import { configFor } from '../../config/index.ts';
 import { DIFFICULTIES, HEROES } from '../../src/engine/ids.ts';
 import { applyAction } from '../../src/engine/reducer.ts';
 import { seenState } from '../../src/engine/map/seenState.ts';
+import { nextAct } from '../../src/engine/run/nextAct.ts';
 import { problemsInState } from '../../src/engine/validate.ts';
 import type { Action, GameState } from '../../src/engine/types.ts';
 import { stateFor } from '../map/tools.ts';
 import { at, cfg, row, TestRun, typesOf } from './tools.ts';
-
-/** Ambushes would stop the longer walks. */
-const calm = configFor('normal', { 'run.ambushAfter': 99 });
 
 describe('starting a run', () => {
   const start = (seed: string, more: Partial<Extract<Action, { type: 'startRun' }>> = {}) => {
@@ -33,8 +31,8 @@ describe('starting a run', () => {
 
 describe('the countdown', () => {
   it.each([[1, 14], [2, 15], [3, 16]])('of act %i lasts %i new rooms, then the boss is in the next one', (act, rooms) => {
-    const run = row([], calm, act);
-    run.state.countdown = calm.run.countdown[act - 1]!;
+    const run = row([], cfg, act);
+    run.state.countdown = cfg.run.countdown[act - 1]!;
     for (let i = 1; i <= rooms; i++) {
       run.state.energy = 10;
       run.enter(at(i));
@@ -47,7 +45,7 @@ describe('the countdown', () => {
   });
 
   it('calls the boss into a visited room too, in place of what was inside', () => {
-    const run = row(['monsterRoom'], calm);
+    const run = row(['monsterRoom']);
     run.enter(at(1));
     run.win();
     run.refuseLoot();
@@ -59,44 +57,44 @@ describe('the countdown', () => {
   });
 
   it('turns whatever room is entered then into the boss room, with 4 doors', () => {
-    const run = row(['nightPeddler'], calm);
+    const run = row(['nightPeddler']);
     run.enter(at(1));
     run.enter(at(0));
     run.state.countdown = 0;
     run.enter(at(1));
     expect(run.room).toMatchObject({ room: 'bossRoom', doors: [0, 1, 2, 3] });
     expect(run.room.content).toBeUndefined();
-    expect(problemsInState(run.state, calm)).toEqual([]);
+    expect(problemsInState(run.state, cfg)).toEqual([]);
   });
 
   it('leaves nothing but the boss room behind every door, and only entering it starts the fight', () => {
-    const run = row([], calm);
+    const run = row();
     const door = { type: 'openDoor', dir: 0 } as const;
     run.act(door);
     expect(run.state.map.draws['0,0,0']!.cards).toHaveLength(3);
     run.state.countdown = 0;
     run.state.map.ground['0,-1'] = { kind: 'fog' };
     // Also after 3 cards were drawn, and in Fog.
-    expect(seenState(run.state, calm).map.draws['0,0,0']!.cards).toEqual([{ room: 'bossRoom', doors: [0, 1, 2, 3] }]);
+    expect(seenState(run.state, cfg).map.draws['0,0,0']!.cards).toEqual([{ room: 'bossRoom', doors: [0, 1, 2, 3] }]);
     expect(run.refused({ type: 'redraw', dir: 0 })).toBe('noSuchThing');
     expect(run.refused({ type: 'placeRoom', dir: 0, card: 1 })).toBe('noSuchThing');
     run.act({ type: 'placeRoom', dir: 0, card: 0 });
     expect(run.state).toMatchObject({ phase: 'map', fight: null });
     expect(run.state.map.player).toBe(at(0));
-    expect(seenState(run.state, calm).map.rooms['0,-1']).toMatchObject({ room: 'bossRoom', doors: [0, 1, 2, 3], enemies: [] });
-    expect(problemsInState(run.state, calm)).toEqual([]);
+    expect(seenState(run.state, cfg).map.rooms['0,-1']).toMatchObject({ room: 'bossRoom', doors: [0, 1, 2, 3], enemies: [] });
+    expect(problemsInState(run.state, cfg)).toEqual([]);
     expect(run.enter('0,-1')).toContainEqual({ type: 'bossComes', boss: run.state.bosses[0], stuck: false });
     expect(run.room.doors).toHaveLength(4);
   });
 
   it('brings the 3 cards back if the boss comes later after all', () => {
-    const run = row([], calm);
+    const run = row();
     run.act({ type: 'openDoor', dir: 0 });
     const { cards } = run.state.map.draws['0,0,0']!;
     run.state.countdown = 0;
-    expect(seenState(run.state, calm).map.draws['0,0,0']!.cards).toHaveLength(1);
+    expect(seenState(run.state, cfg).map.draws['0,0,0']!.cards).toHaveLength(1);
     run.state.countdown = 2;
-    expect(seenState(run.state, calm).map.draws['0,0,0']!.cards).toHaveLength(cards.length);
+    expect(seenState(run.state, cfg).map.draws['0,0,0']!.cards).toHaveLength(cards.length);
   });
 
   it('does not move when going back, which still costs energy', () => {
@@ -171,42 +169,57 @@ describe('entering', () => {
   });
 });
 
-describe('ambush', () => {
-  it('waits in the fourth peaceful room in a row, and only winning resets the marks', () => {
-    const run = row(['nave', 'manaSpring', 'nave', 'emberRest']);
-    const marks = [1, 2, 3].map((x) => {
-      run.enter(at(x));
-      return run.state.ambushMarks;
-    });
-    expect(marks).toEqual([1, 2, 3]);
+describe('walking to a far room', () => {
+  /** The first rooms were visited, and the hero stands at the start. */
+  const walked = (count: number, own = cfg): TestRun => {
+    const run = row([], own);
+    for (let i = 1; i <= count; i++) Object.assign(run.state.map.rooms[at(i)]!, { entered: true, used: true });
+    return run;
+  };
+
+  it('costs the same as step by step, and only the last room may be new', () => {
+    const run = walked(3);
+    const { energy, countdown } = run.state;
+    expect(run.refused({ type: 'enterRoom', cell: at(5) })).toBe('notHere');
     const events = run.enter(at(4));
-    expect(typesOf(events)).toContain('ambush');
-    expect(run.state.fight).toMatchObject({ reason: 'ambush' });
-    const { enemies } = run.room;
-    run.act({ type: 'flee', pay: 'energy' });
-    expect(run.state).toMatchObject({ ambushMarks: 3, phase: 'map', map: { player: at(3) } });
-    // The same enemies are still there.
-    run.enter(at(4));
-    expect(run.state.fight).toMatchObject({ reason: 'ambush' });
-    expect(run.state.fight!.enemies.map(({ id }) => id)).toEqual(enemies.map(({ id }) => id));
-    run.win();
-    expect(run.state.ambushMarks).toBe(0);
-    run.refuseLoot();
-    run.enter(at(5));
-    expect(run.state).toMatchObject({ phase: 'map', ambushMarks: 1 });
+    expect(events).toContainEqual({ type: 'moved', from: at(0), to: at(4), way: [at(1), at(2), at(3), at(4)] });
+    expect(run.state).toMatchObject({ energy: energy - 4, countdown: countdown - 1, stats: { roomsEntered: 4 }, map: { player: at(4), previous: at(3) } });
+    run.enter(at(0));
+    expect(run.state).toMatchObject({ energy: energy - 8, countdown: countdown - 1 });
   });
 
-  it('counts no visited rooms, and comes after 5 rooms with Quiet Step', () => {
-    const run = row();
-    run.state.gear.trophies.push('quietStep');
-    run.enter(at(1));
-    run.enter(at(0));
-    run.enter(at(1));
-    expect(run.state.ambushMarks).toBe(1);
-    for (const x of [2, 3, 4, 5]) run.enter(at(x));
-    expect(run.state.phase).toBe('map');
-    run.enter(at(6));
-    expect(run.state.fight).toMatchObject({ reason: 'ambush' });
+  it('does nothing at all without enough energy for the whole way', () => {
+    const run = walked(3);
+    run.state.energy = 3;
+    expect(run.refused({ type: 'enterRoom', cell: at(4) })).toBe('noEnergy');
+    run.enter(at(3));
+    expect(run.state.map.player).toBe(at(3));
+  });
+
+  it("counts Pilgrim's Shoes and the Red Pact for every step", () => {
+    const run = walked(5);
+    run.state.gear.charms = [{ id: 'pilgrimsShoes', worn: true, wins: 0, mastered: false, better: false }];
+    const { energy } = run.state;
+    run.enter(at(5));
+    expect(run.state.energy).toBe(energy - 4);
+    const pact = walked(3);
+    pact.state.gear.trophies.push('redPact');
+    Object.assign(pact.state, { energy: 1, hp: 30 });
+    pact.enter(at(3));
+    expect(pact.state).toMatchObject({ energy: 0, hp: 30 - 2 * cfg.trophies.redPact!.values!.hp! });
+  });
+
+  it('meets the boss in the chosen room, and never goes through enemies', () => {
+    const run = walked(3);
+    run.state.countdown = 0;
+    run.enter(at(3));
+    expect(run.state).toMatchObject({ fight: { reason: 'boss' }, map: { player: at(3) } });
+    const held = walked(3);
+    Object.assign(held.state.map.rooms[at(2)]!, { room: 'monsterRoom', safe: false, used: false, enemies: [{ id: 'slowHusk', element: 'ice', rank: 1, hpTimes: 1 }] });
+    expect(held.refused({ type: 'enterRoom', cell: at(3) })).toBe('notHere');
+    held.enter(at(2));
+    held.act({ type: 'flee', pay: 'energy' });
+    expect(held.state.map.player).toBe(at(1));
   });
 });
 
@@ -326,8 +339,8 @@ describe('nests', () => {
 
 describe('after a boss', () => {
   function atBoss(act: number, ground?: 'blood'): TestRun {
-    const run = row([], calm, act);
-    Object.assign(run.state, { countdown: 0, hp: 9, mp: 1, energy: 3, gold: 0, ambushMarks: 2 });
+    const run = row([], cfg, act);
+    Object.assign(run.state, { countdown: 0, hp: 9, mp: 1, energy: 3, gold: 0 });
     run.state.stats.bossesBeaten = run.state.bosses.slice(0, act - 1);
     if (ground) run.state.map.ground[at(1)] = { kind: ground };
     run.enter(at(1));
@@ -339,15 +352,30 @@ describe('after a boss', () => {
     run.win();
     expect(run.state).toMatchObject({ phase: 'loot', hp: run.state.maxHp, mp: 10, energy: cfg.run.energy.start, gold: 10 + 20, act: 1 });
     expect(run.state.offer!.choices.every(({ kind }) => kind === 'trophy')).toBe(true);
-    expect(run.refused({ type: 'continueToNextAct' })).toBe('wrongPhase');
-    run.refuseLoot();
-    // Nothing else is left to do in this act.
+    // Nothing else can be done before that.
     expect(run.refused({ type: 'enterRoom', cell: at(2) })).toBe('wrongPhase');
     expect(run.refused({ type: 'openDoor', dir: 0 })).toBe('wrongPhase');
     run.state.gear.trophies.push('brokenHourglass');
-    expect(run.act({ type: 'continueToNextAct' })).toEqual([{ type: 'actStarted', act: 2 }]);
-    expect(run.state).toMatchObject({ act: 2, phase: 'map', countdown: 15 + 3, ambushMarks: 0, map: { player: '0,0' } });
+    const before = Object.keys(run.state.map.rooms);
+    const events = run.act({ type: 'refuseOffer' });
+    expect(events).toContainEqual({ type: 'actStarted', act: 2 });
+    expect(run.state).toMatchObject({ act: 2, phase: 'map', countdown: 15 + 3, map: { player: at(1), center: at(1) } });
+    expect(Object.keys(run.state.map.rooms)).toEqual(expect.arrayContaining(before));
     expect(run.state.map.nests).toHaveLength(3);
+  });
+
+  it('enemies left in old rooms are stronger and healed, and a boss room nobody entered is a Nave', () => {
+    const run = atBoss(1);
+    run.state.map.rooms[at(5)] = { room: 'monsterRoom', doors: [1, 3], entered: true, safe: false, used: false, enemies: [{ id: 'slowHusk', element: 'ice', rank: 1, hpTimes: 1, hp: 3 }], act: 1 };
+    run.state.map.rooms[at(6)] = { room: 'bossRoom', doors: [0, 1, 2, 3], entered: false, safe: false, used: false, enemies: [], act: 1 };
+    run.win();
+    run.act({ type: 'refuseOffer' });
+    expect(run.state.map.rooms[at(5)]!.enemies).toEqual([{ id: 'slowHusk', element: 'ice', rank: 2, hpTimes: 1 }]);
+    expect(run.state.map.rooms[at(6)]).toMatchObject({ room: 'nave', safe: true });
+    // The old boss room is a room like any other now.
+    run.state.energy = 20;
+    run.enter(at(2));
+    expect(run.enter(at(1)).some(({ type }) => type === 'bossComes')).toBe(false);
   });
 
   it('energy above 15 stays', () => {
@@ -367,7 +395,71 @@ describe('after a boss', () => {
     expect(typesOf(third.win())).toContain('runWon');
     expect(third.state).toMatchObject({ phase: 'won', fight: null });
     expect(third.state.stats.bossesBeaten).toEqual(third.state.bosses);
-    expect(third.refused({ type: 'continueToNextAct' })).toBe('wrongPhase');
+    expect(third.refused({ type: 'enterRoom', cell: at(2) })).toBe('wrongPhase');
+  });
+});
+
+describe('after the boss came to a stuck player', () => {
+  it('the room is as it was: an open event can still be decided, and a used one not again', () => {
+    for (const used of [false, true]) {
+      const run = row(['crackedMirror']);
+      run.enter(at(1));
+      const { content } = run.room;
+      expect(content).toMatchObject({ kind: 'event' });
+      if (used) { run.room.used = true; delete run.room.content; }
+      run.state.energy = 0;
+      run.act({ type: 'faceBoss' });
+      expect(run.state.fight).toMatchObject({ reason: 'stuck' });
+      run.win();
+      run.act({ type: 'refuseOffer' });
+      expect(run.state).toMatchObject({ act: 2, phase: used ? 'map' : 'room' });
+      expect(run.room).toMatchObject({ room: 'crackedMirror', used, safe: true });
+      expect(run.room.content).toEqual(used ? undefined : content);
+    }
+  });
+});
+
+describe('going on after the third boss', () => {
+  function won(): TestRun {
+    const run = row([], cfg, 3);
+    Object.assign(run.state, { countdown: 0, hp: 9 });
+    run.state.stats.bossesBeaten = run.state.bosses.slice(0, 2);
+    run.enter(at(1));
+    run.win();
+    return run;
+  }
+
+  it('gives the reward of that boss, then act 4 begins with a new and stronger one', () => {
+    const run = won();
+    expect(run.state.phase).toBe('won');
+    run.act({ type: 'keepExploring' });
+    expect(run.state).toMatchObject({ phase: 'loot', hp: run.state.maxHp });
+    expect(run.refused({ type: 'keepExploring' })).toBe('wrongPhase');
+    run.act({ type: 'refuseOffer' });
+    expect(run.state).toMatchObject({ act: 4, phase: 'map', countdown: cfg.run.countdown.at(-1) });
+    expect(run.state.bosses).toHaveLength(4);
+    expect(new Set(run.state.bosses).size).toBe(4);
+    const [, , third, fourth] = run.state.bosses;
+    expect(fourth).not.toBe(third);
+    run.state.countdown = 0;
+    run.enter(at(2));
+    const [boss] = run.state.fight!.enemies;
+    const def = cfg.bosses[fourth!]!;
+    expect(boss!.maxHp).toBe(Math.round(def.hp.at(-1)! * (1 + cfg.run.endless.bossHp)));
+    expect(boss!.damage).toBeCloseTo(def.damage.at(-1)! * (1 + cfg.run.endless.bossDamage));
+    run.win();
+    // Only the third one ends a run.
+    expect(run.state.phase).toBe('loot');
+  });
+
+  it('meets every boss before one comes again, and never the same twice in a row', () => {
+    for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+      const run = new TestRun(stateFor(seed));
+      const { state } = run;
+      while (state.bosses.length < 21) nextAct({ state, events: [], cfg });
+      for (const from of [0, 7, 14]) expect(new Set(state.bosses.slice(from, from + 7)).size).toBe(7);
+      state.bosses.forEach((boss, i) => expect(boss).not.toBe(state.bosses[i - 1]));
+    }
   });
 });
 

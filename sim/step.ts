@@ -10,7 +10,7 @@ import type { Action, Refusal, Turn } from '../src/engine/types.ts';
 export function step(turn: Turn, action: Action): Refusal | null {
   switch (action.type) {
     case 'openDoor': case 'redraw': case 'placeRoom': return handleMap(turn, action);
-    case 'startRun': case 'enterRoom': case 'faceBoss': case 'continueToNextAct': case 'setDefence': return handleRun(turn, action);
+    case 'startRun': case 'enterRoom': case 'faceBoss': case 'keepExploring': case 'setDefence': return handleRun(turn, action);
     case 'chooseOffer': case 'refuseOffer': case 'replaceGear': case 'wearCharm': case 'useItemOnMap': return handleGear(turn, action);
     case 'useRoom': case 'chooseEvent': case 'buy': case 'sell': case 'bet': return handleRooms(turn, action);
     default: return handleCombat(turn, action);

@@ -11,6 +11,26 @@ export function walkable(map: ActMap): CellKey[] {
   return [...found];
 }
 
+/** The shortest way to a room, through rooms the player can walk through, without the start. Null if there is none. The last one may be new or hold enemies. */
+export function wayThrough(map: ActMap, goal: CellKey): CellKey[] | null {
+  if (goal === map.player || !map.rooms[goal]) return null;
+  const from = new Map<CellKey, CellKey>([[map.player, map.player]]);
+  const waiting = [map.player];
+  for (const cell of waiting) {
+    for (const next of nextRooms(map, cell)) {
+      if (from.has(next)) continue;
+      from.set(next, cell);
+      if (next === goal) {
+        const way = [goal];
+        while (from.get(way[0]!) !== map.player) way.unshift(from.get(way[0]!)!);
+        return way;
+      }
+      if (map.rooms[next]!.entered && map.rooms[next]!.safe) waiting.push(next);
+    }
+  }
+  return null;
+}
+
 /**
  * Every door that can still be opened, and every room that waits to be entered or won, that the player can walk to.
  * Miniboss Sanctums are left out: nobody has to fight a miniboss.

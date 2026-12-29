@@ -14,7 +14,7 @@ function handle(turn: Turn, action: Action): Refusal | null {
   switch (action.type) {
     case 'openDoor': case 'redraw': case 'placeRoom':
       return handleMap(turn, action);
-    case 'startRun': case 'enterRoom': case 'faceBoss': case 'continueToNextAct': case 'setDefence':
+    case 'startRun': case 'enterRoom': case 'faceBoss': case 'keepExploring': case 'setDefence':
       return handleRun(turn, action);
     case 'attack': case 'skill': case 'finale': case 'reap': case 'shoot': case 'swapWeapon':
     case 'breakShard': case 'useItem': case 'defend': case 'flee':

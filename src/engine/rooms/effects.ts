@@ -69,7 +69,7 @@ const ACTS: Record<string, (turn: Turn, index: number | undefined, healing: bool
   bladeOfAct(turn) {
     const rng = roomRng(turn, 'blade');
     const trait = rng.pick(TRAITS.filter((id) => turn.cfg.weapons.traits[id]));
-    giveLoot(turn, { kind: 'weapon', weapon: { style: 'blade', element: rng.pick(ELEMENTS), rank: turn.state.act, trait } });
+    giveLoot(turn, { kind: 'weapon', weapon: { style: 'blade', element: rng.pick(ELEMENTS), rank: Math.min(turn.state.act, turn.cfg.loot.maxRank), trait } });
     return null;
   },
 };

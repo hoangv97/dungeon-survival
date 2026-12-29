@@ -51,20 +51,21 @@ describe('sounds of events', () => {
   it('are used, every one of them', () => {
     const used = Object.values(SOUND_OF).map(String).join(' ');
     // These belong to a press or to the timing check, not to an event.
-    const others = ['perfect', 'good', 'miss', 'tick'];
+    const others = ['perfect', 'good', 'miss', 'tick', 'click', 'card'];
     expect(Object.keys(SOUNDS).filter((name) => !others.includes(name) && !new RegExp(`\\b${name}\\b`).test(used))).toEqual([]);
   });
 
   it('sound once each, in order, and not too many', () => {
     const hit: GameEvent = { type: 'enemyHit', enemy: 0, damage: 5, element: 'fire', how: 'strong' };
     expect(soundsFor([hit, hit, { type: 'staggered', enemy: 0 }, { type: 'enemyDied', enemy: 0, id: 'slowHusk' }, { type: 'fightWon' }])).toEqual(['strong', 'staggers', 'dies', 'won']);
-    expect(soundsFor([{ type: 'changed', what: 'energy', amount: -1 }, { type: 'moved', from: '0,0', to: '0,1' }])).toEqual(['step']);
+    expect(soundsFor([{ type: 'changed', what: 'energy', amount: -1 }, { type: 'moved', from: '0,0', to: '0,1', way: ['0,1'] }])).toEqual(['step']);
+    expect(soundsFor([{ type: 'moved', from: '0,0', to: '0,2', way: ['0,1', '0,2'] }])).toEqual(['walk']);
     expect(soundsFor([{ type: 'bossComes', boss: 'furnaceKing', stuck: false }, { type: 'fightStarted', reason: 'boss', enemies: ['furnaceKing'] }])).toEqual(['bell']);
   });
 });
 
 describe('the background', () => {
-  const scenes: Scene[] = [{ place: 'map', countdown: 14, act: 1 }, { place: 'map', countdown: 0, act: 3 }, { place: 'fight', act: 2 }, { place: 'boss', act: 3, secondHalf: true }];
+  const scenes: Scene[] = [{ place: 'start' }, { place: 'map', countdown: 9, act: 7 }, { place: 'map', countdown: 14, act: 1 }, { place: 'map', countdown: 0, act: 3 }, { place: 'fight', act: 2 }, { place: 'boss', act: 3, secondHalf: true }];
 
   it('has a pulse that gets faster as the countdown falls', () => {
     for (let left = 12; left > 0; left--) expect(pulseEvery(left - 1)).toBeLessThan(pulseEvery(left));
@@ -82,7 +83,23 @@ describe('the background', () => {
     }
   });
 
+  it('has another mood in each act, and bosses get fuller', () => {
+    const deep = (act: number) => [0, 2, 4, 6].map((bar) => Math.round(notesOf({ place: 'map', countdown: 12, act }, bar)[0]!.voices[0]!.from)).join();
+    expect(new Set([1, 2, 3].map(deep)).size).toBe(3);
+    const count = (secondHalf: boolean) => notesOf({ place: 'boss', act: 1, secondHalf }, 0).length;
+    expect(count(true)).toBeGreaterThan(count(false));
+    expect(notesOf({ place: 'fight', act: 1 }, 0).length).toBeLessThan(count(false));
+  });
+
+  it('only plays notes together that fit: never a half step apart', () => {
+    for (const act of [1, 2, 3]) for (let bar = 0; bar < 8; bar++) {
+      const plucked = notesOf({ place: 'map', countdown: 12, act }, bar).flatMap(({ voices }) => voices).filter(({ shape }) => shape === 'string').map(({ from }) => Math.round(12 * Math.log2(from / 73.42)));
+      for (const a of plucked) for (const b of plucked) expect([1, 11]).not.toContain(Math.abs(a - b) % 12);
+    }
+  });
+
   it('fits the place', () => {
+    expect(sceneOf(null)).toEqual({ place: 'start' });
     const cfg = configFor('normal');
     const scene = (name: keyof typeof FIXTURES) => sceneOf(seenState(FIXTURES[name](), cfg))?.place ?? null;
     expect([scene('explored'), scene('loot'), scene('fightTurn'), scene('bossHalf'), scene('won')]).toEqual(['map', 'map', 'fight', 'boss', null]);
@@ -104,9 +121,10 @@ describe('the player', () => {
       createDynamicsCompressor = () => node();
       createGain = () => { const gain = node({ gain: param() }); gains.push(gain as never); return gain; };
       createBuffer = (_: number, length: number) => ({ getChannelData: () => new Float32Array(length) });
-      source = () => node({ frequency: param(), start: (at: number) => started.push(at), stop() {} });
+      source = () => node({ frequency: param(), playbackRate: param(), start: (at: number) => started.push(at), stop() {} });
       createOscillator = this.source;
       createBufferSource = this.source;
+      createConvolver = () => node();
       createBiquadFilter = () => node({ Q: param(), frequency: param() });
     }
     const listeners = new Map<string, () => void>();
@@ -123,7 +141,8 @@ describe('the player', () => {
     playAt(SOUNDS.tick, now - 500);
     expect(started).toHaveLength(1);
     setVolumes({ ...DEFAULT_SETTINGS, sound: false });
-    expect(gains.slice(0, 2).map(({ gain }) => gain.value)).toEqual([0, 0]);
+    // Both channels, each with its echo.
+    expect(gains.slice(0, 4).map(({ gain }) => gain.value)).toEqual([0, 0, 0, 0]);
     expect(volumesOf(DEFAULT_SETTINGS).sounds).toBeGreaterThan(volumesOf(DEFAULT_SETTINGS).music);
     vi.useFakeTimers();
     const music = createMusic();

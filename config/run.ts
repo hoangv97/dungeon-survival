@@ -9,6 +9,6 @@ export const run: Config['run'] = {
   gold: { start: 10 },
   maxShards: 5,
   stuckBossStronger: 0.2,
-  ambushAfter: 3,
   fledHeal: 0.5,
+  endless: { bossHp: 0.35, bossDamage: 0.2 },
 };

@@ -9,7 +9,6 @@ export const map = {
   bossSoon: 'One more new room, then the boss comes.',
   lowEnergy: (energy: number) => `Only ${energy} energy left. At 0 you cannot move.`,
   noEnergy: 'You have no energy. Find some here, or face the boss.',
-  ambushNear: 'Ambush: enemies wait in the next new peaceful room.',
   faceBoss: 'Face it',
   faceBossNote: (cfg: Config) => `The boss comes to this room, ${percent(cfg.run.stuckBossStronger)} stronger.`,
 
@@ -17,8 +16,6 @@ export const map = {
   boss: 'Boss',
   bring: (element: string) => `Bring ${element}`,
   avoid: (element: string) => `Avoid ${element}`,
-  ambush: (marks: number, after: number) => `Ambush marks: ${marks} of ${after}`,
-  ambushNote: (after: number) => `After ${after} peaceful rooms in a row, the next one holds monsters. Winning a fight resets the marks.`,
   roomsLeft: (left: number) => `Rooms until the boss: ${left}`,
   noneLearned: 'None yet',
 
@@ -26,7 +23,7 @@ export const map = {
   zoomIn: 'Closer',
   zoomOut: 'Farther',
   center: 'To your hero',
-  help: 'Arrow keys choose a place, Enter uses it. Plus and minus change the size.',
+  help: 'Drag to look around, the wheel changes the size. Or use the arrow keys, Enter, plus and minus.',
 
   // Places.
   dir: ['north', 'east', 'south', 'west'],
@@ -39,13 +36,16 @@ export const map = {
   visited: 'Visited',
   newRoom: 'New room',
   nothingLeft: 'Nothing is left to do here.',
-  chooseWay: 'Press a glowing door or a room next to you to go on.',
-  notBeside: 'You can only enter rooms next to you, through a door.',
+  chooseWay: 'Press a glowing door, or any room you can walk to.',
+  noWay: 'You cannot walk there now. The way must lead through safe rooms you have visited.',
+  bossGone: 'A boss died here. Its room is quiet now.',
 
   // Entering.
   enter: 'Enter',
   fight: 'Enter and fight',
   goBack: 'Go back',
+  walk: 'Go here',
+  walkAndFight: 'Go here and fight',
   freeNow: 'Free this time',
   bossWaits: 'The boss is waiting. The fight starts at once.',
   enemies: 'Who waits inside',
@@ -158,17 +158,11 @@ export const map = {
   nothing: 'Nothing',
   cost: (mp: number) => `${mp} MP`,
 
-  // After the boss.
-  actDone: 'The boss is dead',
-  actDoneNote: 'Your HP and MP are full again. The next act is a new map, with stronger enemies and another boss.',
-  nextAct: (act: number) => `Go on to act ${act}`,
-
   // What just happened.
   news: {
     change: (amount: number, what: string) => `${amount > 0 ? '+' : '−'}${Math.abs(amount)} ${what}`,
     countdownLater: (rooms: number) => `The boss comes ${rooms} rooms later`,
     wallBroke: 'A wall breaks open.',
-    ambush: 'An ambush!',
     won: 'You won the fight.',
     fled: 'You got away. The enemies stay.',
     nestCleared: 'The nest is cleared.',
@@ -181,6 +175,6 @@ export const map = {
     upgraded: (name: string) => `Upgraded: ${name}`,
     betWon: 'You won the bet!',
     betLost: 'You lost the bet.',
-    act: (act: number) => `Act ${act} begins.`,
+    act: (act: number, boss: string) => `Act ${act} begins. The next boss: ${boss}`,
   },
 };

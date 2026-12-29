@@ -4,7 +4,7 @@ import type { Config } from '../src/engine/types.ts';
 export const rooms: Config['rooms'] = {
   nave: { type: 'path', doors: 0, ratio: 20 },
   brokenStair: { type: 'path', doors: 2, ratio: 4 },
-  monsterRoom: { type: 'threat', doors: 3, ratio: 15 },
+  monsterRoom: { type: 'threat', doors: 3, ratio: 26 },
   swarmRoom: { type: 'threat', doors: 2, ratio: 6 },
   eliteRoom: { type: 'threat', doors: 2, ratio: 4 },
   minibossSanctum: { type: 'threat', doors: 2, ratio: 1 },

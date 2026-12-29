@@ -1,7 +1,7 @@
-import { bossDef, enemyDef, isBoss } from '../lookup.ts';
+import { bossNumbers, enemyDef, isBoss } from '../lookup.ts';
 import { startHeroTurn } from './flow.ts';
 import { callRules, inFight } from './hooks.ts';
-import type { Config, Fighter, FightReason, GameState, Ground, Spawn, Turn } from '../types.ts';
+import type { Config, EnemyId, Fighter, FightReason, GameState, Ground, Spawn, Turn } from '../types.ts';
 
 /** Bosses are stronger on Blood Ground, and when they come for a stuck player. */
 const bossTimes = (ground: Ground | null, reason: FightReason, cfg: Config): number =>
@@ -10,12 +10,13 @@ const bossTimes = (ground: Ground | null, reason: FightReason, cfg: Config): num
 function toFighter(spawn: Spawn, key: number, state: GameState, cfg: Config, bossStronger: number): Fighter {
   const { combat } = cfg;
   const higher = spawn.rank - 1;
-  const numbers = isBoss(spawn.id)
-    ? { hp: bossDef(cfg, spawn.id).hp[state.act - 1]! * bossStronger, damage: bossDef(cfg, spawn.id).damage[state.act - 1]! * bossStronger, speed: bossDef(cfg, spawn.id).speed, shields: 0, tier: 'boss' as const }
+  const boss = isBoss(spawn.id) ? bossNumbers(cfg, spawn.id, state.act) : null;
+  const numbers = boss
+    ? { hp: boss.hp * bossStronger, damage: boss.damage * bossStronger, speed: boss.speed, shields: 0, tier: 'boss' as const }
     : {
-        hp: enemyDef(cfg, spawn.id).hp * (1 + higher * combat.rank.hp),
-        damage: enemyDef(cfg, spawn.id).damage * (1 + higher * combat.rank.damage),
-        speed: enemyDef(cfg, spawn.id).speed, shields: enemyDef(cfg, spawn.id).shields ?? 0, tier: enemyDef(cfg, spawn.id).tier,
+        hp: enemyDef(cfg, spawn.id as EnemyId).hp * (1 + higher * combat.rank.hp),
+        damage: enemyDef(cfg, spawn.id as EnemyId).damage * (1 + higher * combat.rank.damage),
+        speed: enemyDef(cfg, spawn.id as EnemyId).speed, shields: enemyDef(cfg, spawn.id as EnemyId).shields ?? 0, tier: enemyDef(cfg, spawn.id as EnemyId).tier,
       };
   const maxHp = Math.max(1, Math.round(numbers.hp * spawn.hpTimes * combat.enemyHp));
   return {

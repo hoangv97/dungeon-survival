@@ -310,7 +310,7 @@ export const gear = {
     },
     hollowLantern: {
       name: 'Hollow Lantern',
-      effect: 'Fog and Collapse are gone from later acts.',
+      effect: 'From the next act on, there is no Fog and no Collapse on the map.',
     },
     thiefsCrown: {
       name: 'Thief\'s Crown',
@@ -326,7 +326,7 @@ export const gear = {
     },
     quietStep: {
       name: 'Quiet Step',
-      effect: values((cfg) => cfg.trophies.quietStep!, (v, cfg) => `Ambushes come after ${v.ambushAfter} peaceful rooms, not ${cfg.run.ambushAfter}.`),
+      effect: values((cfg) => cfg.trophies.quietStep!, (v) => `Fleeing costs ${percent(v.cheaperFlee!)} less, rounded up.`),
     },
     mirrorSoul: {
       name: 'Mirror Soul',

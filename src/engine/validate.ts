@@ -1,4 +1,5 @@
 import { doorKey, neighbor, opposite } from './grid.ts';
+import { lastAct } from './lookup.ts';
 import { slotsFor } from './gear/slots.ts';
 import { STATE_VERSION } from './run/newRun.ts';
 import type { Config, Dir, GameState } from './types.ts';
@@ -10,10 +11,10 @@ export function problemsInState(state: GameState, cfg: Config): string[] {
   const { map, gear, fight } = state;
 
   must(state.version === STATE_VERSION, `version is ${state.version}`);
-  must(state.act >= 1 && state.act <= cfg.run.countdown.length, `act is ${state.act}`);
-  must(state.bosses.length === cfg.run.countdown.length && new Set(state.bosses).size === state.bosses.length, 'needs one different boss for each act');
+  must(state.act >= 1 && state.act <= state.bosses.length, `act is ${state.act}`);
+  must(state.bosses.length >= lastAct(cfg) && state.bosses.every((boss, i) => boss !== state.bosses[i - 1]), 'needs another boss for each act');
 
-  for (const what of ['hp', 'maxHp', 'mp', 'energy', 'gold', 'countdown', 'ambushMarks', 'gauge'] as const) {
+  for (const what of ['hp', 'maxHp', 'mp', 'energy', 'gold', 'countdown', 'gauge'] as const) {
     must(Number.isInteger(state[what]) && state[what] >= 0, `${what} is ${state[what]}`);
   }
   must(state.hp <= state.maxHp, `hp ${state.hp} is above maxHp ${state.maxHp}`);
@@ -35,6 +36,7 @@ export function problemsInState(state: GameState, cfg: Config): string[] {
   must(!state.offer || state.offer.choices.length > 0, 'an offer without choices');
 
   must(!!map.rooms[map.player], `the player is at ${map.player}, where no room is`);
+  must(!!map.rooms[map.center], `the act began at ${map.center}, where no room is`);
   must(!!map.rooms[map.previous], `the previous room ${map.previous} does not exist`);
   for (const [cell, room] of Object.entries(map.rooms)) {
     must(room.doors.length > 0, `${cell} has no doors`);

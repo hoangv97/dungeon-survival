@@ -3,6 +3,7 @@ import { nameOf } from '../../../config/text/index.ts';
 import type { Texts } from '../../../config/text/index.ts';
 import { DIRS, doorKey, doorStatus, neighbor, parseCell } from '../../engine/grid.ts';
 import type { DoorStatus } from '../../engine/grid.ts';
+import { wayThrough } from '../../engine/map/waysOn.ts';
 import type { SeenMap } from '../../engine/map/seenState.ts';
 import type { ActMap, CellKey, Dir, Ground } from '../../engine/types.ts';
 
@@ -12,12 +13,23 @@ export const statusOf = (map: SeenMap, dir: Dir): DoorStatus | null =>
 /** The side of the hero's room where this place is, or undefined if it is not next to it. */
 export const sideOf = (map: SeenMap, cell: CellKey): Dir | undefined => DIRS.find((dir) => neighbor(map.player, dir) === cell);
 
-/** How this place can be used from here: a door to open, a room to enter, or null. */
-export function wayTo(map: SeenMap, cell: CellKey): { kind: 'door' | 'room'; dir: Dir } | null {
+export type Way = { kind: 'door'; dir: Dir } | { kind: 'room'; way: CellKey[] };
+function findWay(map: SeenMap, cell: CellKey): Way | null {
   const dir = sideOf(map, cell);
-  if (dir === undefined) return null;
-  const status = statusOf(map, dir);
-  return status === 'unopened' ? { kind: 'door', dir } : status === 'open' ? { kind: 'room', dir } : null;
+  if (dir !== undefined && statusOf(map, dir) === 'unopened') return { kind: 'door', dir };
+  const way = wayThrough(map as unknown as ActMap, cell);
+  return way && { kind: 'room', way };
+}
+
+/** Asked for every place each time something is drawn, and always the same for one state of the map. */
+const found = new WeakMap<SeenMap, Map<CellKey, Way | null>>();
+/** How this place can be used from here: a door to open, a room to walk to and through which others, or null. */
+export function wayTo(map: SeenMap, cell: CellKey): Way | null {
+  let known = found.get(map);
+  if (!known) found.set(map, known = new Map());
+  let way = known.get(cell);
+  if (way === undefined) known.set(cell, way = findWay(map, cell));
+  return way;
 }
 
 export const cardsAt = (map: SeenMap, dir: Dir) => map.draws[doorKey(map.player, dir)];

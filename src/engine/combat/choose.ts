@@ -6,8 +6,8 @@ import type { WithoutMap } from '../map/createMap.ts';
 import type { CellKey, Config, EnemyId, Ground, Spawn } from '../types.ts';
 
 export type SpawnPlace =
-  | 'monsterRoom' | 'swarmRoom' | 'eliteRoom' | 'minibossSanctum' | 'ambush'
-  /** Monsters in an event: always as many as an ambush can have. */
+  | 'monsterRoom' | 'swarmRoom' | 'eliteRoom' | 'minibossSanctum'
+  /** Monsters in an event: always the same number. */
   | 'event';
 
 /** 3 weak monsters: 2 that live in swarms, and any from the half with the least HP. */
@@ -32,7 +32,7 @@ function choose(rng: Rng, place: SpawnPlace, cfg: Config): EnemyId[] {
     case 'eliteRoom': return [rng.pick(available(cfg, 'enemies', ELITES))];
     case 'minibossSanctum': return [rng.pick(available(cfg, 'enemies', MINIBOSSES))];
     case 'swarmRoom': return swarm(rng, cfg, groups.swarmRoom);
-    case 'event': return monsters(rng, cfg, groups.ambush.max);
+    case 'event': return monsters(rng, cfg, groups.event);
     default: return monsters(rng, cfg, rng.int(groups[place].min, groups[place].max));
   }
 }

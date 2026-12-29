@@ -3,10 +3,10 @@ import { living } from '../combat/clock.ts';
 import { bonus } from '../combat/hooks.ts';
 import { change } from '../effects.ts';
 import { makeOffer } from '../gear/offers.ts';
-import { currentBoss, enemyDef, isBoss } from '../lookup.ts';
+import { currentBoss, enemyDef, isBoss, lastAct } from '../lookup.ts';
 import { rngFor } from '../rng.ts';
 import type { Config, Fight, FighterId, LootKind, Spawn, Turn } from '../types.ts';
-import { roomIsSafe } from './roomIsSafe.ts';
+import { roomIsSafe, takeTile } from './roomIsSafe.ts';
 import { settleMap } from './settle.ts';
 
 type Won = keyof Config['loot']['choices'];
@@ -54,22 +54,35 @@ function clearNest(turn: Turn): void {
   }
 }
 
-function bossBeaten(turn: Turn, fight: Fight): void {
+function bossBeaten(turn: Turn): void {
   const { state, events, cfg } = turn;
-  const { energy } = cfg.run;
   state.stats.bossesBeaten.push(currentBoss(state));
-  Object.assign(state.map.rooms[state.map.player]!, { safe: true, used: true, enemies: [] });
-  if (state.act >= cfg.run.countdown.length) {
+  const room = state.map.rooms[state.map.player]!;
+  Object.assign(room, { safe: true, enemies: [] });
+  // Where the boss came to a stuck player, a shop or an event is still there.
+  if (room.room === 'bossRoom') room.used = true;
+  if (state.act === lastAct(cfg)) {
     state.phase = 'won';
     events.push({ type: 'runWon' });
     return;
   }
+  rewardForBoss(turn);
+}
+
+/** Healing and a trophy, then the next act. After the last boss of a normal run only if the player goes on. */
+export function rewardForBoss(turn: Turn): void {
+  const { state, cfg } = turn;
+  const { map } = state;
+  const { energy } = cfg.run;
+  state.phase = 'map';
   takeGold(turn, 'boss');
   change(turn, 'hp', Math.max(0, state.maxHp - state.hp));
   change(turn, 'mp', cfg.run.mp.max);
   change(turn, 'energy', Math.max(0, energy.start - state.energy));
-  const more = fight.ground?.kind === 'blood' ? cfg.grounds.blood.moreTrophies : 0;
+  const more = map.ground[map.player]?.kind === 'blood' ? cfg.grounds.blood.moreTrophies : 0;
   queueOffer(turn, OFFERED.boss, cfg.loot.choices.boss + more, state.act, 'boss');
+  takeTile(turn);
+  clearNest(turn);
   settleMap(turn);
 }
 
@@ -79,11 +92,10 @@ export function onFightWon(turn: Turn): void {
   const fight = state.fight!;
   state.fight = null;
   state.phase = 'map';
-  state.ambushMarks = 0;
   state.stats.fightsWon += 1;
   events.push({ type: 'fightWon' });
   if (fight.reason === 'boss' || fight.reason === 'stuck') {
-    bossBeaten(turn, fight);
+    bossBeaten(turn);
     return;
   }
   const won = wonAgainst(fight, cfg);
@@ -110,7 +122,7 @@ export function onFled(turn: Turn): void {
   state.phase = 'map';
   state.stats.fled += 1;
   map.player = map.previous;
-  events.push({ type: 'moved', from, to: map.player });
+  events.push({ type: 'moved', from, to: map.player, way: [map.player] });
   settleMap(turn);
 }
 

@@ -156,7 +156,7 @@ describe('charms', () => {
     const run = row();
     run.state.gear.charms = [charm('pilgrimsShoes')];
     run.state.energy = 15;
-    const energy = Array.from({ length: 6 }, (_, i) => { run.state.ambushMarks = 0; run.enter(at(i + 1)); return run.state.energy; });
+    const energy = Array.from({ length: 6 }, (_, i) => { run.enter(at(i + 1)); return run.state.energy; });
     expect(energy).toEqual([14, 13, 12, 11, 11, 10]);
   });
   it("Beggar's Bowl gives more gold from fights", () => {
@@ -403,7 +403,7 @@ describe('trophies', () => {
   });
   it('Broken Hourglass, Quiet Step and Hollow Lantern are read by the map and the run', () => {
     // Their effects are tested in tests/run and tests/map. Here: the numbers they look for exist.
-    expect([real.trophies.brokenHourglass!.values!.countdown, real.trophies.quietStep!.values!.ambushAfter]).toEqual([3, 5]);
+    expect([real.trophies.brokenHourglass!.values!.countdown, real.trophies.quietStep!.values!.cheaperFlee]).toEqual([3, 0.5]);
   });
 });
 

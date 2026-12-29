@@ -19,7 +19,7 @@ export type Bonus = (typeof BONUSES)[number];
 export const OWN_VALUES = [
   /** For lowHpDamage: below this share of HP. */
   'below',
-  'everyRooms', 'lessDamage', 'fewerHits', 'hpLeft', 'hpForMp', 'freeShots', 'countdown', 'hp', 'ambushAfter',
+  'everyRooms', 'lessDamage', 'fewerHits', 'hpLeft', 'hpForMp', 'freeShots', 'countdown', 'hp',
 ] as const;
 
 /** A better charm has bigger numbers, but not these: they are limits, not strength. */

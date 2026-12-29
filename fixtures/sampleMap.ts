@@ -50,6 +50,7 @@ export function sampleMap(state: WithoutMap, cfg: Config): ActMap {
       [neighbor(side(left, west), west)]: { kind: 'collapse' },
     },
     nests: [{ kind: 'monsters', cells: [corner, beside], cleared: false, revealed: false }],
+    center: THRESHOLD,
     player: THRESHOLD,
     previous: THRESHOLD,
   };

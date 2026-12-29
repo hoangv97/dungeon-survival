@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { neighbor, parseCell } from '../../engine/grid.ts';
+import { neighbor } from '../../engine/grid.ts';
 import type { SeenMap, SeenState } from '../../engine/map/seenState.ts';
-import { ambushAfter } from '../../engine/run/enterRoom.ts';
+import { currentBoss } from '../../engine/lookup.ts';
 import { actIsOver } from '../../engine/run/settle.ts';
 import type { CellKey, Dir, GameEvent } from '../../engine/types.ts';
 import { useEngine, useGame, useText } from '../game.tsx';
@@ -13,7 +13,9 @@ import { Bag } from './Bag.tsx';
 import { HerePanel } from './HerePanel.tsx';
 import { LootPanel } from './LootPanel.tsx';
 import { boxAround, MapWindow } from './MapPicture.tsx';
+import type { Place } from './MapPicture.tsx';
 import { newsOf } from './news.ts';
+import { Notices } from './Notices.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
 import { cardsAt, wayTo } from './places.ts';
 import { Spots } from './Spots.tsx';
@@ -21,6 +23,7 @@ import { TopBar } from './TopBar.tsx';
 import './screen.css';
 
 const ARROWS: Record<string, Dir> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+const MIDDLE: Place = [0, 0];
 const ZOOM = { least: 0.45, most: 1.5, step: 1.2 };
 /** Milliseconds after building in which presses do nothing. So a double-click on "Build" does not also go in. */
 const QUIET = 400;
@@ -38,8 +41,7 @@ function useWarning(state: SeenState): string | null {
   if (state.energy < cfg.run.energy.enter) return map.noEnergy;
   if (state.countdown <= 0) return map.bossNear;
   if (state.countdown === 1) return map.bossSoon;
-  if (state.energy <= LOW_ENERGY) return map.lowEnergy(state.energy);
-  return state.ambushMarks >= ambushAfter(state, cfg) ? map.ambushNear : null;
+  return state.energy <= LOW_ENERGY ? map.lowEnergy(state.energy) : null;
 }
 
 /** With the chosen card built, to see how it fits. */
@@ -57,7 +59,7 @@ export function MapScreen({ state, events, onLeave }: { state: SeenState; events
   const { map } = state;
   const [look, setLook] = useState<Look | null>(null);
   const [open, setOpen] = useState<'bag' | 'menu' | null>(null);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState<{ size: number; around: Place }>({ size: 1, around: MIDDLE });
   const [centered, setCentered] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const builtAt = useRef(-Infinity);
@@ -74,7 +76,7 @@ export function MapScreen({ state, events, onLeave }: { state: SeenState; events
   // The boss room is the only card then, so nothing has to be chosen.
   const looking: Look = cards?.[0]!.room === 'bossRoom' ? { ...looked, card: 0 } : looked;
   const bossDue = state.countdown <= 0 && !actIsOver(state);
-  const changeZoom = (times: number) => setZoom((now) => Math.min(ZOOM.most, Math.max(ZOOM.least, now * times)));
+  const changeZoom = (times: number, around = MIDDLE) => setZoom(({ size }) => ({ size: Math.min(ZOOM.most, Math.max(ZOOM.least, size * times)), around }));
   useEffect(() => setNotice(null), [events]);
 
   const enter = () => { send({ type: 'enterRoom', cell }); };
@@ -104,13 +106,8 @@ export function MapScreen({ state, events, onLeave }: { state: SeenState; events
       const dir = ARROWS[event.key];
       if (dir !== undefined) {
         event.preventDefault();
-        const { left, top, width, height } = boxAround(map);
         // From the newest place, because keys can be faster than the picture.
-        setLook((now) => {
-          const next = neighbor(now?.from === map.player ? now.cell : map.player, dir);
-          const [x, y] = parseCell(next);
-          return x >= left && y >= top && x < left + width && y < top + height ? { from: map.player, cell: next, card: null, byKey: true } : now;
-        });
+        setLook((now) => ({ from: map.player, cell: neighbor(now?.from === map.player ? now.cell : map.player, dir), card: null, byKey: true }));
       } else if (event.key === 'Escape') setLook(null);
       else if (event.key === '+' || event.key === '=') changeZoom(ZOOM.step);
       else if (event.key === '-') changeZoom(1 / ZOOM.step);
@@ -121,19 +118,21 @@ export function MapScreen({ state, events, onLeave }: { state: SeenState; events
 
   const placed = events.find((event) => event.type === 'roomPlaced');
   const taken = events.find((event) => event.type === 'tileTaken');
-  const news = newsOf(events, t, cfg);
+  const moved = events.find((event) => event.type === 'moved');
+  const news = newsOf(events, t, cfg, currentBoss(state));
+  const preview = looking.card === null ? undefined : cell;
   return (
     <main class="run">
       <TopBar state={state} onBag={() => setOpen('bag')} onMenu={() => setOpen('menu')} />
       <div class="map-area">
-        <MapWindow map={withCard(map, looking)} preview={looking.card === null ? undefined : cell} hero={state.hero} built={placed?.cell} taken={taken} opening={cards && doorHere?.dir} bossDue={bossDue} box={boxAround(map)} label={t.map.title} zoom={zoom} onZoom={changeZoom} centered={centered}>
-          <Spots map={map} looked={cell} byKey={looking.byKey} onPress={press} />
+        <MapWindow map={withCard(map, looking)} preview={preview} looked={cell} walked={moved?.way} way={doorHere?.kind === 'room' ? doorHere.way : undefined} hero={state.hero} built={placed?.cell} taken={taken} opening={cards && doorHere?.kind === 'door' ? doorHere.dir : undefined} bossDue={bossDue} box={boxAround(map)} label={t.map.title} zoom={zoom.size} around={zoom.around} onZoom={changeZoom} centered={centered}>
+          <Spots map={map} looked={cell} byKey={looking.byKey} bare={preview !== undefined} onPress={press} />
         </MapWindow>
         <div class="map-messages">
           {warning && <p class="warn" role="alert">{warning}</p>}
-          <p class="news" role="status" key={news.join()}>{notice ?? news.map((line) => <span key={line}>{line}</span>)}</p>
           {hint.id && <Hint id={hint.id} onClose={hint.close} />}
         </div>
+        <Notices events={events} lines={notice ? [notice] : news} warning={warning} stays={!!notice} />
         <div class="map-zoom">
           <button type="button" class="button" aria-label={t.map.zoomIn} title={t.map.zoomIn} onClick={() => changeZoom(ZOOM.step)}>+</button>
           <button type="button" class="button" aria-label={t.map.zoomOut} title={t.map.zoomOut} onClick={() => changeZoom(1 / ZOOM.step)}>−</button>

@@ -25,7 +25,7 @@ describe('Continue', () => {
     const state = make();
     const storage = memory();
     saveRun(storage, state);
-    if (state.phase === 'won' || state.phase === 'lost') return expect(loadRun(storage).kind).toBe('none');
+    if (state.phase === 'lost') return expect(loadRun(storage).kind).toBe('none');
     const loaded = loadRun(storage);
     expect(loaded).toEqual({ kind: 'ok', state });
     // And it goes on in the same way.

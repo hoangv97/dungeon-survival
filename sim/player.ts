@@ -2,14 +2,13 @@
  * What the simulated player does outside fights. It gets only seenState, so it cannot use anything a player does not see.
  * It plays simply: enough energy, a safe amount of HP, and the element that beats the boss.
  */
-import { enemyDef, isBoss } from '../src/engine/lookup.ts';
+import { bossNumbers, enemyDef, isBoss } from '../src/engine/lookup.ts';
 import { doorKey, doorStatus, neighbor, nextRooms, stepsBetween } from '../src/engine/grid.ts';
 import { redrawPrice } from '../src/engine/handlers/map.ts';
 import { limitOf } from '../src/engine/effects.ts';
 import { walkable } from '../src/engine/map/waysOn.ts';
 import { choiceRefusal } from '../src/engine/rooms/events.ts';
 import { buyRefusal, priceNow } from '../src/engine/rooms/shop.ts';
-import { actIsOver } from '../src/engine/run/settle.ts';
 import { ENEMIES } from '../src/engine/ids.ts';
 import type { ActMap, Action, CellKey, Config, Dir, Loot, RoomContent, SeenRoom, SeenState, Spawn } from './types.ts';
 import type { Defender } from './defenders.ts';
@@ -38,7 +37,7 @@ const best = <T>(all: T[], value: (one: T) => number): { one: T; value: number }
 // ---------------------------------------------------------------- Danger
 
 const numbersOf = ({ id, rank, hpTimes, hp }: Spawn, cfg: Config, act: number) => {
-  if (isBoss(id)) return { hp: cfg.bosses[id]!.hp[act - 1]!, damage: cfg.bosses[id]!.damage[act - 1]!, speed: cfg.bosses[id]!.speed };
+  if (isBoss(id)) return bossNumbers(cfg, id, act);
   const def = enemyDef(cfg, id);
   const { rank: more, enemyHp, enemyDamage } = cfg.combat;
   return { hp: hp ?? def.hp * (1 + (rank - 1) * more.hp) * hpTimes * enemyHp, damage: def.damage * (1 + (rank - 1) * more.damage) * enemyDamage, speed: def.speed };
@@ -80,10 +79,7 @@ function insideValue(state: SeenState, cell: CellKey, { room, type }: Known, see
   if (room === 'threshold' || room === 'bossRoom') return 0;
   const kind = room in KINDS ? KINDS[room as keyof typeof KINDS] : null;
   const value = roomValue(state, cfg, room) * taste(room);
-  if (!kind) {
-    // The next peaceful room holds monsters.
-    return seen?.entered ? value : state.ambushMarks >= cfg.run.ambushAfter ? value + 13 - costOf(state, usualDanger(state, 'monsters', blood, mind)) : value;
-  }
+  if (!kind) return value;
   const danger = seen && seen.enemies.length > 0
     ? dangerOf(known(state), seen.enemies.map((one) => numbersOf(one, cfg, state.act)), cfg, who) : usualDanger(state, kind, blood, mind);
   return value * (blood ? 1.35 : 1) - costOf(state, danger);
@@ -319,6 +315,5 @@ function answerLoot(state: SeenState, { cfg, taste }: Mind): Action {
 /** The next action outside a fight. */
 export function mapAction(state: SeenState, mind: Mind): Action {
   if (state.phase === 'loot') return answerLoot(state, mind);
-  if (actIsOver(known(state))) return { type: 'continueToNextAct' };
   return useItems(state, mind.cfg) ?? charms(state, mind.cfg) ?? useHere(state, mind) ?? move(state, mind);
 }

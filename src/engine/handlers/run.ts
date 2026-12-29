@@ -1,8 +1,8 @@
 import { bossComes } from '../run/boss.ts';
 import { enterRoom } from '../run/enterRoom.ts';
-import { countdownOf, newRun } from '../run/newRun.ts';
-import { actIsOver, onMap } from '../run/settle.ts';
-import { createMap } from '../map/createMap.ts';
+import { newRun } from '../run/newRun.ts';
+import { onMap } from '../run/settle.ts';
+import { rewardForBoss } from '../run/afterFight.ts';
 import type { Config, GameEvent, GameState, Refusal, RunAction, Turn } from '../types.ts';
 
 /** At 0 energy the player may call the boss, also when something could still give energy. */
@@ -15,14 +15,10 @@ function faceBoss(turn: Turn): Refusal | null {
   return null;
 }
 
-function continueToNextAct({ state, events, cfg }: Turn): Refusal | null {
-  if (state.phase !== 'map' || !actIsOver(state)) return 'wrongPhase';
-  state.act += 1;
-  state.countdown = countdownOf(state, cfg);
-  state.ambushMarks = 0;
-  state.thisAct = { purchases: 0, counterOffered: false, used: [] };
-  state.map = createMap(state, cfg);
-  events.push({ type: 'actStarted', act: state.act });
+/** The run is won, but the player wants to see how far they get. */
+function keepExploring(turn: Turn): Refusal | null {
+  if (turn.state.phase !== 'won') return 'wrongPhase';
+  rewardForBoss(turn);
   return null;
 }
 
@@ -31,7 +27,7 @@ export function handleRun(turn: Turn, action: RunAction): Refusal | null {
   switch (action.type) {
     case 'enterRoom': return enterRoom(turn, action.cell);
     case 'faceBoss': return faceBoss(turn);
-    case 'continueToNextAct': return continueToNextAct(turn);
+    case 'keepExploring': return keepExploring(turn);
     case 'setDefence':
       if (turn.state.phase === 'fight') return 'onlyOnMap';
       turn.state.defence = action.defence;

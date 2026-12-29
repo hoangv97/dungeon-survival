@@ -13,7 +13,7 @@ export const rooms = {
   room: {
     threshold: {
       name: 'Threshold',
-      effect: 'Where each act begins.',
+      effect: 'Where your run began.',
     },
     bossRoom: {
       name: 'Boss Room',

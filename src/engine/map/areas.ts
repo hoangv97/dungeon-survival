@@ -1,23 +1,27 @@
 /** Finding places on the map of a new act. */
-import { cellKey, DIRS, neighbor } from '../grid.ts';
+import { cellKey, DIRS, neighbor, parseCell, THRESHOLD } from '../grid.ts';
 import type { Rng } from '../rng.ts';
 import type { CellKey } from '../types.ts';
 
 /** These lists never change and are needed for every place that is tried, so they are remembered. */
-const known = new Map<string, readonly CellKey[]>();
+let known = new Map<string, readonly CellKey[]>();
+let lastCenter = THRESHOLD;
 
-/** Every cell from nearest to farthest steps from the Threshold, always in the same order. */
-export function cellsWithin(nearest: number, farthest: number): readonly CellKey[] {
-  const name = `${nearest}-${farthest}`;
+/** Every cell from nearest to farthest steps from the center, always in the same order. */
+export function cellsWithin(nearest: number, farthest: number, center: CellKey = THRESHOLD): readonly CellKey[] {
+  const [centerX, centerY] = parseCell(center);
+  const name = `${nearest}-${farthest} ${center}`;
   const before = known.get(name);
   if (before) return before;
   const cells: CellKey[] = [];
   for (let y = -farthest; y <= farthest; y++) {
     for (let x = -farthest; x <= farthest; x++) {
       const steps = Math.abs(x) + Math.abs(y);
-      if (steps >= nearest && steps <= farthest) cells.push(cellKey(x, y));
+      if (steps >= nearest && steps <= farthest) cells.push(cellKey(centerX + x, centerY + y));
     }
   }
+  // Those of an earlier center are not needed again.
+  if (center !== lastCenter) { known = new Map(); lastCenter = center; }
   known.set(name, cells);
   return cells;
 }

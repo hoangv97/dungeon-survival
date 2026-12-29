@@ -37,12 +37,10 @@ export interface GameState {
   difficulty: Difficulty;
   hero: HeroId;
   phase: Phase;
-  /** 1, 2 or 3. */
+  /** From 1. The run is won with the third boss, and may go on after it. */
   act: number;
   /** New rooms until the boss comes. At 0 the next room entered is the boss room. */
   countdown: number;
-  /** Peaceful rooms in a row since the last won fight. */
-  ambushMarks: number;
 
   hp: number;
   maxHp: number;
@@ -55,7 +53,7 @@ export interface GameState {
 
   gear: Gear;
   curses: CurseId[];
-  /** One boss per act. The screen may only show the one of the current act. */
+  /** One boss per act, with more added after the third. The screen may only show the one of the current act. */
   bosses: BossId[];
   /** Attack patterns the player knows: from the Compendium at the start of the run, and learned since. */
   learned: PatternKey[];
@@ -158,6 +156,8 @@ export interface MapRoom {
   enemies: Spawn[];
   /** Index in ActMap.nests. */
   nest?: number;
+  /** The act in which it was built from a card. Missing means the first. */
+  act?: number;
   /** What a room rolled or remembers. */
   content?: RoomContent;
 }
@@ -189,6 +189,8 @@ export interface ActMap {
   tiles: Record<CellKey, Tile>;
   ground: Record<CellKey, Ground>;
   nests: Nest[];
+  /** Where the act began. Zones and new finds are counted from here. */
+  center: CellKey;
   player: CellKey;
   /** Where the player came from, and goes when fleeing. */
   previous: CellKey;
@@ -296,7 +298,7 @@ export interface Combo {
   focus: number;
 }
 
-export type FightReason = 'room' | 'ambush' | 'event' | 'boss' | 'stuck';
+export type FightReason = 'room' | 'event' | 'boss' | 'stuck';
 
 export interface Fight {
   reason: FightReason;
@@ -379,7 +381,7 @@ export type RunAction =
   | { type: 'startRun'; seed: string; hero: HeroId; difficulty: Difficulty; defence: DefenceMode; learned: PatternKey[] }
   | { type: 'enterRoom'; cell: CellKey }
   | { type: 'faceBoss' }
-  | { type: 'continueToNextAct' }
+  | { type: 'keepExploring' }
   | { type: 'setDefence'; defence: DefenceMode };
 
 export type CombatAction =
@@ -433,7 +435,8 @@ export type GameEvent =
   | { type: 'cardsDrawn'; cell: CellKey; dir: Dir }
   | { type: 'roomPlaced'; cell: CellKey; room: AnyRoomId }
   | { type: 'wallBroke'; cell: CellKey; dir: Dir }
-  | { type: 'moved'; from: CellKey; to: CellKey }
+  /** way: every room that was walked through, with the last one. */
+  | { type: 'moved'; from: CellKey; to: CellKey; way: CellKey[] }
   | { type: 'roomEntered'; cell: CellKey; room: AnyRoomId; isNew: boolean }
   | { type: 'roomSafe'; cell: CellKey }
   | { type: 'roomUsed'; cell: CellKey; room: AnyRoomId }
@@ -443,7 +446,6 @@ export type GameEvent =
   | { type: 'tileTaken'; cell: CellKey; tile: Tile }
   | { type: 'nestCleared'; nest: number }
   | { type: 'nestRevealed'; nest: number }
-  | { type: 'ambush' }
   | { type: 'bossComes'; boss: BossId; stuck: boolean }
   | { type: 'curseGained' | 'curseRemoved'; curse: CurseId }
   | { type: 'offered'; offer: Offer }
@@ -577,10 +579,10 @@ export interface Config {
     maxShards: number;
     /** The boss of a stuck player has this much more HP and damage. */
     stuckBossStronger: number;
-    /** Peaceful rooms in a row before an ambush. */
-    ambushAfter: number;
     /** Share of lost HP that enemies heal when the player flees. */
     fledHeal: number;
+    /** After the last act of a normal run, each act makes bosses stronger by these shares. */
+    endless: { bossHp: number; bossDamage: number };
   };
   map: {
     cards: number;
@@ -603,6 +605,8 @@ export interface Config {
     nests: {
       nearest: number;
       perAct: [NestKind[], NestKind[], NestKind[]];
+      /** Chance of a room to have a door on every side. */
+      allDoors: number;
       reward: { monsters: { gold: number; energy: number }; elites: { charmChoices: number }; miniboss: { gold: number; charmRankBonus: number } };
     };
   };
@@ -696,7 +700,7 @@ export interface Config {
       scythe: { max: number; reap: number };
       bow: { shot: number; attack: number };
     };
-    groups: { monsterRoom: { min: number; max: number }; swarmRoom: number; ambush: { min: number; max: number } };
+    groups: { monsterRoom: { min: number; max: number }; swarmRoom: number; event: number };
   };
   timing: {
     /** Factor on the times of all hits: 1 is as written in the patterns, 2 is half as fast. */

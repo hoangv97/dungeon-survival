@@ -2,7 +2,6 @@
 import type { hints } from '../../../config/text/en/hints.ts';
 import { neighbor, parseCell } from '../../engine/grid.ts';
 import { wayTo } from '../map/places.ts';
-import { ambushAfter } from '../../engine/run/enterRoom.ts';
 import { actIsOver } from '../../engine/run/settle.ts';
 import type { SeenState } from '../../engine/map/seenState.ts';
 import type { CellKey, Config } from '../../engine/types.ts';
@@ -31,7 +30,6 @@ const WHEN: Record<HintId, (state: SeenState, cfg: Config) => boolean> = {
   firstDoor: (state) => state.phase === 'map' && !actIsOver(state) && Object.keys(state.map.draws).length === 0 && state.map.rooms[state.map.player]!.doors.some((dir) => wayTo(state.map, neighbor(state.map.player, dir))?.kind === 'door'),
   energy: (state) => state.phase === 'map' && !actIsOver(state) && state.map.rooms[state.map.player]!.doors.some((dir) => wayTo(state.map, neighbor(state.map.player, dir))?.kind === 'room'),
   countdown: (state) => state.phase === 'map' && !actIsOver(state) && state.stats.roomsEntered > 1,
-  ambush: (state, cfg) => state.phase === 'map' && !actIsOver(state) && state.ambushMarks > 0 && state.ambushMarks < ambushAfter(state, cfg) + 1,
   fog: ({ phase, map }) => phase === 'map' && map.rooms[map.player]!.doors.some((dir) => {
     const cell = neighbor(map.player, dir);
     return map.ground[cell]?.kind === 'fog' && !map.rooms[cell]?.entered;

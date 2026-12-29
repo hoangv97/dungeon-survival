@@ -109,7 +109,7 @@ function Panel({ onClose, onPlay }: { onClose: () => void; onPlay: (isNew: boole
             <section>
               <h3>Jump</h3>
               <p class="note">Now: act {state.act}, seed “{state.seed}”</p>
-              <div class="row">{[1, 2, 3].map((act) => <Button key={act} onClick={() => run(jumpToAct(now(), cfg, act), `Act ${act}.`, true)}>Act {act}</Button>)}</div>
+              <div class="row">{[2, 3, 4].map((act) => <Button key={act} onClick={() => run(jumpToAct(now(), cfg, act), `Act ${act}.`, true)}>Act {act}</Button>)}</div>
               <Pick name="Boss" all={BOSSES} label={(id) => fighterName(t, id)} value={boss} onChange={setBoss} />
               <Button onClick={() => run(callBoss(now(), cfg, boss), '', true)}>Fight this boss now</Button>
               {state.fight && <Button onClick={() => run(weakenEnemies(now(), cfg), 'Every enemy has 1 HP.')}>Enemies to 1 HP</Button>}

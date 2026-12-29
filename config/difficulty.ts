@@ -7,7 +7,7 @@ import type { Difficulty } from '../src/engine/types.ts';
 export const difficulty: Record<Difficulty, Record<string, number>> = {
   easy: {
     'run.energy.start': 20,
-    'map.tiles.perAct.energy': 4,
+    'map.tiles.perAct.energy': 5,
     'combat.enemyHp': 0.85,
     'combat.enemyDamage': 0.75,
     'shop.priceTimes': 0.8,
@@ -16,7 +16,7 @@ export const difficulty: Record<Difficulty, Record<string, number>> = {
   normal: {},
   hard: {
     'run.energy.start': 16,
-    'map.tiles.perAct.energy': 2,
+    'map.tiles.perAct.energy': 3,
     'combat.enemyHp': 1.15,
     'combat.enemyDamage': 1.25,
     'shop.priceTimes': 1.2,

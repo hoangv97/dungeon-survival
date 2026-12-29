@@ -311,7 +311,7 @@ export const gear: typeof en = {
     },
     hollowLantern: {
       name: 'Đèn Lồng Rỗng',
-      effect: 'Sương Mù và Sụp Đổ biến mất khỏi các hồi sau.',
+      effect: 'Từ hồi sau, bản đồ không còn Sương Mù và Sụp Đổ.',
     },
     thiefsCrown: {
       name: 'Vương Miện Kẻ Trộm',
@@ -327,7 +327,7 @@ export const gear: typeof en = {
     },
     quietStep: {
       name: 'Bước Chân Lặng',
-      effect: values((cfg) => cfg.trophies.quietStep!, (v, cfg) => `Phục kích đến sau ${v.ambushAfter} phòng yên bình, thay vì ${cfg.run.ambushAfter}.`),
+      effect: values((cfg) => cfg.trophies.quietStep!, (v) => `Chạy trốn rẻ hơn ${percent(v.cheaperFlee!)}, làm tròn lên.`),
     },
     mirrorSoul: {
       name: 'Linh Hồn Gương',

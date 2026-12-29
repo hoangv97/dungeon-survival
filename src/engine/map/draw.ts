@@ -5,7 +5,7 @@ import { EVENTS, ROOMS } from '../ids.ts';
 import { available } from '../lookup.ts';
 import { rngFor } from '../rng.ts';
 import type { Rng } from '../rng.ts';
-import type { ActMap, CellKey, Config, DoorCard, DoorKey, GameState, RoomCard, RoomId } from '../types.ts';
+import type { CellKey, Config, DoorCard, DoorKey, GameState, RoomCard, RoomId } from '../types.ts';
 import { openDoors } from './waysOn.ts';
 
 export interface Candidate {
@@ -24,19 +24,19 @@ function shapesOf(room: RoomId, { rooms, map }: Config): [Shape, number][] {
   }
 }
 
-function zoneOf(cell: CellKey, { nearMax, middleMax }: Config['map']['zones']): 0 | 1 | 2 {
-  const steps = distance(cell);
+function zoneOf(cell: CellKey, center: CellKey, { nearMax, middleMax }: Config['map']['zones']): 0 | 1 | 2 {
+  const steps = distance(cell, center);
   return steps <= nearMax ? 0 : steps <= middleMax ? 1 : 2;
 }
 
-/** How many of this room came from cards. Those in nests were there before. */
-const placedCopies = (map: ActMap, room: RoomId) => Object.values(map.rooms).filter((one) => one.room === room && one.nest === undefined).length;
+/** How many of this room came from cards in this act. Those in nests were there before. */
+const placedCopies = ({ map, act }: GameState, room: RoomId) => Object.values(map.rooms).filter((one) => one.room === room && one.nest === undefined && (one.act ?? 1) === act).length;
 
 /** Some rooms have a limit for each act. Those that wait on the card of another door count too, or both could be placed. */
 function isUsedUp({ map }: GameState, room: RoomId, copies: number, cell: CellKey, dir: Dir, cfg: Config): boolean {
   const isEvent = (EVENTS as readonly RoomId[]).includes(room);
   if (!isEvent && room !== 'minibossSanctum') return false;
-  if (room === 'minibossSanctum' && distance(neighbor(cell, dir)) <= cfg.map.miniboss.beyond) return true;
+  if (room === 'minibossSanctum' && distance(neighbor(cell, dir), map.center) <= cfg.map.miniboss.beyond) return true;
   const here = doorKey(cell, dir);
   const waiting = Object.entries(map.draws).filter(([door, { cards }]) => door !== here && cards.some((card) => card.room === room)).length;
   return copies + waiting >= (isEvent ? 1 : cfg.map.miniboss.perAct);
@@ -45,10 +45,10 @@ function isUsedUp({ map }: GameState, room: RoomId, copies: number, cell: CellKe
 /** Every room that can go behind this door, with its weight. */
 export function candidatesFor(state: GameState, cell: CellKey, dir: Dir, cfg: Config): Candidate[] {
   const { zones, repeat } = cfg.map;
-  const zone = zoneOf(neighbor(cell, dir), zones);
+  const zone = zoneOf(neighbor(cell, dir), state.map.center, zones);
   return available(cfg, 'rooms', ROOMS).flatMap((room) => {
     const { type, ratio } = cfg.rooms[room];
-    const copies = placedCopies(state.map, room);
+    const copies = placedCopies(state, room);
     const weight = ratio * zones.factor[type][zone] * (repeat.room[room] ?? repeat.usual) ** copies;
     if (!(weight > 0) || isUsedUp(state, room, copies, cell, dir, cfg)) return [];
     const fits = shapesOf(room, cfg)

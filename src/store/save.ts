@@ -2,7 +2,7 @@
 import {
   BOSSES, CHARMS, CURSES, DEFENCE_MODES, DIFFICULTIES, ELEMENTS, ENEMIES, EVENTS, FIXED_ROOMS, GROUNDS, HEROES, ITEMS, ROOMS, SKILLS, TILES, TRAITS, TROPHIES, WEAPON_STYLES,
 } from '../engine/ids.ts';
-import { DIRS } from '../engine/grid.ts';
+import { DIRS, THRESHOLD } from '../engine/grid.ts';
 import { STATE_VERSION } from '../engine/run/newRun.ts';
 import type { GameState, Phase } from '../engine/types.ts';
 import { isObject, KEYS, remove, write } from './storage.ts';
@@ -26,6 +26,15 @@ const UPGRADES: Record<number, Upgrade> = {
       return [cell, rest.room === 'guardRoom' ? { ...rest, room: 'monsterRoom' } : rest];
     }));
     return { ...old, map: { ...map, rooms } };
+  },
+  // No ambushes any more, and all acts are on one map. An ambush that has begun is a normal fight.
+  2: ({ ambushMarks: _, ...old }) => {
+    if (!isObject(old.map)) return old;
+    const act = Number(old.act);
+    const rooms = isObject(old.map.rooms)
+      ? Object.fromEntries(Object.entries(old.map.rooms).map(([cell, room]) => [cell, isObject(room) && room.nest === undefined ? { ...room, act } : room])) : old.map.rooms;
+    const fight = isObject(old.fight) && old.fight.reason === 'ambush' ? { ...old.fight, reason: 'room' } : old.fight;
+    return { ...old, fight, map: { ...old.map, rooms, center: THRESHOLD } };
   },
 };
 
@@ -69,13 +78,13 @@ const isFight = (value: unknown) => value === null || (isObject(value) && isObje
   && listOf(value.enemies, (enemy) => isFighter(enemy) && isObject(enemy) && isObject(enemy.data))
   && (value.combo === null || (isObject(value.combo) && Array.isArray(value.combo.hits) && Array.isArray(value.combo.answers) && Array.isArray(value.combo.hidden))));
 
-const NUMBERS = ['act', 'countdown', 'ambushMarks', 'hp', 'maxHp', 'mp', 'energy', 'gold', 'gauge'] as const;
+const NUMBERS = ['act', 'countdown', 'hp', 'maxHp', 'mp', 'energy', 'gold', 'gauge'] as const;
 
 /** Things that must belong together. */
 function fitsTogether({ act, bosses, gear, map, phase, fight, offer, replacing }: GameState): boolean {
   const combo = fight?.combo;
   return bosses[act - 1] !== undefined && gear.weapons[gear.inHand] !== undefined
-    && map.rooms[map.player] !== undefined && map.rooms[map.previous] !== undefined
+    && map.rooms[map.player] !== undefined && map.rooms[map.previous] !== undefined && map.rooms[map.center] !== undefined
     && map.nests.every(({ cells }) => cells.every((cell) => map.rooms[cell]))
     && Object.values(map.rooms).every(({ nest }) => nest === undefined || map.nests[nest])
     && (phase === 'fight') === (!!fight && phase !== 'lost') && (phase === 'loot') === !!(offer || replacing)
@@ -125,11 +134,9 @@ export function loadRun(storage: SaveStorage): LoadResult {
   return { kind: 'unreadable' };
 }
 
-const isOver = ({ phase }: GameState) => phase === 'won' || phase === 'lost';
-
-/** A finished run is removed. Returns false if the browser would not save. */
+/** A lost run is removed. One that was won stays, because it can go on. Returns false if the browser would not save. */
 export function saveRun(storage: SaveStorage, state: GameState): boolean {
-  if (!isOver(state)) return write(storage, KEYS.run, state);
+  if (state.phase !== 'lost') return write(storage, KEYS.run, state);
   remove(storage, KEYS.run);
   return true;
 }

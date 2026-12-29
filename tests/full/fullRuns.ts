@@ -57,7 +57,7 @@ function wildAction(state: GameState, rng: Rng): Action {
     ...(content?.kind === 'event' ? [{ type: 'chooseEvent', choice: some(4), index: some(3) }] as const : []),
     ...(content?.kind === 'shop' ? [{ type: 'buy', stock: some(7) }, { type: 'sell', kind: rng.pick(['weapon', 'charm'] as const), index: some(3) }] as const : []),
     { type: 'bet', gold: 5 }, { type: 'wearCharm', charm: some(4), worn: rng.next() < 0.7 }, { type: 'useItemOnMap', item: some(3), cell: rng.pick(Object.keys(map.rooms)) },
-    { type: 'faceBoss' }, { type: 'continueToNextAct' },
+    { type: 'faceBoss' }, { type: 'keepExploring' },
   ]);
 }
 

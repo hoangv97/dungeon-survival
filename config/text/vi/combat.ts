@@ -100,7 +100,6 @@ export const combat: typeof en = {
     staggered: (who: string) => `${who} bị choáng và mất một lượt`,
     secondHalf: (who: string) => `${who} đổi cách tấn công`,
     died: (who: string) => `${who} đã bị hạ`,
-    ambush: 'Phục kích!',
     boss: 'Trùm đã đến',
   },
   rule: {

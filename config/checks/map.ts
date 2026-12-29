@@ -28,6 +28,7 @@ export const checkMap: Check = ({ map }) => {
   r.whole('map.nests.nearest', nests.nearest, 4);
   // Nests need space for 3 rooms, no farther away than the last tiles.
   if (nests.nearest >= tiles.farthest) r.add('map.nests.nearest', `must be below map.tiles.farthest (${tiles.farthest}), but is ${nests.nearest}`);
+  r.share('map.nests.allDoors', nests.allDoors);
   r.whole('map.nests.reward.monsters.gold', nests.reward.monsters.gold);
   r.whole('map.nests.reward.monsters.energy', nests.reward.monsters.energy);
   r.whole('map.nests.reward.elites.charmChoices', nests.reward.elites.charmChoices, 1);

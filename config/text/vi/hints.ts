@@ -8,9 +8,8 @@ export const hints: typeof en = {
   close: 'Đã hiểu',
   hint: {
     firstDoor: ({ map }: Config) => `Bấm vào cánh cửa phát sáng để xem ${map.cards} lá bài. Chọn căn phòng sau cửa, xây nó, rồi bước vào.`,
-    energy: ({ run }: Config) => `Bấm vào phòng bên cạnh để đi tới đó. Mỗi lần vào phòng tốn ${run.energy.enter} năng lượng, kể cả khi quay lại. Hết năng lượng, trùm đến ngay.`,
+    energy: ({ run }: Config) => `Bấm vào phòng bất kỳ mà bạn đi tới được. Mỗi phòng trên đường tốn ${run.energy.enter} năng lượng, kể cả khi quay lại. Hết năng lượng, trùm sẽ đến ngay.`,
     countdown: () => 'Mỗi phòng mới làm trùm đến gần hơn. Con số cạnh hình của trùm cho biết còn bao nhiêu phòng.',
-    ambush: ({ run }: Config) => `Phòng yên bình làm đầy các dấu này. Sau ${run.ambushAfter} phòng liên tiếp, kẻ địch chờ trong phòng kế tiếp. Thắng một trận sẽ xóa các dấu.`,
     fog: () => 'Phía trước có Sương mù. Lá bài chỉ cho biết loại phòng, và kẻ địch ẩn mình cho đến khi bạn vào.',
     nest: () => 'Gần đây có một ổ quái. Kẻ địch ở đầy các phòng, nhưng dọn sạch tất cả sẽ được thưởng thêm.',
     firstFight: () => 'Lượt của bạn. Bắn và dùng vật phẩm không kết thúc lượt. Tấn công và kỹ năng thì có. Đòn đánh thường cho MP để dùng kỹ năng.',

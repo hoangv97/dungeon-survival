@@ -27,7 +27,10 @@ export const screens: typeof en = {
   replace: 'Bắt đầu lượt mới',
 
   won: 'Bạn đã sống sót',
-  wonNote: 'Mọi trùm đều đã chết. Những cánh cửa lặng yên.',
+  wonNote: 'Trùm thứ ba đã chết. Bạn có thể dừng ở đây, hoặc xem mình đi được bao xa.',
+  keepExploring: 'Khám phá tiếp',
+  keepExploringNote: 'Trùm ngày càng mạnh, cho đến khi bạn gục ngã',
+  lostAfterWin: (bosses: number) => `Bạn đã thắng lượt chơi này từ trước. Số trùm đã hạ: ${bosses}`,
   lost: 'Bạn đã gục ngã',
   lostTo: (enemy: string) => `Bị hạ bởi: ${enemy}`,
   lostNote: 'Bạn vẫn nhớ mọi đòn đã thấy. Lần sau, bạn sẽ nhận ra chúng.',
@@ -79,7 +82,7 @@ export const screens: typeof en = {
       lines: [
         ({ run }: Config) => `Xây bản đồ qua từng cánh cửa. Mỗi lần vào phòng tốn ${run.energy.enter} năng lượng.`,
         ({ run }: Config) => `Sau ${run.countdown[0]} phòng mới, trùm sẽ đến. Hãy mang nguyên tố khắc nó.`,
-        ({ run }: Config) => `Hạ ${run.countdown.length} trùm để thắng. Nếu bạn gục ngã, lượt chơi kết thúc.`,
+        ({ run }: Config) => `Hạ ${run.countdown.length} trùm để thắng. Sau mỗi trùm, bản đồ vẫn tiếp tục, với kẻ địch mạnh hơn.`,
       ],
     },
     map: {
@@ -87,7 +90,7 @@ export const screens: typeof en = {
       lines: [
         ({ map }: Config) => `Bấm vào cửa phát sáng, chọn 1 trong ${map.cards} lá bài rồi xây. Sau đó mới bước vào.`,
         () => 'Ô trên sàn là phần thưởng cho phòng được xây lên đó.',
-        ({ run }: Config) => `Sau ${run.ambushAfter} phòng yên bình liên tiếp, kẻ địch chờ trong phòng kế tiếp.`,
+        ({ run }: Config) => `Bấm vào một phòng ở xa để đi tới đó. Mỗi phòng trên đường tốn ${run.energy.enter} năng lượng.`,
       ],
     },
     fight: {
@@ -112,8 +115,11 @@ export const screens: typeof en = {
   controlMap: 'Chọn chỗ trên bản đồ',
   controlMapKeys: 'Phím mũi tên, rồi Enter',
   controlMapTouch: 'Chạm, rồi chạm lần nữa',
+  controlDrag: 'Di chuyển bản đồ',
+  controlDragKeys: 'Kéo bằng chuột',
+  controlDragTouch: 'Kéo bằng một ngón tay',
   controlZoom: 'Kích thước bản đồ',
-  controlZoomKeys: 'Phím cộng và trừ',
+  controlZoomKeys: 'Phím cộng và trừ, hoặc con lăn chuột',
   controlZoomTouch: 'Hai ngón tay',
   controlMenu: 'Bảng lệnh trong trận',
   controlMenuKeys: 'Lên và xuống, Enter, Escape',

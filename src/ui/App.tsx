@@ -66,8 +66,8 @@ export function App({ playing: atOnce = false }: { playing?: boolean }) {
     if (shown.phase === 'fight') {
       return <CombatScreen key={`${shown.act} ${shown.map.player} ${shown.stats.fightsWon} ${shown.stats.fled}`} state={shown} fight={shown.fight!} events={events} ending={lastLook?.ending ?? null} onLeave={leave} />;
     }
-    if (state.phase === 'won' || state.phase === 'lost') return <EndScreen state={state} onNewRun={() => finish(true)} onStart={() => finish(false)} />;
-    return <MapScreen key={state.act} state={state} events={events} onLeave={leave} />;
+    if (state.phase === 'won' || state.phase === 'lost') return <EndScreen state={state} onNewRun={() => finish(true)} onStart={() => (state.phase === 'won' ? leave() : finish(false))} />;
+    return <MapScreen state={state} events={events} onLeave={leave} />;
   };
   return (
     <>

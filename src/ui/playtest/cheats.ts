@@ -1,9 +1,8 @@
 /** What the playtest panel does to a run. Each takes a state and returns a new one, or null if it is not possible now. */
 import { change, gainCurse, gainShards } from '../../engine/effects.ts';
 import { giveLoot } from '../../engine/gear/offers.ts';
-import { createMap } from '../../engine/map/createMap.ts';
 import { bossComes } from '../../engine/run/boss.ts';
-import { countdownOf } from '../../engine/run/newRun.ts';
+import { nextAct } from '../../engine/run/nextAct.ts';
 import { onMap, settleMap } from '../../engine/run/settle.ts';
 import type { BossId, Config, CurseId, GameState, Loot, Resource, Turn } from '../../engine/types.ts';
 
@@ -15,17 +14,17 @@ const cheat = (state: GameState, cfg: Config, what: Done): Cheat => {
   return what(turn) === false ? null : turn;
 };
 
-/** The start of an act, with everything the player has. */
+/** The start of a later act, with everything the player has. The room where they are becomes its center. */
 export const jumpToAct = (state: GameState, cfg: Config, act: number): Cheat => cheat(state, cfg, (turn) => {
-  const { state: now, events } = turn;
+  const { state: now } = turn;
+  if (act <= now.act) return false;
   Object.assign(now, {
-    act, phase: 'map', fight: null, offer: null, moreOffers: [], replacing: null, ambushMarks: 0,
-    hp: now.maxHp, mp: cfg.run.mp.max, energy: Math.max(now.energy, cfg.run.energy.start), thisAct: { purchases: 0, counterOffered: false, used: [] },
+    phase: 'map', fight: null, offer: null, moreOffers: [], replacing: null,
+    hp: now.maxHp, mp: cfg.run.mp.max, energy: Math.max(now.energy, cfg.run.energy.start),
   });
+  Object.assign(now.map.rooms[now.map.player]!, { entered: true, safe: true, used: true, enemies: [] });
+  while (now.act < act) nextAct(turn);
   now.stats.bossesBeaten = now.bosses.slice(0, act - 1);
-  now.countdown = countdownOf(now, cfg);
-  now.map = createMap(now, cfg);
-  events.push({ type: 'actStarted', act });
 });
 
 /** This boss, here and now. */
@@ -33,7 +32,7 @@ export const callBoss = (state: GameState, cfg: Config, boss: BossId): Cheat => 
   const { state: now } = turn;
   if (onMap(now)) return false;
   const [here, there] = [now.act - 1, now.bosses.indexOf(boss)];
-  // Every boss comes at most once in a run.
+  // The first three are different.
   if (there >= 0) now.bosses[there] = now.bosses[here]!;
   now.bosses[here] = boss;
   now.countdown = 0;

@@ -12,7 +12,7 @@ export const trophies: Config['trophies'] = {
   thiefsCrown: { values: { freeInShops: 1 } },
   redPact: { values: { hp: 8 } },
   standingOvation: { values: { gaugeAtStart: 40 } },
-  quietStep: { values: { ambushAfter: 5 } },
+  quietStep: { values: { cheaperFlee: 0.5 } },
   mirrorSoul: { values: { firstSkillAgain: 1 } },
   endlessThread: { values: { moreSkills: 1 } },
 };

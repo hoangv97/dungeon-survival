@@ -7,9 +7,8 @@ export const hints = {
   close: 'Got it',
   hint: {
     firstDoor: ({ map }: Config) => `Press a glowing door to see ${map.cards} cards. Choose the room behind it, build it, then go in.`,
-    energy: ({ run }: Config) => `Press a room beside you to go there. Every room you enter costs ${run.energy.enter} energy, also when you go back. Without energy, the boss comes at once.`,
+    energy: ({ run }: Config) => `Press any room you can walk to. Every room on the way costs ${run.energy.enter} energy, also when you go back. Without energy, the boss comes at once.`,
     countdown: () => 'Every new room brings the boss closer. The number beside its picture shows how many are left.',
-    ambush: ({ run }: Config) => `Peaceful rooms fill these marks. After ${run.ambushAfter} in a row, enemies wait in the next one. Winning a fight clears them.`,
     fog: () => 'There is Fog ahead. Cards show only the type of a room, and enemies stay hidden until you enter.',
     nest: () => 'A nest is close. Enemies fill its rooms, but clearing all of them gives an extra reward.',
     firstFight: () => 'Your turn. Shooting and items do not end it. Attacks and skills do. A basic attack gives MP for skills.',

@@ -11,6 +11,19 @@ export function takeShards(turn: Turn, element: Element, amount: number): void {
 
 const RESOURCE = { energy: 'energy', gold: 'gold', healing: 'hp', mana: 'mp' } as const satisfies Partial<Record<TileKind, string>>;
 
+/** The resource tile where the player is. */
+export function takeTile(turn: Turn): void {
+  const { state, events, cfg } = turn;
+  const { map } = state;
+  const tile = map.tiles[map.player];
+  if (!tile) return;
+  delete map.tiles[map.player];
+  events.push({ type: 'tileTaken', cell: map.player, tile });
+  const amount = cfg.map.tiles.gives[tile.kind];
+  if (tile.kind === 'shard') takeShards(turn, tile.element, amount);
+  else change(turn, RESOURCE[tile.kind], amount);
+}
+
 /** Once, when a room has no enemies any more: its resource tile, then what the room does. */
 export function roomIsSafe(turn: Turn): void {
   const { state, events, cfg } = turn;
@@ -21,14 +34,7 @@ export function roomIsSafe(turn: Turn): void {
   room.enemies = [];
   events.push({ type: 'roomSafe', cell });
 
-  const tile = map.tiles[cell];
-  if (tile) {
-    delete map.tiles[cell];
-    events.push({ type: 'tileTaken', cell, tile });
-    const amount = cfg.map.tiles.gives[tile.kind];
-    if (tile.kind === 'shard') takeShards(turn, tile.element, amount);
-    else change(turn, RESOURCE[tile.kind], amount);
-  }
+  takeTile(turn);
 
   if (room.used) return;
   if (isPeaceful(room.room, cfg)) applyRoom(turn, cell);

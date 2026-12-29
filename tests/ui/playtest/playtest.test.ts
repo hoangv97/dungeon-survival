@@ -19,7 +19,7 @@ const good = (result: Cheat): GameState => {
 
 describe('the playtest panel', () => {
   it('jumps to every act and calls every boss', () => {
-    for (const act of [1, 2, 3]) for (const make of [FIXTURES.explored, FIXTURES.fightTurn, FIXTURES.loot]) {
+    for (const act of [2, 3, 4]) for (const make of [FIXTURES.explored, FIXTURES.fightTurn, FIXTURES.loot]) {
       const state = good(jumpToAct(make(), cfg, act));
       expect(state).toMatchObject({ act, phase: 'map', fight: null });
       for (const boss of BOSSES) {
@@ -28,6 +28,8 @@ describe('the playtest panel', () => {
         expect(good(weakenEnemies(fight, cfg)).fight!.enemies[0]!.hp).toBe(1);
       }
     }
+    // The map cannot shrink again.
+    expect(jumpToAct(FIXTURES.act2(), cfg, 1)).toBeNull();
     expect(callBoss(FIXTURES.fightTurn(), cfg, 'furnaceKing')).toBeNull();
   });
 

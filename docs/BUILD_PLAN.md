@@ -91,9 +91,9 @@ tests/
 
 | Type | Holds |
 |---|---|
-| `GameState` | version, seed, difficulty, hero, act, `phase`, countdown, ambush marks, resources, gear, curses, `map`, `fight` or none, `offer` or none, boss order, stats |
+| `GameState` | version, seed, difficulty, hero, act, `phase`, countdown, resources, gear, curses, `map`, `fight` or none, `offer` or none, boss order, stats |
 | `phase` | `map`, `room`, `fight`, `loot`, `won`, `lost` |
-| `map` | placed rooms, drawn cards, tiles, ground, nests, player cell, previous cell |
+| `map` | placed rooms, drawn cards, tiles, ground, nests, player cell, previous cell, center of the act |
 | `fight` | fighters, turn order, round, current combo and next hit, marks, stagger, gauge, defence mode |
 | `Pattern` | list of hits: kind, time in ms, damage factor; also when a weak point is open |
 | `Effect` | one small thing that happens: damage, mark, stagger, heal, MP, energy, gold, shield, turn shift, curse, give gear and so on |
@@ -107,7 +107,7 @@ tests/
 | Group | Actions | Handler |
 |---|---|---|
 | Map | `openDoor`, `redraw`, `placeRoom` | `map.ts` |
-| Run | `startRun`, `enterRoom`, `faceBoss`, `continueToNextAct`, `setDefence` | `run.ts` |
+| Run | `startRun`, `enterRoom`, `faceBoss`, `keepExploring`, `setDefence` | `run.ts` |
 | Combat | `attack`, `skill`, `finale`, `reap`, `shoot`, `swapWeapon`, `breakShard`, `useItem`, `defend`, `flee` | `combat.ts` |
 | Gear | `chooseOffer`, `refuseOffer`, `replaceGear`, `wearCharm`, `useItemOnMap` | `gear.ts` |
 | Rooms | `useRoom`, `chooseEvent`, `buy`, `sell`, `bet` | `rooms.ts` |
@@ -120,7 +120,7 @@ Functions one step provides and another calls. Step 0 creates each as a simple s
 
 | Function | Does | Real version |
 |---|---|---|
-| `createMap(state, cfg)` | Makes the map of an act | 1 |
+| `createMap(state, cfg)` | Makes the map at the start. `growMap` adds the finds of each later act | 1 |
 | `waysOn(state)` | Doors and rooms that lead on | 1 |
 | `seenState(state, cfg)` | The state without what the player may not know, such as Fog and later bosses | 1 |
 | `onFightWon(turn)`, `onFled(turn)`, `onDied(turn, by)` | What follows a fight | 2 |
@@ -261,9 +261,9 @@ Where RULE.md left room, the map does this:
 
 ## Step 2: Run rules
 
-**Goal:** energy, countdown, ambush, boss arrival and the change between acts.
+**Goal:** energy, countdown, boss arrival and the change between acts.
 
-**Read:** RULE.md sections 2, 3, 4 (Ambush) and 14.
+**Read:** RULE.md sections 2, 3 and 14.
 
 **Owns:** `engine/run/`, `handlers/run.ts`, `config/run.ts`, `config/difficulty.ts`, their checks, `tests/run/`
 
@@ -272,10 +272,9 @@ Where RULE.md left room, the map does this:
 - [x] `startRun` with hero, difficulty and a random boss order without repeats
 - [x] `enterRoom` in exactly the order of RULE.md section 2
 - [x] Tiles, given once the room is safe
-- [x] Ambush marks
 - [x] Being stuck, `faceBoss` and the 20% stronger boss
 - [x] `onFightWon` and `onFled`, including clearing a nest
-- [x] After a boss: full HP and MP, energy raised, next act. After the third: won
+- [x] After a boss: full HP and MP, energy raised, next act on the same map (`nextAct.ts`). After the third: won, and on with `keepExploring`
 
 **Done when**, each checked by a test:
 
@@ -296,7 +295,7 @@ For step 5:
 
 - A won fight puts its offers into `moreOffers`. After a choice, clear `offer` or `replacing` and call `settleMap`.
 - Shards without space are passed to `giveLoot`.
-- Chalk of Return: `goTo(turn, cell)` in `enterRoom.ts` pays and enters. Pilgrim's Shoes belong into `pay` there; `stats.roomsEntered` counts every entry, also going back.
+- Chalk of Return: `goTo(turn, way)` in `enterRoom.ts` pays for each room of a way and enters the last one. Pilgrim's Shoes belong into `pay` there; `stats.roomsEntered` counts every entry, also going back.
 - Beggar's Bowl and Gilded belong into `takeGold` in `afterFight.ts`.
 - Red Pact, Quiet Step, Broken Hourglass and Hollow Lantern already work.
 
@@ -306,7 +305,7 @@ For step 6:
 - For a fight in an event, set `content.chosen` and `safe: false`, then call `startFight` with the reason `event`. After it is won, `applyRoom` is called again, and must see from `chosen` what is left to do.
 - The Hungry Shadow already works.
 
-For the screens (steps 9 and 10): after a boss and its trophy the phase is `map` and `actIsOver(state)` is true. Only `continueToNextAct` is possible then.
+For the screens (steps 9 and 10): after a boss, `actIsOver(state)` is true until its trophy is chosen. Then `settleMap` begins the next act by itself. After the third boss the phase is `won`, and only `keepExploring` goes on. Lists with one entry per act are read with `forAct` in `lookup.ts`, because acts can go on forever.
 
 Where RULE.md left room, the run does this:
 
@@ -569,7 +568,7 @@ Where things are, in `src/store/`: `store.ts`, `save.ts`, `settings.ts`, `compen
 - `styles/types.ts` says what a style must have. `styles/parts.tsx` has what styles share: broken pieces, walls, clipping, hit shapes, ground signs. Ids in `Defs` start with the style's id.
 - `<Drawing tint>` takes a CSS color. Give enemies the color of their element, such as `var(--fire)`, and rooms `style.rooms[type]`. Each style decides how much of it to show, so always show the element's symbol too.
 - On the map in A, all rooms have one color. The color of the room type shows only in the corner. `roomPicture` in a style dims the pictures of rooms, so the hero, doors and ground stand out.
-- The picture of a room is in its middle, and up to 4 figures stand around it (`PLACES` in `MapPicture.tsx`): the hero, then the enemies. A nest shows only their number. `MapWindow` shows the map in large rooms, to scroll, and starts at the hero. The size of a room is `--room` in `map.css`.
+- The picture of a room is in its middle, and up to 4 figures stand around it (`PLACES` in `MapPicture.tsx`): the hero, then the enemies. A nest shows only their number. `MapWindow` shows the map in large rooms on a floor without an end: it moves the picture itself, there are no scrollbars. It starts at the hero. The size of a room is `--room` in `map.css`.
 - Heroes, all enemies, bosses and rooms are drawn as a list of parts from back to front (`Parts` in `drawings/types.ts`), with the soft forms and ribbons of `shapes.ts`. More tones than the 4 layers: `back`, `pale`, `shade`, `shine`, and `volume` in a style. Elements, tiles and gear still use the 4 layers. `?lab=designs` shows all designs in A and B. [DESIGNS.md](DESIGNS.md) says how to change one, how a style gets its own version (`drawings`), and how to add a style.
 - Heroes have pale faces with dark eyes, enemies dark faces with glowing eyes. Exceptions: skulls and masks.
 - No white pointed hoods on enemies: they look like real hate groups, above all in B.
@@ -596,7 +595,7 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 
 - [x] Map: drag, zoom, tap, keyboard
 - [x] Rooms, doors, ground, tiles and nests, each with a short explanation
-- [x] Top bar: HP, MP, gold, energy, countdown, ambush marks, boss name and element with what counters it
+- [x] Top bar: HP, MP, gold, energy, countdown, boss name and element with what counters it
 - [x] Door cards: 3 rooms from above in the current art style (`RoomPicture.tsx`), a description, and a preview on the map. Only the boss room at countdown 0
 - [x] Movement: the hero walks, the view follows, rooms grow, changed numbers pulse
 - [x] Entering: shows the energy cost, and that enemies wait, before you confirm. Who they are and the flee price show inside
@@ -706,7 +705,7 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 - [x] `playFor(events)`, with sounds made in code
 - [x] A different cue for Quick, Heavy and Sweep, and for perfect, good and missed answers
 - [x] A low pulse that gets faster as the countdown falls, and a bell when the boss comes
-- [x] Quiet background for the map, fights and bosses
+- [x] Music for the start screen, the map, fights and bosses, in the mood of a dark dungeon
 - [x] Volumes for sound and music, starting after the first tap
 
 **Done when**
@@ -717,6 +716,7 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 
 **Notes**
 
+- Voices can be tones, noise, a plucked `string` or struck `metal`, and have an `echo` in a stone hall (`player.ts`). The cues of hits have none, so they stay clear. The chords of each act are `MOODS` in `music.ts`.
 - Sounds are lists of tones in `src/audio/sounds.ts`. `playFor.ts` says which event has which sound, and which are silent on purpose. A test finds an event without either.
 - Measured: every cue is audible 4 to 7 ms after its planned time, and hits land within 3 ms. Heavy is low (about 70 Hz), Quick high (1,500 Hz), and Sweep is rising noise.
 - **Not checked:** nobody has listened yet. Whether the 3 cues can be told apart with closed eyes is for you to judge.
@@ -811,7 +811,7 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 | Runs won, weak / average / strong | 10% / 25% / 45% | Enemy damage, boss HP |
 | Difference between heroes | At most 5 points | Passives, starting HP |
 | Acts that end by being stuck | 5% to 15% | Energy tiles, starting energy |
-| Fights before a boss | 5 to 7 | Ambush, Monster Room ratio |
+| Fights before a boss | 5 to 7 | Monster Room ratio |
 | Long fights to collect MP or healing | Rare | Limit Mercy or Night Tithe to a number of uses per fight |
 | Runs won against each boss | Within 10 points of each other | That boss's numbers |
 | Things taken less than 10% of the time offered | None | That thing |
@@ -826,6 +826,8 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 **Result** (Normal unless it says otherwise; 160 to 520 runs for each defender)
 
 Average defenders were measured again (2,000 runs) after the Guard Rooms were removed: 20.3% won, 16.5% of acts stuck, 5.1 fights before a boss, heroes 17.8% to 23.8%, fights won against each boss 59% to 70%. `rooms.monsterRoom.ratio` went from 12 to 15 for this. Weak and strong defenders, Easy and Hard were not measured again.
+
+Measured once more (2,000 runs) after ambushes were removed and all acts moved to one map: 20.9% won, 20.8% of acts stuck, 3.8 fights before a boss (5.2 in act 1, 2.7 and 2.4 in acts 2 and 3), heroes 17.4% to 24.0%, fights won against each boss 61% to 69%. For this `rooms.monsterRoom.ratio` went from 15 to 26, and every difficulty got 1 more energy tile per act. More Monster Rooms alone do not bring more fights in later acts, because the simulated player avoids them there. Acts after the third were not measured.
 
 | Goal | Result | Met |
 |---|---|---|
@@ -863,7 +865,7 @@ Average defenders were measured again (2,000 runs) after the Guard Rooms were re
 **Build**
 
 - [x] Panel at `?playtest`: change any number while playing, export changes, enter a seed, jump to an act or boss, give any gear
-- [x] Hints for: first door, energy, countdown, first fight, dodge, parry, elements, first reaction, stagger, ambush, Fog, nest, boss
+- [x] Hints for: first door, energy, countdown, first fight, dodge, parry, elements, first reaction, stagger, Fog, nest, boss
 - [x] Accessibility: keyboard, spoken messages, less motion, large text
 - [ ] Vietnamese read by a native speaker. **Yours to do**
 - [x] README with a table "To change this, edit that file", and font licenses
@@ -889,7 +891,7 @@ Average defenders were measured again (2,000 runs) after the Guard Rooms were re
 |---|---|
 | 2 The run | 2, 14 |
 | 3 Resources | 2; being stuck also 6 |
-| 4 Building the map | 1; ambush and tiles 2; screen 9 |
+| 4 Building the map | 1; tiles 2; screen 9 |
 | 5 Fleeing | 3; prices 4; return 2 |
 | 6 Special ground | 1; in fights 3 and 4; Time Rift 2; Fog 1 and 9 |
 | 7 Rooms and curses | 1 for cards; 6 for effects; Threats 2 and 4 |

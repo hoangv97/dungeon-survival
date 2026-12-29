@@ -4,10 +4,9 @@ import { fleePrice } from '../../engine/combat/flee.ts';
 import { parseCell } from '../../engine/grid.ts';
 import { redrawPrice } from '../../engine/handlers/map.ts';
 import { counterOf, currentBoss } from '../../engine/lookup.ts';
-import { isPeaceful, typeOf } from '../../engine/map/roomType.ts';
+import { typeOf } from '../../engine/map/roomType.ts';
 import type { SeenCard, SeenRoom, SeenState } from '../../engine/map/seenState.ts';
-import { ambushAfter } from '../../engine/run/enterRoom.ts';
-import type { AnyRoomId, CellKey, Dir } from '../../engine/types.ts';
+import type { AnyRoomId, CellKey, Dir, Resource } from '../../engine/types.ts';
 import { bossElement, colorOf, fighterName, fighterNote, matchOf } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useEngine, useGame, useText } from '../game.tsx';
@@ -82,8 +81,9 @@ export function useEnterPrice() {
     const { events, refusal } = ask({ type: 'enterRoom', cell });
     if (refusal) return t.common.refusal[refusal];
     // Everything after "moved" is what waits there, and is not for the player to know.
-    const paid = events.slice(0, events.findIndex(({ type }) => type === 'moved')).find((event) => event.type === 'changed');
-    return paid?.type === 'changed' ? `${-paid.amount} ${t.common.resource[paid.what]}` : t.map.freeNow;
+    const paid = new Map<Resource, number>();
+    for (const event of events.slice(0, events.findIndex(({ type }) => type === 'moved'))) if (event.type === 'changed') paid.set(event.what, (paid.get(event.what) ?? 0) - event.amount);
+    return [...paid].map(([what, amount]) => `${amount} ${t.common.resource[what as keyof typeof t.common.resource]}`).join(', ') || t.map.freeNow;
   };
 }
 
@@ -175,10 +175,10 @@ export function PlacePanel(props: Props) {
   const way = wayTo(map, cell);
   const [[x, y], [hereX, hereY]] = [parseCell(cell), parseCell(map.player)];
   const chalk = state.gear.items.indexOf('chalkOfReturn');
-  const isBossRoom = state.countdown <= 0 || room?.room === 'bossRoom';
-  const mayAmbush = !isBossRoom && room && !room.entered && state.ambushMarks >= ambushAfter(state, cfg)
-    && (room.room ? isPeaceful(room.room, cfg) : room.type !== 'threat');
+  const isBossRoom = state.countdown <= 0 || (room?.room === 'bossRoom' && !room.entered);
   const fights = isBossRoom || !!room && !room.safe;
+  const isFar = way?.kind === 'room' && way.way.length > 1;
+  const goes = isFar ? (fights ? t.map.walkAndFight : t.map.walk) : fights ? t.map.fight : room?.entered ? t.map.goBack : t.map.enter;
   const byChalk = { type: 'useItemOnMap', item: chalk, cell } as const;
 
   return (
@@ -188,18 +188,18 @@ export function PlacePanel(props: Props) {
       {room && way?.kind === 'room' && (
         <>
           {isBossRoom && <p class="warn">{t.map.bossWaits}</p>}
-          {mayAmbush && <p class="warn">{t.map.ambushNear}</p>}
-          <Button main reason={why({ type: 'enterRoom', cell })} onClick={onEnter}>{fights ? t.map.fight : room.entered ? t.map.goBack : t.map.enter}<small>{priceOf(cell)}</small></Button>
+          <Button main reason={why({ type: 'enterRoom', cell })} onClick={onEnter}>{goes}<small>{priceOf(cell)}</small></Button>
         </>
       )}
       {room && !way && chalk >= 0 && room.entered && room.safe && (
         <Button reason={why(byChalk)} onClick={() => send(byChalk)}>{t.map.chalk}<small>{cfg.run.energy.enter} {t.common.resource.energy}</small></Button>
       )}
+      {room?.room === 'bossRoom' && room.entered && !isBossRoom && <p>{t.map.bossGone}</p>}
       {room?.room && room.room !== 'bossRoom' && <p>{say(t.rooms.room[room.room as AnyRoomId].effect, cfg)}</p>}
       {room && !isBossRoom && <Enemies room={room} />}
       {way?.kind !== 'door' && <PlaceFacts state={state} cell={cell} />}
       {!room && !map.tiles[cell] && !map.ground[cell] && way?.kind !== 'door' && <p class="note">{t.map.emptyNote}</p>}
-      {room && !way && <p class="note">{t.map.notBeside}</p>}
+      {room && !way && <p class="note">{t.map.noWay}</p>}
     </Panel>
   );
 }

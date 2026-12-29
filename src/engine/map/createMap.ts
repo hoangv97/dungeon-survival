@@ -1,7 +1,7 @@
 import { DIRS, distance, neighbor, THRESHOLD } from '../grid.ts';
 import { enemiesFor } from '../combat/choose.ts';
 import { ELEMENTS } from '../ids.ts';
-import { bossDef, counterOf, currentBoss, hasTrophy } from '../lookup.ts';
+import { bossDef, counterOf, currentBoss, forAct, hasTrophy } from '../lookup.ts';
 import { rngFor } from '../rng.ts';
 import type { Rng } from '../rng.ts';
 import type { ActMap, CellKey, Config, GameState, Ground, GroundKind, Nest, NestKind, Tile, TileKind } from '../types.ts';
@@ -17,8 +17,10 @@ interface Draft {
   state: WithoutMap;
   cfg: Config;
   map: ActMap;
-  /** Cells the doors of the Threshold lead to. They stay normal ground. */
-  exits: CellKey[];
+  /** Cells behind the doors of rooms that stand already. Nothing is put there. */
+  kept: Set<CellKey>;
+  /** Open cells that can be reached from far outside. Everything new lies on them. */
+  reachable: Set<CellKey>;
 }
 
 /** Each decision has its own name, so changing one does not move the others. */
@@ -28,21 +30,16 @@ const isCollapse = ({ map }: Draft, cell: CellKey) => map.ground[cell]?.kind ===
 /** A room can be built here later. */
 const isOpen = (draft: Draft, cell: CellKey) => !draft.map.rooms[cell] && !isCollapse(draft, cell);
 
-/** Tiles, nests and special ground lie on these cells. They have the same order in every run. */
-const placesFrom = ({ cfg }: Draft, nearest: number) => cellsWithin(nearest, cfg.map.tiles.farthest);
-
-/** The start of the act, with a door on every side. The player builds everything around it. */
-function makeThreshold({ map, exits }: Draft): void {
-  map.rooms[THRESHOLD] = { room: 'threshold', doors: [...DIRS], entered: true, safe: true, used: true, enemies: [] };
-  exits.push(...DIRS.map((dir) => neighbor(THRESHOLD, dir)));
-}
+/** Tiles, nests and special ground lie on these cells around the center. They have the same order in every run. */
+const placesFrom = ({ cfg, map, kept, reachable }: Draft, nearest: number) =>
+  cellsWithin(nearest, cfg.map.tiles.farthest, map.center).filter((cell) => reachable.has(cell) && !kept.has(cell));
 
 /** True if every open cell can still be reached once these are filled. */
 function staysWhole(draft: Draft, filled: CellKey[]): boolean {
-  // Two rings around everything are always free, so there is a way around the outside.
-  const all = cellsWithin(0, draft.cfg.map.tiles.farthest + 2);
-  const open = new Set(all.filter((cell) => isOpen(draft, cell) && !filled.includes(cell)));
-  return reachableFrom(draft.exits[0]!, (cell) => open.has(cell)).size === open.size;
+  const { reachable } = draft;
+  const left = (cell: CellKey) => reachable.has(cell) && isOpen(draft, cell) && !filled.includes(cell);
+  const all = [...reachable].filter(left);
+  return reachableFrom(all[0]!, left).size === all.length;
 }
 
 /** The first good place for an area, or null if there is none at all. */
@@ -57,9 +54,9 @@ function findArea(draft: Draft, rng: Rng, size: number, nearest: number, isFree:
 
 /** Areas of the same kind never touch, so none gets larger than the config says. */
 function makeGround(draft: Draft, kind: GroundKind, groundOf: (rng: Rng) => Ground): void {
-  const { cfg, map, exits } = draft;
+  const { cfg, map } = draft;
   const isFree = (cell: CellKey) =>
-    isOpen(draft, cell) && !map.ground[cell] && !exits.includes(cell) && DIRS.every((dir) => map.ground[neighbor(cell, dir)]?.kind !== kind);
+    isOpen(draft, cell) && !map.ground[cell] && (kind !== 'collapse' || !map.tiles[cell]) && DIRS.every((dir) => map.ground[neighbor(cell, dir)]?.kind !== kind);
   for (let i = 0; i < cfg.grounds[kind].areas; i++) {
     const rng = rngOf(draft, 'ground', kind, i);
     const ground = groundOf(rng);
@@ -81,12 +78,13 @@ function makeNest(draft: Draft, kind: NestKind, index: number): void {
   const { state, cfg, map } = draft;
   const rng = rngOf(draft, 'nest', index);
   const rooms = roomsOf(kind, rng, cfg);
-  const isFree = (cell: CellKey) => isOpen(draft, cell) && DIRS.every((dir) => map.rooms[neighbor(cell, dir)]?.nest === undefined);
-  /** Doors between its rooms, then to the outside until each room has as many as usual. */
+  const isFree = (cell: CellKey) => isOpen(draft, cell) && !map.tiles[cell] && !map.ground[cell] && DIRS.every((dir) => map.rooms[neighbor(cell, dir)]?.nest === undefined);
+  /** Doors between its rooms, then to the outside on every side, or until each room has as many as usual. */
   const doorsIn = (area: CellKey[]) => area.map((cell, i) => {
     const inside = DIRS.filter((dir) => area.includes(neighbor(cell, dir)));
     const outside = DIRS.filter((dir) => !inside.includes(dir) && isOpen(draft, neighbor(cell, dir)));
-    return { inside, outside: shuffled(rng, outside).slice(0, Math.max(0, cfg.rooms[rooms[i]!].doors - inside.length)) };
+    const count = rng.next() < cfg.map.nests.allDoors ? DIRS.length : cfg.rooms[rooms[i]!].doors;
+    return { inside, outside: shuffled(rng, outside).slice(0, Math.max(0, count - inside.length)) };
   });
   let doors: ReturnType<typeof doorsIn> = [];
   const area = findArea(draft, rng, rooms.length, cfg.map.nests.nearest, isFree, (cells) => {
@@ -116,20 +114,29 @@ function makeTiles(draft: Draft): void {
       const rng = rngOf(draft, 'tile', kind, i);
       const tile: Tile = kind === 'shard' ? { kind, element: rng.pick(ELEMENTS) } : { kind };
       const near = kind === 'energy' && i < energyNear.count;
-      const place = shuffled(rng, places).find((cell) => isOpen(draft, cell) && !map.tiles[cell] && (!near || distance(cell) <= energyNear.within));
+      const place = shuffled(rng, places).find((cell) => isOpen(draft, cell) && !map.tiles[cell] && (!near || distance(cell, map.center) <= energyNear.within));
       if (place) map.tiles[place] = tile;
     }
   }
 }
 
-/** Makes the map of state.act. The Threshold comes first, and nothing after it can be in its way. */
-export function createMap(state: WithoutMap, cfg: Config): ActMap {
-  const map: ActMap = { rooms: {}, draws: {}, tiles: {}, ground: {}, nests: [], player: THRESHOLD, previous: THRESHOLD };
-  const draft: Draft = { state, cfg, map, exits: [] };
+/** Everything an act adds around the center of the map. What stands already is never changed. */
+function addFinds(state: WithoutMap, map: ActMap, cfg: Config): void {
+  const { farthest } = cfg.map.tiles;
+  const kept = new Set(Object.entries(map.rooms).flatMap(([cell, { doors }]) => doors.map((dir) => neighbor(cell, dir))));
+  const draft: Draft = { state, cfg, map, kept, reachable: new Set() };
+  // Two rings around everything new, so there is a way around the outside.
+  const all = new Set(cellsWithin(0, farthest + 2, map.center).filter((cell) => isOpen(draft, cell)));
+  const seen = new Set<CellKey>();
+  for (const start of all) {
+    if (seen.has(start)) continue;
+    const part = reachableFrom(start, (cell) => all.has(cell));
+    for (const cell of part) seen.add(cell);
+    if (part.size > draft.reachable.size) draft.reachable = part;
+  }
   const lantern = hasTrophy(state, 'hollowLantern');
-  makeThreshold(draft);
   if (!lantern) makeGround(draft, 'collapse', () => ({ kind: 'collapse' }));
-  cfg.map.nests.perAct[state.act - 1]!.forEach((kind, i) => makeNest(draft, kind, i));
+  forAct(cfg.map.nests.perAct, state.act).forEach((kind, i) => makeNest(draft, kind, i));
   makeGround(draft, 'blood', () => ({ kind: 'blood' }));
   makeGround(draft, 'rift', () => ({ kind: 'rift' }));
   if (!lantern) makeGround(draft, 'fog', () => ({ kind: 'fog' }));
@@ -137,5 +144,24 @@ export function createMap(state: WithoutMap, cfg: Config): ActMap {
   const others = ELEMENTS.filter((element) => element !== counter);
   makeGround(draft, 'element', (rng) => ({ kind: 'element', element: rng.next() < cfg.grounds.element.counterChance ? counter : rng.pick(others) }));
   makeTiles(draft);
+}
+
+/** The map at the start of a run: the Threshold with a door on every side, and finds around it. The player builds everything else. */
+export function createMap(state: WithoutMap, cfg: Config): ActMap {
+  const threshold = { room: 'threshold' as const, doors: [...DIRS], entered: true, safe: true, used: true, enemies: [] };
+  const map: ActMap = { rooms: { [THRESHOLD]: threshold }, draws: {}, tiles: {}, ground: {}, nests: [], center: THRESHOLD, player: THRESHOLD, previous: THRESHOLD };
+  addFinds(state, map, cfg);
   return map;
+}
+
+/** For the next act: the same map with new finds around the player. */
+export function growMap(state: GameState, cfg: Config): void {
+  const { map } = state;
+  map.center = map.player;
+  // The cards of an earlier act are gone, so every door offers rooms of this one.
+  map.draws = {};
+  if (hasTrophy(state, 'hollowLantern')) {
+    for (const [cell, { kind }] of Object.entries(map.ground)) if (kind === 'fog' || kind === 'collapse') delete map.ground[cell];
+  }
+  addFinds(state, map, cfg);
 }

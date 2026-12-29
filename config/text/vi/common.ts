@@ -2,7 +2,7 @@ import type { common as en } from '../en/common.ts';
 
 /** Words used everywhere, and the name of the game. */
 export const common: typeof en = {
-  gameName: 'Chưa đặt tên',
+  gameName: 'Dungeon Survival',
   element: {
     fire: 'Lửa',
     ice: 'Băng',

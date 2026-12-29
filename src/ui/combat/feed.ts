@@ -32,7 +32,7 @@ export function linesOf(events: GameEvent[], t: Texts, nameOf: (key: number) => 
   const start = Math.max(0, events.findIndex(({ type }) => type === 'fightStarted'));
   return events.slice(start).map((event): string | null => {
     switch (event.type) {
-      case 'fightStarted': return event.reason === 'ambush' ? feed.ambush : event.reason === 'boss' || event.reason === 'stuck' ? feed.boss : null;
+      case 'fightStarted': return event.reason === 'boss' || event.reason === 'stuck' ? feed.boss : null;
       case 'enemyHit':
         return [feed.hit(nameOf(event.enemy), event.damage), event.weakPoint ? feed.weakPoint : event.how === 'strong' ? feed.strong : event.how === 'weak' ? feed.weak : ''].filter(Boolean).join('. ');
       case 'shieldBroken': return feed.shield(nameOf(event.enemy));

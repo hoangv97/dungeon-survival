@@ -1,4 +1,4 @@
-import { available, entry, hasTrophy } from '../lookup.ts';
+import { available, entry, forAct, hasTrophy } from '../lookup.ts';
 import { createMap } from '../map/createMap.ts';
 import type { WithoutMap } from '../map/createMap.ts';
 import { rngFor } from '../rng.ts';
@@ -6,7 +6,7 @@ import type { Action, BossId, Config, GameState } from '../types.ts';
 import { BOSSES } from '../ids.ts';
 
 /** Raise this when the shape of GameState changes, and upgrade older saves in src/store. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 function bossOrder(seed: string, cfg: Config): BossId[] {
   const rng = rngFor(seed, 0, 'bosses');
@@ -16,7 +16,7 @@ function bossOrder(seed: string, cfg: Config): BossId[] {
 
 /** New rooms until the boss of state.act comes. */
 export const countdownOf = (state: Pick<GameState, 'act' | 'gear'>, { run, trophies }: Config): number =>
-  run.countdown[state.act - 1]! + (hasTrophy(state, 'brokenHourglass') ? trophies.brokenHourglass!.values!.countdown! : 0);
+  forAct(run.countdown, state.act) + (hasTrophy(state, 'brokenHourglass') ? trophies.brokenHourglass!.values!.countdown! : 0);
 
 /** A new run at the start of act 1. */
 export function newRun({ seed, hero, difficulty, defence, learned }: Omit<Extract<Action, { type: 'startRun' }>, 'type'>, cfg: Config): GameState {
@@ -24,7 +24,7 @@ export function newRun({ seed, hero, difficulty, defence, learned }: Omit<Extrac
   for (const skill of chosen.skills) entry(cfg.skills, skill);
   const state: WithoutMap = {
     version: STATE_VERSION, seed, difficulty, hero, phase: 'map', act: 1,
-    countdown: cfg.run.countdown[0], ambushMarks: 0,
+    countdown: cfg.run.countdown[0],
     hp: chosen.hp, maxHp: chosen.hp, mp: cfg.run.mp.start, energy: cfg.run.energy.start, gold: cfg.run.gold.start, shards: [], gauge: 0,
     gear: {
       weapons: [{ ...chosen.weapon }], inHand: 0,

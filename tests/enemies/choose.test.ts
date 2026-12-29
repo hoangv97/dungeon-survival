@@ -62,14 +62,13 @@ describe('groups', () => {
   it('fit their room', () => {
     for (const act of [1, 2, 3]) {
       for (const group of groups('monsterRoom', act)) expect([1, 2]).toContain(group.length);
-      for (const group of groups('ambush', act)) expect([1, 2]).toContain(group.length);
       expect(kinds(groups('monsterRoom', act))).toEqual(new Set(MONSTERS));
       expect(kinds(groups('eliteRoom', act))).toEqual(new Set(ELITES));
       expect(kinds(groups('minibossSanctum', act))).toEqual(new Set(MINIBOSSES));
       for (const group of groups('event', act)) expect(group).toHaveLength(2);
       for (const group of groups('minibossSanctum', act)) expect(group).toHaveLength(group[0]!.id === 'ashenTwins' ? 2 : 1);
     }
-    expect(enemiesFor(state, { place: 'ambush', cell: '1,1', ground: null }, cfg)).toEqual(enemiesFor(state, { place: 'ambush', cell: '1,1', ground: null }, cfg));
+    expect(enemiesFor(state, { place: 'event', cell: '1,1', ground: null }, cfg)).toEqual(enemiesFor(state, { place: 'event', cell: '1,1', ground: null }, cfg));
   });
 
   it('of a swarm are 3 weak monsters, at least 2 of them Chapel Rats, which are never alone', () => {
@@ -78,7 +77,7 @@ describe('groups', () => {
       expect(group.filter(({ id }) => id === 'chapelRat').length).toBeGreaterThanOrEqual(2);
       for (const { id } of group) expect(cfg.enemies[id as EnemyId]!.hp).toBeLessThanOrEqual(22);
     }
-    for (const place of ['monsterRoom', 'ambush'] as const) for (const group of groups(place)) if (group.length === 1) expect(group[0]!.id).not.toBe('chapelRat');
+    for (const place of ['monsterRoom', 'event'] as const) for (const group of groups(place)) if (group.length === 1) expect(group[0]!.id).not.toBe('chapelRat');
   });
 
   it('are one rank stronger on Blood Ground, and half share the element of the boss', () => {

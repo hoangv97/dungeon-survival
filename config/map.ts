@@ -31,12 +31,13 @@ export const map: Config['map'] = {
     /** Nests and special ground are no farther away than this either. */
     farthest: 7,
     energyNear: { count: 2, within: 5 },
-    perAct: { energy: 3, gold: 3, healing: 2, mana: 2, shard: 2 },
+    perAct: { energy: 4, gold: 3, healing: 2, mana: 2, shard: 2 },
     gives: { energy: 5, gold: 8, healing: 12, mana: 4, shard: 1 },
   },
   nests: {
     nearest: 4,
     perAct: [['monsters', 'elites'], ['monsters', 'elites', 'miniboss'], ['monsters', 'elites', 'miniboss']],
+    allDoors: 0.8,
     reward: { monsters: { gold: 15, energy: 5 }, elites: { charmChoices: 3 }, miniboss: { gold: 20, charmRankBonus: 1 } },
   },
 };

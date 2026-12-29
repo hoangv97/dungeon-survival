@@ -5,7 +5,6 @@ import type { SeenRoom, SeenState } from '../../engine/map/seenState.ts';
 import { typeOf } from '../../engine/map/roomType.ts';
 import { choiceRefusal } from '../../engine/rooms/events.ts';
 import { priceNow } from '../../engine/rooms/shop.ts';
-import { actIsOver } from '../../engine/run/settle.ts';
 import type { Action, AnyRoomId, Effect, EventId, RoomContent } from '../../engine/types.ts';
 import { describeCharm, describeCurse, describeItem, describeSkill, describeStock, describeWeapon } from '../describe.ts';
 import { useEngine, useGame, useText } from '../game.tsx';
@@ -157,18 +156,10 @@ export function HerePanel({ state }: { state: SeenState }) {
   const { cfg } = useGame();
   const { send } = useEngine();
   const room = state.map.rooms[state.map.player]!;
-  if (actIsOver(state)) {
-    return (
-      <Panel title={t.map.actDone}>
-        <p>{t.map.actDoneNote}</p>
-        <Button main onClick={() => send({ type: 'continueToNextAct' })}>{t.map.nextAct(state.act + 1)}</Button>
-      </Panel>
-    );
-  }
   const use = room.safe && <RoomUse state={state} room={room} />;
   return (
     <Panel title={t.rooms.room[room.room as AnyRoomId].name}>
-      <p class="note">{say(t.rooms.room[room.room as AnyRoomId].effect, cfg)}</p>
+      <p class="note">{room.room === 'bossRoom' ? t.map.bossGone : say(t.rooms.room[room.room as AnyRoomId].effect, cfg)}</p>
       {state.energy < cfg.run.energy.enter && (
         <>
           <p class="note">{t.map.faceBossNote(cfg)}</p>

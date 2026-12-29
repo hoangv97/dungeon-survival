@@ -57,7 +57,7 @@ function explored(): GameState {
   build(state, farther, 'monsterRoom', [0, 2, 3], {
     safe: false, enemies: [{ id: 'nightHound', element: 'ice', rank: 1, hpTimes: 1 }],
   });
-  Object.assign(state, { hp: 41, mp: 6, energy: 13, gold: 26, gauge: 48, ambushMarks: 2 });
+  Object.assign(state, { hp: 41, mp: 6, energy: 13, gold: 26, gauge: 48 });
   state.shards = ['fire'];
   state.gear.skills.push({ id: 'frostNail', upgraded: false }, { id: 'hexBolt', upgraded: true });
   state.gear.charms.push({ id: 'waxHeart', worn: true, wins: 2, mastered: false, better: false });
@@ -93,7 +93,7 @@ function inRoom(room: RoomId, doors: Dir[], content: MapRoom['content']): GameSt
 
 function actStart(act: number): GameState {
   const state = explored();
-  Object.assign(state, { act, countdown: cfg.run.countdown[act - 1], ambushMarks: 0, hp: state.maxHp, mp: cfg.run.mp.max, energy: cfg.run.energy.start });
+  Object.assign(state, { act, countdown: cfg.run.countdown[act - 1], hp: state.maxHp, mp: cfg.run.mp.max, energy: cfg.run.energy.start });
   state.stats.bossesBeaten = state.bosses.slice(0, act - 1);
   state.gear.trophies.push('quietStep');
   if (act > 2) state.gear.trophies.push('redPact');

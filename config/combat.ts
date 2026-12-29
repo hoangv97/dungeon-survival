@@ -28,5 +28,5 @@ export const combat: Config['combat'] = {
     bow: { shot: 0.6, attack: 0.7 },
   },
   /** Enemies in a fight. */
-  groups: { monsterRoom: { min: 1, max: 2 }, swarmRoom: 3, ambush: { min: 1, max: 2 } },
+  groups: { monsterRoom: { min: 1, max: 2 }, swarmRoom: 3, event: 2 },
 };

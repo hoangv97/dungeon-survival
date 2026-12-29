@@ -13,7 +13,8 @@ export const checkRun: Check = ({ run }) => {
   r.whole('run.gold.start', run.gold.start);
   r.whole('run.maxShards', run.maxShards);
   r.notNegative('run.stuckBossStronger', run.stuckBossStronger);
-  r.whole('run.ambushAfter', run.ambushAfter, 1);
+  r.notNegative('run.endless.bossHp', run.endless.bossHp);
+  r.notNegative('run.endless.bossDamage', run.endless.bossDamage);
   r.share('run.fledHeal', run.fledHeal);
   return r.problems;
 };

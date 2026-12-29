@@ -103,7 +103,6 @@ export const combat = {
     staggered: (who: string) => `${who} is staggered and loses a turn`,
     secondHalf: (who: string) => `${who} changes its attacks`,
     died: (who: string) => `${who} is defeated`,
-    ambush: 'An ambush!',
     boss: 'The boss is here',
   },
   rule: {

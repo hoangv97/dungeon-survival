@@ -177,4 +177,21 @@ describe('the end of a run', () => {
     expect(page.store.get().state).toBe(null);
     expect(page.words()).toContain('Choose a hero');
   });
+
+  it('lets the player go on after winning, also later from the start screen', async () => {
+    page = await openPage({ start: FIXTURES.won() });
+    await page.press('Back to start');
+    expect(page.store.get().state?.phase).toBe('won');
+    await page.press('Continue');
+    await page.press('Keep exploring');
+    expect(page.store.get().state?.phase).toBe('loot');
+    expect(page.words()).toContain('Bag');
+  });
+
+  it('says so if the run was won before', async () => {
+    const start = FIXTURES.lost();
+    start.stats.bossesBeaten = ['furnaceKing', 'frostMatriarch', 'furnaceKing'];
+    page = await openPage({ start });
+    expect(page.words()).toContain(TEXTS.en.screens.lostAfterWin(3));
+  });
 });

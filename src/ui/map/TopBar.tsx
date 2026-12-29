@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { SeenState } from '../../engine/map/seenState.ts';
-import { currentBoss, entry, patternKey } from '../../engine/lookup.ts';
-import { ambushAfter } from '../../engine/run/enterRoom.ts';
+import { currentBoss, entry, forAct, patternKey } from '../../engine/lookup.ts';
 import type { BossId } from '../../engine/types.ts';
 import { bossElement, colorOf, fighterName, fighterNote, matchOf } from '../describe.ts';
 import { useGame, useText } from '../game.tsx';
@@ -60,7 +59,7 @@ function Stat({ name, value, max, color }: { name: string; value: number; max?: 
   );
 }
 
-/** Always visible on the map: resources, the countdown, ambush marks and the boss. */
+/** Always visible on the map: the boss and its countdown in the middle, then resources, bag and menu on the right. */
 export function TopBar({ state, onBag, onMenu }: { state: SeenState; onBag: () => void; onMenu: () => void }) {
   const t = useText();
   const { cfg } = useGame();
@@ -69,31 +68,28 @@ export function TopBar({ state, onBag, onMenu }: { state: SeenState; onBag: () =
   const closer = useChange(state.countdown);
   const boss = currentBoss(state);
   const element = bossElement(cfg, boss);
-  const after = ambushAfter(state, cfg);
-  const marks = Math.min(after, state.ambushMarks);
   const { resource } = t.common;
   return (
     <header class="top-bar">
-      <div class="stats">
-        <Stat name={resource.hp} value={state.hp} max={state.maxHp} color="hp" />
-        <Stat name={resource.mp} value={state.mp} max={cfg.run.mp.max} color="mp" />
-        <Stat name={resource.energy} value={state.energy} max={cfg.run.energy.max} color="energy" />
-        <Stat name={resource.gold} value={state.gold} color="gold" />
-      </div>
       <button type="button" class="button boss-button" onClick={() => setShowBoss(true)}>
-        <Countdown left={state.countdown} total={Math.max(cfg.run.countdown[state.act - 1]!, state.countdown)} size={44} />
+        <Countdown left={state.countdown} total={Math.max(forAct(cfg.run.countdown, state.act), state.countdown)} size={44} />
         <strong key={closer?.id} class={`countdown-left${closer ? state.countdown <= 1 ? ' pulse near' : ' pulse' : ''}`} role="img" aria-label={t.map.roomsLeft(state.countdown)}>{state.countdown}</strong>
         <span>
           <span class="boss-name">{fighterName(t, boss)} <ElementSign element={element} size={20} name={false} /></span>
           <small>{t.map.bring(t.common.element[matchOf(cfg, element).bring])}</small>
         </span>
       </button>
-      <span class="ambush-marks" role="img" aria-label={t.map.ambush(marks, after)} title={`${t.map.ambush(marks, after)}. ${t.map.ambushNote(after)}`}>
-        {Array.from({ length: after }, (_, i) => <i key={i} class={i < marks ? 'on' : undefined} />)}
-      </span>
-      <div class="top-acts">
-        <Button onClick={onBag}>{t.map.bag}</Button>
-        <Button onClick={onMenu}>{t.common.menu}</Button>
+      <div class="top-right">
+        <div class="stats">
+          <Stat name={resource.hp} value={state.hp} max={state.maxHp} color="hp" />
+          <Stat name={resource.mp} value={state.mp} max={cfg.run.mp.max} color="mp" />
+          <Stat name={resource.energy} value={state.energy} max={cfg.run.energy.max} color="energy" />
+          <Stat name={resource.gold} value={state.gold} color="gold" />
+        </div>
+        <div class="top-acts">
+          <Button onClick={onBag}>{t.map.bag}</Button>
+          <Button onClick={onMenu}>{t.common.menu}</Button>
+        </div>
       </div>
       {showBoss && <BossDialog boss={boss} state={state} onClose={() => setShowBoss(false)} />}
     </header>

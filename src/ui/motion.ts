@@ -5,13 +5,13 @@ import type { RefObject } from 'preact';
 /** Set by App.tsx from the settings and the device. */
 export const lessMotion = (): boolean => document.documentElement.dataset.motion === 'less';
 
-const GLIDE = 380;
+export const GLIDE = 380;
 /** Calls "step" with a share from 0 to 1, fast at first and then slower. Gives a function that stops it. */
-export function glide(step: (share: number) => void): () => void {
+export function glide(step: (share: number) => void, lasts = GLIDE): () => void {
   let frame = 0;
   const start = performance.now();
   const next = () => {
-    const share = Math.min(1, (performance.now() - start) / GLIDE);
+    const share = Math.min(1, (performance.now() - start) / lasts);
     step(1 - (1 - share) ** 3);
     if (share < 1) frame = requestAnimationFrame(next);
   };
