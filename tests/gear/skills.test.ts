@@ -3,7 +3,7 @@ import { cfgForCharm, cfgForSkill } from '../../src/engine/gear/shown.ts';
 import { TEXTS, say } from '../../config/text/index.ts';
 import { SKILLS } from '../../src/engine/ids.ts';
 import type { GameEvent, SkillId } from '../../src/engine/types.ts';
-import { damages as allDamages, typesOf } from '../combat/tools.ts';
+import { damages as allDamages, mark, typesOf } from '../combat/tools.ts';
 import type { Options } from '../combat/tools.ts';
 import { charm, fight, real } from './tools.ts';
 
@@ -30,7 +30,7 @@ describe('skills', () => {
   it.each<[SkillId, number[], stagger: number]>([
     ['kindle', [5], 12], ['cinderCut', [13], 12], ['wildfire', [10, 10], 12], ['pyre', [30], 12],
     ['frostNail', [13], 25], ['coldSnap', [12], 12], ['avalanche', [18, 18], 12],
-    ['sparkThrust', [11], 12], ['chainBolt', [6, 6, 6], -1], ['stormStep', [12], 12], ['thunderhead', [5, 5, 5, 5, 5], -1],
+    ['sparkThrust', [11], 12], ['chainBolt', [6, 6, 6], -1], ['stormStep', [12], 12], ['thunderhead', [5, 5, 5, 5, 3, 5, 5], -1],
     ['venomKiss', [8], 12], ['miasma', [6, 6], 12], ['lastDrop', [13], 12], ['rotBloom', [16], 12],
     ['hexBolt', [14], 12], ['unravel', [14], 12], ['nullStar', [27], 12],
     ['dawnLance', [15], 12], ['judgement', [23], 12],
@@ -45,19 +45,19 @@ describe('skills', () => {
     expect(one.state.mp).toBe(10 - real.skills[id]!.mp);
   });
 
-  it('Kindle and Venom Kiss leave marks of double strength', () => {
+  it('Kindle and Venom Kiss leave 2 stacks', () => {
     for (const id of ['kindle', 'venomKiss'] as const) {
       const one = using(id);
       one.skill();
-      expect(one.enemy().mark!.strength).toBe(2);
+      expect(one.enemy().mark!.stacks).toBe(2);
     }
   });
 
-  it('Thunderhead staggers 35 in all, more with its own marks', () => {
+  it('Thunderhead staggers 35 in all, more with its own stacks and their discharge', () => {
     const one = using('thunderhead');
     one.enemy().staggerMax = 1000;
     one.skill();
-    expect(one.enemy().stagger).toBe(7 + 4 * 9);
+    expect(one.enemy().stagger).toBe(7 + 8 + 8 + 10 + 7 + 8);
   });
 
   it('Glacier Wall takes three quarters off the next 4 hits, without a mark', () => {
@@ -69,10 +69,12 @@ describe('skills', () => {
     one.answer('none');
     one.answer('none');
     one.attack();
+    one.enemy().mark = null; // Light would weaken it
     one.answer('none');
     one.answer('none');
     expect(one.state.hp).toBe(60 - 4 * 3);
     one.attack();
+    one.enemy().mark = null;
     one.answer('none');
     expect(one.state.hp).toBe(60 - 4 * 3 - 10);
   });
@@ -82,7 +84,7 @@ describe('skills', () => {
     const before = cold.enemy().nextTurn;
     cold.skill();
     // Ice also makes it slower.
-    expect(cold.enemy().nextTurn - before).toBeCloseTo(0.5 / (10 * 0.8));
+    expect(cold.enemy().nextTurn - before).toBeCloseTo(0.5 / (10 * 0.92));
     const storm = using('stormStep');
     storm.skill();
     expect(storm.fight.hero.nextTurn).toBeCloseTo(0.05);
@@ -92,7 +94,7 @@ describe('skills', () => {
     const drop = using('lastDrop', { before: (state) => { state.hp = 17; } });
     expect(damages(drop.skill())).toEqual([26]);
     const bloom = using('rotBloom');
-    bloom.enemy().mark = { element: 'poison', turns: 2, strength: 1, echoed: false };
+    bloom.enemy().mark = mark('poison');
     expect(damages(bloom.skill())).toEqual([24]);
     const judged = using('judgement');
     judged.enemy().staggered = true;

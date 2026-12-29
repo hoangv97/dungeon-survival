@@ -3,7 +3,7 @@
 export const ELEMENTS = ['fire', 'ice', 'lightning', 'poison', 'arcane', 'light', 'dark'] as const;
 export type Element = (typeof ELEMENTS)[number];
 
-export const HEROES = ['duelist', 'weaver', 'reaper', 'archer'] as const;
+export const HEROES = ['duelist', 'weaver', 'reaper', 'archer', 'plagueDoctor', 'templar', 'stargazer', 'lancer'] as const;
 export type HeroId = (typeof HEROES)[number];
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard'] as const;
@@ -54,7 +54,7 @@ export const BOSSES = ['furnaceKing', 'frostMatriarch', 'stormCantor', 'motherBl
 export type BossId = (typeof BOSSES)[number];
 export type FighterId = EnemyId | BossId;
 
-export const WEAPON_STYLES = ['blade', 'staff', 'scythe', 'bow'] as const;
+export const WEAPON_STYLES = ['blade', 'staff', 'scythe', 'bow', 'daggers', 'hammer', 'orb', 'spear'] as const;
 export type WeaponStyle = (typeof WEAPON_STYLES)[number];
 
 export const TRAITS = ['keen', 'heavy', 'thirsty', 'flowing', 'patient', 'resonant', 'vengeful', 'gilded'] as const;

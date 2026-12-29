@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../../src/engine/reducer.ts';
 import type { Action } from '../../src/engine/types.ts';
 import { problemsInState } from '../../src/engine/validate.ts';
-import { damages, pattern, testConfig, TestFight, typesOf } from './tools.ts';
+import { damages, mark, pattern, testConfig, TestFight, typesOf } from './tools.ts';
 
 describe('turn order', () => {
   it('starts with the hero, and gives fast enemies more turns', () => {
@@ -62,7 +62,7 @@ describe('damage', () => {
     expect(fight.enemy().maxHp).toBe(190);
     fight.attack();
     fight.answer('none', 'miss');
-    expect(fight.state.hp).toBe(50); // 5 × 1.6 × 1.25
+    expect(fight.state.hp).toBe(51); // 5 × 1.6 × 1.25 × 0.94
   });
 
   it('of a boss grows on Blood Ground and for a stuck player', () => {
@@ -74,7 +74,7 @@ describe('damage', () => {
 
   it('is blocked by shields, one for each hit', () => {
     const fight = new TestFight({ weapon: { element: 'poison' } });
-    Object.assign(fight.enemy(), { shields: 1, mark: { element: 'fire', turns: 9, strength: 1, echoed: false } });
+    Object.assign(fight.enemy(), { shields: 1, mark: mark('fire', 1, { turns: 9 }) });
     fight.act({ type: 'shoot', target: 0 });
     expect(fight.enemy()).toMatchObject({ shields: 0, hp: 100, stagger: 0, mark: { element: 'fire' } });
     fight.act({ type: 'shoot', target: 0 });
@@ -112,8 +112,8 @@ describe('actions', () => {
     fight.defendAll();
     fight.enemy().stagger = 0;
     fight.enemy().mark = null;
-    expect(damages(fight.skill(1))).toHaveLength(3);
-    expect(fight.enemy().stagger).toBeGreaterThanOrEqual(12); // The first hit leaves a Lightning mark.
+    expect(damages(fight.skill(1))).toHaveLength(4); // 3 hits, and the discharge of 3 stacks
+    expect(fight.enemy().stagger).toBeGreaterThanOrEqual(12);
     fight.defendAll();
     fight.state.mp = 5;
     expect(fight.refused({ type: 'skill', skill: 2, target: 0 })).toBe('noMp');
@@ -315,7 +315,7 @@ describe('the end of a fight', () => {
 
   it('is won when a mark defeats the last one', () => {
     const fight = new TestFight({ skills: ['glacierWall'] });
-    Object.assign(fight.enemy(), { hp: 2, mark: { element: 'fire', turns: 2, strength: 1, echoed: false } });
+    Object.assign(fight.enemy(), { hp: 2, mark: mark('fire') });
     expect(typesOf(fight.skill())).toContain('fightWon');
   });
 

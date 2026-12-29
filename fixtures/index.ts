@@ -6,7 +6,7 @@ import { neighbor, THRESHOLD } from '../src/engine/grid.ts';
 import { bossDef, currentBoss, patternKey } from '../src/engine/lookup.ts';
 import { newRun } from '../src/engine/run/newRun.ts';
 import { sampleMap } from './sampleMap.ts';
-import type { BossId, CellKey, Dir, FightReason, GameState, MapRoom, RoomId, Spawn } from '../src/engine/types.ts';
+import type { BossId, CellKey, Dir, Element, FightReason, GameState, MapRoom, RoomId, Spawn } from '../src/engine/types.ts';
 
 const cfg = configFor('normal');
 const NORTH: Dir = 0;
@@ -101,6 +101,18 @@ function actStart(act: number): GameState {
   return state;
 }
 
+/** A fight of 3 with these stacks. 0 is an effect that has just filled: frozen or blind. */
+function withEffects(hero: GameState['hero'], effects: [Element, number][], onHero: Element): GameState {
+  const state = fight(explored(), effects.map(([element]) => ({ id: 'slowHusk', element, rank: 1, hpTimes: 1 })), 'room');
+  state.hero = hero;
+  state.gear.weapons = [structuredClone(cfg.heroes[hero].weapon)];
+  effects.forEach(([element, stacks], i) => Object.assign(state.fight!.enemies[i]!, stacks > 0
+    ? { mark: { element, stacks, turns: 2, echoed: false, stored: element === 'dark' ? 14 : 0, stays: element === 'poison' && stacks === cfg.elements.maxStacks } }
+    : { frozen: element === 'ice', blinded: element === 'light' }));
+  Object.assign(state.fight!.hero, { charge: 5, status: { element: onHero, turns: 2, hp: 2 } });
+  return state;
+}
+
 export const FIXTURES = {
   newRun: () => start(),
   /** The only one with a map as the game makes it. */
@@ -135,10 +147,14 @@ export const FIXTURES = {
     };
     return state;
   },
+  /** Every effect of an element, on enemies and on the hero. */
+  effects1: () => withEffects('stargazer', [['fire', 2], ['poison', 3], ['dark', 3]], 'fire'),
+  effects2: () => withEffects('lancer', [['lightning', 2], ['arcane', 2], ['ice', 0]], 'ice'),
+  effects3: () => withEffects('templar', [['light', 2], ['ice', 2], ['light', 0]], 'dark'),
   bossHalf: () => {
     const state = bossFight();
     const [boss] = state.fight!.enemies;
-    Object.assign(boss!, { hp: Math.floor(boss!.maxHp / 2), secondHalf: true, stagger: 60, mark: { element: 'fire', turns: 2, strength: 1, echoed: false } });
+    Object.assign(boss!, { hp: Math.floor(boss!.maxHp / 2), secondHalf: true, stagger: 60, mark: { element: 'fire', turns: 2, stacks: 1, echoed: false, stored: 0, stays: false } });
     state.fight!.round = 6;
     return state;
   },

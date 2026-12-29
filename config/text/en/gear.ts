@@ -1,8 +1,9 @@
-import type { Config, ItemId, SkillId, Special } from '../../../src/engine/types.ts';
-import { numbersOf, percent, skillNumbers } from '../numbers.ts';
+import type { Config, ItemId, SkillId, Special, WeaponStyle } from '../../../src/engine/types.ts';
+import { numbersOf, percent, skillNumbers, techniqueNumbers } from '../numbers.ts';
 
 const n = (cfg: Config, id: ItemId) => numbersOf(cfg.items[id]!.effects);
 const skill = (id: SkillId, text: (s: ReturnType<typeof skillNumbers>) => string) => (cfg: Config) => text(skillNumbers(cfg, id));
+const technique = (style: WeaponStyle, text: (s: ReturnType<typeof techniqueNumbers>) => string) => (cfg: Config) => text(techniqueNumbers(cfg, style));
 const values = (find: (cfg: Config) => Special, text: (v: Record<string, number>, cfg: Config) => string) => (cfg: Config) => text(find(cfg).values ?? {}, cfg);
 
 /** Heroes, weapons, skills, charms, consumables, trophies and curses. */
@@ -24,12 +25,41 @@ export const gear = {
       name: 'The Archer',
       passive: (cfg: Config) => `The first ${cfg.heroes.archer.values.freeShots} precision shots in each fight cost no MP.`,
     },
+    plagueDoctor: {
+      name: 'The Plague Doctor',
+      passive: (cfg: Config) => `Burn and Poison deal ${percent(cfg.heroes.plagueDoctor.values.moreMarkDamage!)} more damage.`,
+    },
+    templar: {
+      name: 'The Templar',
+      passive: (cfg: Config) => `The first hit that lands on you in each fight deals ${percent(cfg.heroes.templar.values.firstHitTakenLess!)} less damage.`,
+    },
+    stargazer: {
+      name: 'The Stargazer',
+      passive: (cfg: Config) => `Starts each fight with ${cfg.heroes.stargazer.values.chargeAtStart} charge for the Orb.`,
+    },
+    lancer: {
+      name: 'The Lancer',
+      passive: (cfg: Config) => `The first main action of each fight deals ${percent(cfg.heroes.lancer.values.firstActionDamage!)} more damage.`,
+    },
   },
   style: {
     blade: 'Blade',
     staff: 'Staff',
     scythe: 'Scythe',
     bow: 'Bow',
+    daggers: 'Daggers',
+    hammer: 'Hammer',
+    orb: 'Orb',
+    spear: 'Spear',
+  },
+  /** Skills that come with a weapon. They have its element. */
+  technique: {
+    daggers: { name: 'Fan of Knives', effect: technique('daggers', (s) => `${s.p('power')} power to all enemies. ${s.n('stacks')} stacks of its element on each.`) },
+    hammer: { name: 'Earthshaker', effect: technique('hammer', (s) => `${s.p('power')} power and ${s.stagger} stagger to all enemies.`) },
+    orb: { name: 'Starfall', effect: technique('orb', (s) => `${s.p('power')} power to all enemies, and ${s.p('perCharge')} more for each charge. Uses all charge.`) },
+    spear: { name: 'Skewer', effect: technique('spear', (s) => `${s.p('power')} power to all enemies, through shields.`) },
+    bow: { name: 'Arrow Rain', effect: technique('bow', (s) => `${s.p('power')} power to all enemies.`) },
+    scythe: { name: 'Harvest', effect: technique('scythe', (s) => `${s.p('power')} power and ${s.omens} omens to all enemies.`) },
   },
   trait: {
     keen: {
@@ -54,7 +84,7 @@ export const gear = {
     },
     resonant: {
       name: 'Resonant',
-      effect: values((cfg) => cfg.weapons.traits.resonant!, (v) => `Your marks last longer. Turns: ${v.longerMarks}.`),
+      effect: values((cfg) => cfg.weapons.traits.resonant!, (v) => `Effects you leave on enemies last longer. Turns: ${v.longerMarks}.`),
     },
     vengeful: {
       name: 'Vengeful',
@@ -68,7 +98,7 @@ export const gear = {
   skill: {
     kindle: {
       name: 'Kindle',
-      effect: skill('kindle', (s) => `${s.p('power')} power. Its Fire mark is ${s.n('markTimes')} times as strong.`),
+      effect: skill('kindle', (s) => `${s.p('power')} power. Leaves ${s.n('stacks')} stacks of Burn.`),
     },
     cinderCut: {
       name: 'Cinder Cut',
@@ -116,7 +146,7 @@ export const gear = {
     },
     venomKiss: {
       name: 'Venom Kiss',
-      effect: skill('venomKiss', (s) => `${s.p('power')} power. Its Poison mark is ${s.n('markTimes')} times as strong.`),
+      effect: skill('venomKiss', (s) => `${s.p('power')} power. Leaves ${s.n('stacks')} stacks of Poison.`),
     },
     miasma: {
       name: 'Miasma',
@@ -128,7 +158,7 @@ export const gear = {
     },
     rotBloom: {
       name: 'Rot Bloom',
-      effect: skill('rotBloom', (s) => `${s.p('power')} power. ${s.n('more')} times as much against a Poison mark.`),
+      effect: skill('rotBloom', (s) => `${s.p('power')} power. ${s.n('more')} times as much against a poisoned enemy.`),
     },
     borrowedThought: {
       name: 'Borrowed Thought',

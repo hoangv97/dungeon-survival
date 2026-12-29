@@ -284,14 +284,18 @@ They last until removed or until the run ends.
 
 ## 9. Heroes
 
-✅ There are 4 heroes, one for each weapon style, all open from the start. Any hero can use any weapon.
+✅ There are 8 heroes, one for each weapon style, all open from the start. Any hero can use any weapon.
 
 | Hero | HP | Starts with | Passive |
 |---|---|---|---|
-| **The Duelist** | 55 | Lightning Blade, Spark Thrust | The first parry in each fight gives 2 extra MP |
-| **The Weaver** | 58 | Fire Staff, Kindle, Venom Kiss | Reactions are 30% stronger |
-| **The Reaper** | 72 | Dark Scythe, Night Tithe | May pay 5 HP in place of 1 MP. Heals 6 HP after each won fight |
-| **The Archer** | 50 | Ice Bow, Frost Nail | The first 2 precision shots in each fight cost no MP |
+| **The Duelist** | 62 | Lightning Blade, Spark Thrust | The first parry in each fight gives 2 extra MP |
+| **The Weaver** | 64 | Fire Staff, Kindle, Venom Kiss | Reactions are 30% stronger |
+| **The Reaper** | 84 | Dark Scythe, Night Tithe | May pay 5 HP in place of 1 MP. Heals 6 HP after each won fight |
+| **The Archer** | 54 | Ice Bow, Frost Nail | The first 2 precision shots in each fight cost no MP |
+| **The Plague Doctor** | 62 | Poison Daggers, Venom Kiss | Burn and Poison deal 30% more |
+| **The Templar** | 62 | Light Hammer, Dawn Lance | The first hit that lands on you in each fight deals half damage |
+| **The Stargazer** | 64 | Arcane Orb, Hex Bolt | Starts each fight with 3 charge |
+| **The Lancer** | 55 | Fire Spear, Cinder Cut | The first main action of each fight deals 50% more |
 
 - All heroes have speed 10 and start with 1 Red Vial.
 - The Reaper can never pay their last HP.
@@ -316,39 +320,63 @@ They last until removed or until the run ends.
 - Your hero has no element, so enemy elements only matter for Element Ground and charms.
 - Each act, half of all monsters, elites and minibosses share the boss's element. This lets you prepare. The others get a random one.
 
-### Marks
+### Effects
 
-A hit with an element leaves its mark on the enemy for 2 of its turns. An enemy has at most 1 mark.
+✅ A hit with an element adds 1 **stack** of its effect to the enemy, up to 3. Each stack does a little. The third one sets off the **full effect**. An enemy has the effect of only one element at a time (its "mark").
 
-| Mark | While it lasts |
+| Element: effect | Each stack | Full effect at 3 stacks |
+|---|---|---|
+| Fire: **Burn** | 3 damage at the start of its turn | Flares up for 100% of your power, and other enemies get 1 stack |
+| Ice: **Chill** | 8% slower | **Frozen:** loses its next turn. For minibosses and bosses the turn comes later by half a turn |
+| Lightning: **Shock** | Takes 8% more stagger | 60% of your power to it, 40% to all others, and 10 stagger |
+| Poison: **Poison** | 2 damage at the start of its turn, for 4 turns | Never wears off in this fight, until a reaction uses it up |
+| Arcane: **Hex** | Takes 6% more damage from you | **Overload:** you get 3 MP |
+| Light: **Dazzle** | Its hits deal 6% less damage | **Blind:** its next attack loses half of its hits. A single hit deals half damage instead |
+| Dark: **Doom** | Stores 10% of the damage you deal to it | Nothing more |
+
+- Effects last 2 of the enemy's turns, Poison 4. Each new stack starts that time again.
+- **Doom:** its time never starts again. When it is over, or when a reaction or another element ends it, everything stored bursts out at once.
+- A full effect uses up the stacks, except for Poison and Doom.
+- After Frozen, Blind or Overload the same effect stays at 2 stacks on that enemy for 2 of its turns, so nobody is locked for good.
+- A flare never takes the place of another element.
+- Poison that never wears off is not replaced by an element that does not fit.
+- Damage over time grows by 50% of these numbers for each enemy rank above 1.
+
+### Effects on you
+
+✅ Elites, minibosses and bosses leave a milder effect of their own element on you, when a hit lands that you did not answer. Guarding prevents it.
+
+| Effect | On you |
 |---|---|
-| Fire | 3 damage at the start of its turn |
-| Ice | 20% slower |
-| Lightning | Takes 25% more stagger |
-| Poison | 4 damage at the start of its turn |
-| Arcane | Your skills against it cost 1 MP less, but at least 1 |
-| Light | Precision shots deal 50% more damage |
-| Dark | You heal 10% of the damage you deal to it |
+| Burn | 2 damage at the start of your turn |
+| Frozen | 1 random skill cannot be used |
+| Shock | You lose 1 MP at the start of your next turn |
+| Poison | 1 damage at the start of your turn, for 4 turns |
+| Hex | Skills cost 1 MP more |
+| Blind | You deal 15% less damage |
+| Doom | You lose 6 HP when it ends |
 
-Damage over time grows by 50% of these numbers for each enemy rank above 1.
+- One effect at a time, for 2 of your turns. **Parrying a whole attack ends it.**
+- The HP numbers grow by 50% for each enemy rank above 1. They never take your last HP.
+- The Frost Matriarch and Mother Blight do not do this. They have rules of their own (section 11).
 
 ### Reactions
 
-✅ A hit with a second element that fits sets off a reaction and uses up the mark. The order does not matter. If the two do not fit, the new mark replaces the old one.
+✅ A hit with a second element that fits sets off a reaction and uses up all stacks. The order does not matter, and 1 stack is enough. If the two do not fit, the new element replaces the old one. So you choose: build up one element, or mix two.
 
 | Pair | Reaction | Effect |
 |---|---|---|
 | Fire + Poison | Blast | 80% of your power as damage to all enemies |
 | Ice + Lightning | Shatter | 25 stagger |
 | Fire + Ice | Steam | Its next attack has 1 hit less |
-| Lightning + Poison | Contagion | All enemies get a Poison mark of double strength |
+| Lightning + Poison | Contagion | All enemies get 2 stacks of Poison |
 | Dark + Poison | Wither | It deals 30% less damage for 2 of its turns |
 | Light + Fire | Sunfire | You heal 8 HP |
 | Light + Dark | Eclipse | 150% of your power as damage, and 15 stagger |
-| Arcane + any other | Echo | The other mark stays, becomes 50% stronger and lasts 1 turn longer |
+| Arcane + any other | Echo | The other effect stays, gets 1 more stack and lasts 1 turn longer |
 
 - Reaction damage ignores strong and weak.
-- An echoed mark cannot echo again.
+- An echoed effect cannot echo again.
 - Enemies never set off reactions.
 
 ## 11. Combat
@@ -367,12 +395,12 @@ Your hero fights 1 to 3 enemies.
 | Swap to your other weapon | 1 per turn |
 | Break an element shard: your next hit has its element | 1 per turn |
 
-- Then **one main action ends your turn**: basic attack, skill, finale, Reap (Scythe only) or flee.
+- Then **one main action ends your turn**: basic attack, skill, weapon skill, finale, Reap (Scythe only) or flee.
 
 | Main action | Effect |
 |---|---|
 | Basic attack | 100% power, 8 stagger, gains 1 MP |
-| Skill | Costs MP, section 12 |
+| Skill or weapon skill | Costs MP, section 12 |
 | Finale | Needs a full gauge. 400% power and 40 stagger |
 
 - `damage = power × action × element × ground × stagger × other bonuses`, rounded once at the end, at least 1. There is no hidden luck in damage.
@@ -434,7 +462,7 @@ Your hero fights 1 to 3 enemies.
 ### Finale
 
 - The gauge goes from 0 to 100 and stays between fights.
-- Skills add 12, counterattacks 10, and good defence as listed above.
+- Skills and weapon skills add 12, counterattacks 10, and good defence as listed above.
 
 ### Enemy ranks
 
@@ -456,6 +484,8 @@ Numbers are for rank 1. Q = Quick, H = Heavy, S = Sweep. ✅ Each has its own fl
 | Choir Shade | 24 | 10 | S | 5 | Other enemies deal 20% more damage | 5 gold or 1 energy |
 | Bone Archer | 20 | 9 | Q Q Q | 3 | Weak point open while aiming, every second turn | 4 gold or 1 energy |
 | Shield Penitent | 30 | 7 | H Q | 5 | Starts with 2 shields | 3 gold or 1 energy |
+
+In a fight every enemy has 4% less HP than its number (`combat.enemyHp`).
 
 ### Elites
 
@@ -535,6 +565,23 @@ Loot normally has the rank of the act. "One rank better" raises it by 1, up to 4
 | **Staff** | Each skill leaves a **mote** of its element, up to 4. The next skill uses up all motes of other elements, for 15% more damage each |
 | **Scythe** | Basic attacks and skills leave 1 **omen** on each enemy hit, up to 10. **Reap** is a main action that takes them all for 35% power each |
 | **Bow** | Precision shots deal 60% power instead of 35%. Basic attacks deal 70% |
+| **Daggers** | Basic attacks strike twice for 55%, so effects build up twice as fast |
+| **Hammer** | Basic attacks deal 115% and 16 stagger, but your next turn comes 20% later |
+| **Orb** | Each MP you spend on skills adds 1 **charge**, up to 8. Basic attacks deal 80% |
+| **Spear** | Basic attacks also hit the next enemy for 50%. Against a single enemy they deal 10% more |
+
+✅ Six styles have a **weapon skill**. It needs no skill slot, has the element of the weapon, and hits all enemies. The Blade is for duels, and the Staff lives from many different skills, so they have none.
+
+| Style | Weapon skill | MP | Effect on all enemies |
+|---|---|---|---|
+| Daggers | Fan of Knives | 3 | 65%, 2 stacks each |
+| Hammer | Earthshaker | 3 | 80%, 15 stagger |
+| Orb | Starfall | 2 | 40%, and 15% more for each charge. Uses all charge |
+| Spear | Skewer | 3 | 95%, goes through shields |
+| Bow | Arrow Rain | 3 | 75% |
+| Scythe | Harvest | 3 | 65%, 2 omens each |
+
+Weapon skills give 8 stagger unless it says otherwise.
 
 | Trait | Effect |
 |---|---|
@@ -543,7 +590,7 @@ Loot normally has the rank of the act. "One rank better" raises it by 1, up to 4
 | Thirsty | Heals 2 HP when you defeat an enemy |
 | Flowing | Basic attacks give 2 MP, but deal 25% less damage |
 | Patient | The first main action of each fight deals 50% more damage |
-| Resonant | Marks you leave last 1 turn longer |
+| Resonant | Effects you leave last 1 turn longer |
 | Vengeful | Counterattacks deal double damage |
 | Gilded | 3 more gold for each won fight |
 
@@ -553,7 +600,7 @@ A skill uses your weapon's power, but its own element. "All" means all enemies. 
 
 | Element | Skill | MP | Effect |
 |---|---|---|---|
-| Fire | Kindle | 1 | 60% power. The Fire mark is twice as strong |
+| Fire | Kindle | 1 | 60% power, 2 stacks |
 | | Cinder Cut | 2 | 160% |
 | | Wildfire | 4 | 130% to all |
 | | Pyre | 6 | 380% |
@@ -565,10 +612,10 @@ A skill uses your weapon's power, but its own element. "All" means all enemies. 
 | | Chain Bolt | 3 | 3 hits of 80% on random enemies |
 | | Storm Step | 3 | 150%. Your next turn comes sooner by half a turn |
 | | Thunderhead | 5 | 5 hits of 60%, 35 stagger in all |
-| Poison | Venom Kiss | 2 | 100%. The Poison mark is twice as strong |
+| Poison | Venom Kiss | 2 | 100%, 2 stacks |
 | | Miasma | 3 | 80% to all |
 | | Last Drop | 3 | 160%. Double below 30% HP |
-| | Rot Bloom | 4 | 200%. 50% more if it has a Poison mark |
+| | Rot Bloom | 4 | 200%. 50% more if it is poisoned |
 | Arcane | Borrowed Thought | 1 | Repeats your last skill at 70%, with this element |
 | | Hex Bolt | 2 | 180% |
 | | Unravel | 3 | Removes all shields, then 170% |
@@ -583,7 +630,7 @@ A skill uses your weapon's power, but its own element. "All" means all enemies. 
 | | Black Noon | 6 | 430%. Costs 8 HP |
 
 - **Upgraded** skills have 30% bigger numbers, or cost 1 MP less if they have none. Each skill can be upgraded once.
-- Skills that deal no damage leave no mark.
+- Skills that deal no damage leave no stacks.
 
 ### Charms
 
@@ -767,7 +814,7 @@ The example links show the look, not the exact game. They were chosen from descr
 | Defence | Timed, with assist | Timed only; reading the enemy only |
 | Energy | Every entry costs 1, no moving at 0 | Free return; paying HP at 0; losing the run at 0 |
 | Boss arrival | The boss comes to you | A lair on the map; a boss that hunts you |
-| Extra ideas | Trophies, learning by losing, 4 heroes | Restless monsters |
+| Extra ideas | Trophies, learning by losing, 8 heroes | Restless monsters |
 | Long fights | No time pressure | Enemies that grow stronger after some rounds |
 
 **Later, not in the first version:** daily seed, an ally beside you, harder levels after a win, a secret eighth boss, holding room cards for later.

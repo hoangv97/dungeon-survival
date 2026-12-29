@@ -82,6 +82,32 @@
 .signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; font-size: 0.92rem; line-height: 1.25; }
 .signs svg { vertical-align: middle; }
 .hot { color: var(--accent); }
+.effect-sign { color: var(--text); }
+.effect-sign strong { color: var(--tint); }
+.effect-sign small { color: var(--soft); }
+.stacks { display: inline-flex; gap: 3px; margin: 0 0.35rem 0 0.15rem; vertical-align: middle; }
+.stacks i { width: 9px; height: 9px; border: 2px solid var(--tint); border-radius: 50%; }
+.stacks i.on { background: var(--tint); }
+
+/* Effects of elements on a figure: see Effects.tsx. */
+.figure .element-on, .fighter .figure .element-on, .fighter.boss .figure .element-on { position: absolute; inset: -4% 2% -3%; z-index: 1; width: 96%; height: 107%; max-width: none; overflow: visible; animation: none; pointer-events: none; }
+.element-on .tint { fill: var(--tint); }
+.element-on .soft { opacity: 0.6; }
+.element-on .bright { fill: color-mix(in srgb, var(--tint) 35%, white); }
+.element-on .glassy { fill: color-mix(in srgb, var(--tint) 45%, transparent); stroke: color-mix(in srgb, var(--tint) 40%, white); stroke-width: 1.2; }
+.element-on .block { animation: ices 0.3s ease-out; transform-origin: 50% 100%; }
+.element-on .shine { fill: #ffffff66; }
+.element-on .arc { fill: none; stroke: color-mix(in srgb, var(--tint) 45%, white); stroke-width: 2.4; animation: arcs 1.1s steps(1) calc(var(--i) * -0.37s) infinite; }
+.element-on .ring { fill: none; stroke: var(--tint); stroke-width: 1.8; stroke-dasharray: 9 4; }
+.element-on .flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: flickers 0.55s ease-in-out calc(var(--i) * -0.21s) infinite alternate; }
+.element-on .rises { animation: rises 1.8s linear calc(var(--i) * -0.4s) infinite; }
+.element-on .falls { animation: falls 1.6s ease-in calc(var(--i) * -0.35s) infinite; }
+.element-on .turns { transform-origin: 50px 52px; animation: aim 9s linear infinite; }
+@keyframes flickers { from { transform: scale(0.9, 0.82); } to { transform: scale(1.05, 1.12); } }
+@keyframes arcs { 0%, 45% { opacity: 1; } 46%, 60% { opacity: 0.15; } 61%, 74% { opacity: 1; } 75%, 100% { opacity: 0.15; } }
+@keyframes rises { from { opacity: 0; transform: translateY(10px); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
+@keyframes falls { from { opacity: 0; transform: translateY(-6px); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(24px); } }
+@keyframes ices { from { opacity: 0; transform: scale(1.15, 0.5); } }
 .ending { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 3rem var(--title-font); text-shadow: var(--title-shadow), 0 2px 12px #000; animation: appear 0.4s ease-out; pointer-events: none; }
 
 .hero { display: flex; flex-direction: column; gap: 0.35rem; }
@@ -90,17 +116,18 @@
 
 /* Numbers that fly up. The lines above say the same, so with less motion they are left out. */
 .pops { position: absolute; top: 20%; left: 0; right: 0; z-index: 3; display: grid; justify-items: center; pointer-events: none; }
-.pops b { grid-area: 1 / 1; font: 700 2rem var(--title-font); text-shadow: 0 0 6px #000, 0 2px 3px #000; animation: pop 1s ease-out both; }
+.pops b { grid-area: 1 / 1; font: 700 2rem var(--title-font); text-shadow: 0 0 6px #000, 0 2px 3px #000; animation: pop 1s ease-out calc(var(--wait, 0) * 0.09s) both; }
 .pops b:nth-child(2n) { margin-left: 3.5rem; }
 .pops b:nth-child(3n) { margin-right: 3.5rem; }
+.pops b.word:nth-child(n) { position: relative; top: calc(var(--row) * -1.9rem); margin: 0; }
 .pops .strong { color: var(--accent); font-size: 2.6rem; }
 .pops .weak { color: var(--soft); font-size: 1.5rem; }
 .pops .hurt { color: var(--danger); font-size: 2.3rem; }
 .pops .heal { color: var(--hp); }
-.pops .word { color: var(--accent); font-size: 1.5rem; animation-delay: 0.12s; }
+.pops .word { color: var(--tint, var(--accent)); font-size: 1.7rem; animation-delay: calc(0.12s + var(--wait, 0) * 0.09s); }
 @keyframes pop { 0% { opacity: 0; transform: translateY(12px) scale(0.6); } 12%, 25% { opacity: 1; transform: translateY(0) scale(1.15); } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 /* Pushed away from the attacker for a moment, then shaking. */
-[data-move^='hurt'] { --push: 9px; animation: hurt 0.42s linear; }
+[data-move^='hurt'] { --push: 9px; animation: hurt 0.42s linear calc(var(--wait, 0) * 0.09s); }
 .hero-figure [data-move='hurt'] { --push: -9px; }
 [data-move='hurt-hard'] { --push: 22px; animation-duration: 0.6s; }
 @keyframes hurt { 0%, 22% { transform: translateX(var(--push)); filter: brightness(2.6); } 40% { transform: translateX(calc(var(--push) * -0.8)); } 60% { transform: translateX(calc(var(--push) * 0.55)); } 80% { transform: translateX(calc(var(--push) * -0.3)); } 100% { transform: none; } }
@@ -121,7 +148,7 @@
 @keyframes glow { 30% { opacity: 0.8; transform: scale(1.1); } 0%, 100% { opacity: 0; transform: scale(0.5); } }
 .impact { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
 .impact i { grid-area: 1 / 1; opacity: 0; }
-.spark { width: 6rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--text), var(--tint) 35%, transparent); animation: spark 0.35s ease-out; }
+.spark { width: 6rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--text), var(--tint) 35%, transparent); animation: spark 0.35s ease-out calc(var(--wait, 0) * 0.09s); }
 .spark.big { width: 11rem; animation-duration: 0.5s; }
 .streak ~ .spark { animation-delay: 0.1s; }
 @keyframes spark { 0% { opacity: 1; transform: scale(0.2); } 100% { opacity: 0; transform: scale(1.15); } }

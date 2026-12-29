@@ -1,10 +1,10 @@
 /** What the simulated player does in a fight: tries every action on a small copy and takes the one that looks best. */
 import { living } from '../src/engine/combat/clock.ts';
 import { fleePrice } from '../src/engine/combat/flee.ts';
-import { shotCost } from '../src/engine/combat/heroActs.ts';
+import { shotCost, techniqueCost } from '../src/engine/combat/heroActs.ts';
 import { weaponOf } from '../src/engine/combat/hooks.ts';
 import { enemyDef, isBoss } from '../src/engine/lookup.ts';
-import type { CombatAction, Config, Fighter, GameState, MapRoom } from '../src/engine/types.ts';
+import type { CombatAction, Config, Element, Fighter, GameState, HeroStatus, MapRoom } from '../src/engine/types.ts';
 import { getsThrough } from './defenders.ts';
 import type { Defender, Player } from './defenders.ts';
 import { step } from './step.ts';
@@ -21,6 +21,31 @@ function small(state: GameState): GameState {
 
 const damageOf = (enemy: Fighter) => enemy.damage * 2;
 
+/** What the stacks on an enemy still do, in HP of the enemy or of the hero. The next stack may be the full one, so more are worth more. */
+function markWorth({ mark, hp, rank }: Fighter, cfg: Config, power: number, threat: number): number {
+  if (!mark) return 0;
+  const { marks } = cfg.elements;
+  const { stacks, turns, stays, element } = mark;
+  const hurts = (each: number, times: number) => Math.min(hp, each * stacks * (1 + (rank - 1) * marks.perRank) * times) * 0.6;
+  const near = stacks / cfg.elements.maxStacks;
+  const reaction = power * 0.1;
+  const own: Record<Element, () => number> = {
+    fire: () => hurts(marks.fire.damage, turns) + power * marks.fire.flare * 0.5 * near,
+    poison: () => hurts(marks.poison.damage, stays ? 6 : turns),
+    ice: () => threat * (stacks * marks.ice.slower * turns * 0.5 + 0.5 * near),
+    lightning: () => power * marks.lightning.bolt * 0.6 * near,
+    arcane: () => power * (stacks * marks.arcane.moreDamage * turns * 0.7 + marks.arcane.mp * 0.25 * near),
+    light: () => threat * (stacks * marks.light.weaker * turns + 0.3 * near),
+    dark: () => Math.min(hp, mark.stored) * 0.6 + power * marks.dark.stores * stacks * turns * 0.7,
+  };
+  return reaction + own[element]();
+}
+
+/** What an effect on the hero will still cost. */
+function statusCost({ element, turns, hp }: HeroStatus, power: number): number {
+  return { fire: hp * turns, poison: hp * turns, dark: hp, ice: 3, lightning: power * 0.3, arcane: power * 0.2 * turns, light: power * 0.15 * turns }[element];
+}
+
 /** How good a moment in a fight is, counted in HP. */
 function worth(state: GameState, cfg: Config, who: Defender): number {
   const power = cfg.weapons.power[weaponOf(state).rank - 1]!;
@@ -31,7 +56,8 @@ function worth(state: GameState, cfg: Config, who: Defender): number {
   if (state.phase === 'lost') return -1000;
   if (!fight) return sum + 100;
   const { hero, enemies } = fight;
-  sum += hero.tempo * power * 0.12 + hero.motes.length * power * 0.1;
+  sum += hero.tempo * power * 0.12 + hero.motes.length * power * 0.1 + hero.charge * power * 0.08;
+  if (hero.status) sum -= statusCost(hero.status, power);
   for (const { hits, damageTimes } of hero.guarded) sum += hits * (1 - damageTimes) * (living(fight)[0]?.damage ?? 0) * through;
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
@@ -40,7 +66,9 @@ function worth(state: GameState, cfg: Config, who: Defender): number {
     sum -= 6 + threat + enemy.hp * (0.5 + threat / (power * 1.6));
     sum += (enemy.stagger / enemy.staggerMax) * (threat + power * 0.5) * 0.8;
     if (enemy.staggered) sum += threat + power * 0.5;
-    if (enemy.mark) sum += power * 0.12 * enemy.mark.strength;
+    sum += markWorth(enemy, cfg, power, threat);
+    if (enemy.frozen && !enemy.staggered) sum += threat * 0.8;
+    if (enemy.blinded) sum += threat * 0.4;
     sum += enemy.omens * power * cfg.combat.styles.scythe.reap * 0.8;
     sum += Math.min(2, Math.max(0, enemy.nextTurn - hero.nextTurn) * cfg.combat.heroSpeed) * threat * 0.4;
     sum += enemy.fewerHits * threat * 0.4 + (enemy.weakened ? enemy.weakened.share * enemy.weakened.turns * threat : 0);
@@ -53,6 +81,8 @@ function mainActions(state: GameState, cfg: Config): CombatAction[] {
   const { gear, gauge, fight } = state;
   const enemies = living(fight!);
   const all: CombatAction[] = [];
+  // It reaches everyone, or does not care who is aimed at.
+  if ((techniqueCost({ state, fight: fight!, cfg, events: [] }) ?? Infinity) <= state.mp) all.push({ type: 'technique', target: enemies[0]!.key });
   for (const { key, omens } of enemies) {
     all.push({ type: 'attack', target: key });
     gear.skills.forEach((_, skill) => {
@@ -161,7 +191,9 @@ export function fightAction(state: GameState, cfg: Config, who: Defender, player
     }
     return found;
   };
-  const main = best(mainActions(state, cfg))!;
+  // A fight that takes this long goes on only because healing looks better than winning.
+  const all = mainActions(state, cfg);
+  const main = best(state.fight!.round > PATIENCE ? all.filter(({ type }) => type !== 'skill') : all)!;
   // A free action is good if what follows is better than without it.
   let chosen = main;
   for (const free of freeActions(state, cfg)) {

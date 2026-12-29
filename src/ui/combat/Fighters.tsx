@@ -11,6 +11,7 @@ import { useGame, useText } from '../game.tsx';
 import { ElementSign } from '../kit/Things.tsx';
 import { useSliding } from '../motion.ts';
 import { useStyle } from '../styles/index.tsx';
+import { Blind, ElementOn, Frozen, Stacks } from './Effects.tsx';
 import type { Pop } from './feed.ts';
 
 export type Shown = Pop & { id: number };
@@ -27,7 +28,17 @@ function Bar({ name, value, max, color, children }: { name: string; value: numbe
   );
 }
 
-const Pops = ({ pops }: { pops: Shown[] }) => <span class="pops" aria-hidden="true">{pops.map(({ id, text, look }) => <b key={id} class={look}>{text}</b>)}</span>;
+function Pops({ pops }: { pops: Shown[] }) {
+  // Words stand above the numbers, one over the other.
+  let row = 0;
+  return (
+    <span class="pops" aria-hidden="true">
+      {pops.map(({ id, text, look, element, wait = 0 }) => (
+        <b key={id} class={look} style={{ '--wait': wait, ...(look === 'word' && { '--row': ++row, ...(element && { '--tint': colorOf(element) }) }) }}>{text}</b>
+      ))}
+    </span>
+  );
+}
 
 function useSigns(enemy: Fighter): ComponentChildren[] {
   const { combat, common } = useText();
@@ -37,7 +48,15 @@ function useSigns(enemy: Fighter): ComponentChildren[] {
   const signs: [boolean, ComponentChildren][] = [
     [enemy.weakPointOpen, <strong class="hot">{combat.weakPoint}</strong>],
     [enemy.shields > 0, combat.shields(enemy.shields)],
-    [!!mark, mark && <span style={{ color: colorOf(mark.element) }}><Drawing id={`element-${mark.element}`} size={16} tint={colorOf(mark.element)} /> {combat.mark(common.element[mark.element], mark.turns)}{mark.strength !== 1 && ` ×${mark.strength}`}</span>],
+    [!!mark, mark && (
+      <span class="effect-sign" style={{ '--tint': colorOf(mark.element) }}>
+        <Drawing id={`element-${mark.element}`} size={16} tint={colorOf(mark.element)} /> <strong>{common.effect[mark.element]}</strong> <Stacks stacks={mark.stacks} max={cfg.elements.maxStacks} />
+        <span class="only-spoken">{combat.mark(common.effect[mark.element], mark.stacks, cfg.elements.maxStacks)}, </span>
+        <small>{mark.stays ? combat.stays : combat.turnsLeft(mark.turns)}{mark.element === 'dark' && ` · ${combat.stored(Math.round(mark.stored))}`}</small>
+      </span>
+    )],
+    [enemy.frozen, <strong style={{ color: colorOf('ice') }}>{combat.frozenNow}</strong>],
+    [enemy.blinded, <strong style={{ color: colorOf('light') }}>{combat.blindNow}</strong>],
     [enemy.omens > 0, combat.omens(enemy.omens)],
     [!!enemy.weakened, enemy.weakened && combat.weakened(enemy.weakened.share)],
     [enemy.fewerHits > 0, combat.fewerHits(enemy.fewerHits)],
@@ -87,11 +106,14 @@ export function EnemyFigure({ enemy, name, aimed, attacking, strikes, pops, onAi
   const boss = isBoss(enemy.id);
   return (
     <button type="button" class={`fighter${hp <= 0 ? ' dead' : ''}${attacking ? ' attacks' : ''}${boss ? ' boss' : ''}`} tabIndex={-1} disabled={hp <= 0} aria-pressed={aimed} onClick={onAim}>
-      <span class={enemy.weakPointOpen && hp > 0 ? 'figure weak-point' : 'figure'} key={`${attacking ? strikes : 0} ${hurt ?? ''}`} data-move={hit ? (hit.by === 'finale' ? 'hurt-hard' : 'hurt') : attacking && strikes > 0 ? 'strike' : undefined}>
+      <span class={enemy.weakPointOpen && hp > 0 ? 'figure weak-point' : 'figure'} key={`${attacking ? strikes : 0} ${hurt ?? ''}`} style={{ '--wait': hit?.wait ?? 0 }} data-move={hit ? (hit.by === 'finale' ? 'hurt-hard' : 'hurt') : attacking && strikes > 0 ? 'strike' : undefined}>
         {isBoss(enemy.id) ? <BossPicture boss={enemy.id} share={hp / maxHp} size={220} tint={tint} /> : <Drawing id={enemy.id} size={140} tint={tint} />}
+        {hp > 0 && enemy.mark && !enemy.frozen && <ElementOn element={enemy.mark.element} stacks={enemy.mark.stacks} />}
+        {hp > 0 && enemy.frozen && <Frozen />}
+        {hp > 0 && enemy.blinded && <Blind />}
       </span>
       {hit && (
-        <span class="impact" key={hit.id} aria-hidden="true" style={{ '--tint': hit.element ? colorOf(hit.element) : 'var(--text)' }}>
+        <span class="impact" key={hit.id} aria-hidden="true" style={{ '--wait': hit.wait ?? 0, '--tint': hit.element ? colorOf(hit.element) : 'var(--text)' }}>
           {hit.by === 'shoot' && <i class="streak" />}<i class={hit.by && hit.by !== 'attack' ? 'spark big' : 'spark'} />
         </span>
       )}
@@ -104,9 +126,9 @@ export function EnemyFigure({ enemy, name, aimed, attacking, strikes, pops, onAi
 /** What the hero did last. A new id plays it again. */
 export interface HeroMove { kind: 'hurt' | 'run' | 'cast' | 'shoot' | 'finale'; element?: Element; id: number }
 
-export const HeroFigure = ({ hero, move, ready, won, pops }: { hero: SeenState['hero']; move: HeroMove | null; ready: boolean; won: boolean; pops: Shown[] }) => (
+export const HeroFigure = ({ hero, element, move, ready, won, pops }: { hero: SeenState['hero']; /** An effect on them. */ element?: Element; move: HeroMove | null; ready: boolean; won: boolean; pops: Shown[] }) => (
   <div class={`hero-figure${ready ? ' steps-out' : ''}${won ? ' cheers' : ''}`}>
-    <span class="figure" key={move?.id} data-move={move?.kind} style={move?.element && { '--tint': colorOf(move.element) }}><Drawing id={hero} size={160} tint="var(--text)" /></span>
+    <span class="figure" key={move?.id} data-move={move?.kind} style={move?.element && { '--tint': colorOf(move.element) }}><Drawing id={hero} size={160} tint="var(--text)" />{element && <ElementOn element={element} stacks={1} />}</span>
     <Pops pops={pops} />
   </div>
 );
@@ -118,9 +140,16 @@ export function HeroStatus({ state, fight }: { state: SeenState; fight: Fight })
   const { hero } = fight;
   const weapon = state.gear.weapons[state.gear.inHand]!;
   const guarded = hero.guarded.reduce((sum, { hits }) => sum + hits, 0);
+  const { status } = hero;
   const signs: [boolean, ComponentChildren][] = [
+    [!!status, status && (
+      <span class="effect-sign on-you" style={{ '--tint': colorOf(status.element) }}>
+        <Drawing id={`element-${status.element}`} size={16} tint={colorOf(status.element)} /> <strong>{common.heroEffect[status.element]}</strong> <small>{combat.turnsLeft(status.turns)}. {combat.endsByParry}</small>
+      </span>
+    )],
     [weapon.style === 'blade', combat.tempo(hero.tempo, cfg.combat.styles.blade.max)],
     [hero.motes.length > 0, <>{combat.motes} {hero.motes.map((mote, i) => <ElementSign key={i} element={mote} size={16} name={false} />)}</>],
+    [weapon.style === 'orb', combat.charge(hero.charge, cfg.combat.styles.orb.max)],
     [!!hero.shard, hero.shard && combat.nextHit(common.element[hero.shard])],
     [guarded > 0, combat.guarded(guarded)],
     [!!hero.data[HALO], combat.halo],

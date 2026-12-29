@@ -1,6 +1,6 @@
 import { defend } from '../combat/defend.ts';
 import { flee } from '../combat/flee.ts';
-import { attack, breakShard, finale, reap, shoot, skill, swapWeapon, useItem } from '../combat/heroActs.ts';
+import { attack, breakShard, finale, reap, shoot, skill, swapWeapon, technique, useItem } from '../combat/heroActs.ts';
 import { inFight } from '../combat/hooks.ts';
 import type { CombatAction, Refusal, Turn } from '../types.ts';
 
@@ -14,6 +14,7 @@ export function handleCombat(turn: Turn, action: CombatAction): Refusal | null {
   switch (action.type) {
     case 'attack': return attack(fighting, action);
     case 'skill': return skill(fighting, action);
+    case 'technique': return technique(fighting, action);
     case 'finale': return finale(fighting, action);
     case 'reap': return reap(fighting, action);
     case 'shoot': return shoot(fighting, action);

@@ -6,7 +6,7 @@ import type { Action, BossId, Config, GameState } from '../types.ts';
 import { BOSSES } from '../ids.ts';
 
 /** Raise this when the shape of GameState changes, and upgrade older saves in src/store. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 function bossOrder(seed: string, cfg: Config): BossId[] {
   const rng = rngFor(seed, 0, 'bosses');

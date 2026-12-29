@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FIXTURES } from '../../fixtures/index.ts';
 import { configFor } from '../../config/index.ts';
-import { HIT_KINDS } from '../../src/engine/ids.ts';
+import { ELEMENTS, HIT_KINDS } from '../../src/engine/ids.ts';
 import { seenState } from '../../src/engine/map/seenState.ts';
 import type { GameEvent, Hit } from '../../src/engine/types.ts';
 import { planCues } from '../../src/audio/cues.ts';
@@ -49,7 +49,8 @@ describe('sounds of events', () => {
   });
 
   it('are used, every one of them', () => {
-    const used = Object.values(SOUND_OF).map(String).join(' ');
+    const full = ELEMENTS.flatMap((element) => soundsFor([{ type: 'effectFull', enemy: 0, element }]));
+    const used = [...Object.values(SOUND_OF).map(String), ...full].join(' ');
     // These belong to a press or to the timing check, not to an event.
     const others = ['perfect', 'good', 'miss', 'tick', 'click', 'card'];
     expect(Object.keys(SOUNDS).filter((name) => !others.includes(name) && !new RegExp(`\\b${name}\\b`).test(used))).toEqual([]);

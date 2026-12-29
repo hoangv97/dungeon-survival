@@ -10,7 +10,7 @@ import { available, patternKey } from '../../engine/lookup.ts';
 import { typeOf } from '../../engine/map/roomType.ts';
 import type { Config, FighterId, Ground } from '../../engine/types.ts';
 import type { Compendium as Known, CompendiumGroup } from '../../store/types.ts';
-import { bossElement, colorOf, describeCharm, describeCurse, describeItem, describeSkill, describeTrophy, fighterName, fighterNote, matchOf } from '../describe.ts';
+import { bossElement, colorOf, describeCharm, describeCurse, describeItem, describeSkill, describeTrophy, fighterName, fighterNote, matchOf, styleNote } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useGame, useText } from '../game.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
@@ -93,7 +93,7 @@ function pageOf(group: CompendiumGroup, id: string, t: Texts, cfg: Config, known
     }
     case 'weapons': {
       const style = id as keyof Texts['screens']['style'];
-      return <Thing shown={{ name: t.gear.style[style], note: t.screens.style[style](cfg), facts: [], picture: style }} />;
+      return <Thing shown={{ name: t.gear.style[style], note: styleNote(t, cfg, style), facts: [], picture: style }} />;
     }
     case 'traits': {
       const { name, effect } = t.gear.trait[id as keyof Texts['gear']['trait']];

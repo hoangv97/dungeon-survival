@@ -1,7 +1,7 @@
 /** What things are worth to the simulated player, roughly counted in HP. Taste differs a little from run to run. */
 import { counterOf, currentBoss, bossDef } from '../src/engine/lookup.ts';
 import { limitOf } from '../src/engine/effects.ts';
-import type { CharmId, Config, CurseId, Effect, Element, GameState, ItemId, Loot, OwnedCharm, OwnedSkill, RoomId, RoomType, SeenState, TrophyId, Weapon } from './types.ts';
+import type { CharmId, Config, CurseId, Effect, Element, GameState, ItemId, Loot, OwnedCharm, OwnedSkill, RoomId, RoomType, SeenState, TrophyId, Weapon, WeaponStyle } from './types.ts';
 
 /** Effects read only what a player can see, so a seen state is enough for them. */
 export const known = (state: SeenState): GameState => state as unknown as GameState;
@@ -13,11 +13,13 @@ export function elementTimes(state: SeenState, cfg: Config, element: Element): n
 }
 
 const TRAIT = { keen: 1.1, heavy: 1.08, thirsty: 1.06, flowing: 1, patient: 1.05, resonant: 1.06, vengeful: 1.04, gilded: 1.03 };
+/** Mostly for the skill of the weapon. */
+const STYLE: Record<WeaponStyle, number> = { blade: 1.02, staff: 1.02, scythe: 1.04, bow: 1, daggers: 1.06, hammer: 1.02, orb: 1, spear: 1.05 };
 export const weaponValue = (state: SeenState, cfg: Config, { rank, element, trait, style }: Weapon): number =>
-  cfg.weapons.power[rank - 1]! * 5 * (0.4 + 0.6 * elementTimes(state, cfg, element)) * TRAIT[trait] * (style === cfg.heroes[state.hero].weapon.style ? 1.08 : 1);
+  cfg.weapons.power[rank - 1]! * 5 * (0.4 + 0.6 * elementTimes(state, cfg, element)) * TRAIT[trait] * STYLE[style] * (style === cfg.heroes[state.hero].weapon.style ? 1.08 : 1);
 
 /** What the mark of an element does, in powers of the weapon. */
-const MARK: Record<Element, number> = { fire: 0.75, poison: 1, ice: 0.3, lightning: 0.2, arcane: 0.3, light: 0.2, dark: 0.2 };
+const MARK: Record<Element, number> = { fire: 0.8, poison: 1, ice: 0.35, lightning: 0.35, arcane: 0.35, light: 0.25, dark: 0.3 };
 
 /** A skill in powers of the weapon. Targets are counted as in a mixed run. */
 function powerOf(effects: Effect[], element: Element): number {
@@ -25,7 +27,7 @@ function powerOf(effects: Effect[], element: Element): number {
   for (const effect of effects) {
     if (effect.do === 'damage') {
       const targets = effect.to === 'allEnemies' ? 1.35 : 1;
-      sum += (effect.power * (effect.hits ?? 1) * (effect.more ? 1 + (effect.more.times - 1) * 0.4 : 1) + MARK[element] * (effect.markTimes ?? 1)) * targets;
+      sum += (effect.power * (effect.hits ?? 1) * (effect.more ? 1 + (effect.more.times - 1) * 0.4 : 1) + MARK[element] * (effect.stacks ?? 1)) * targets;
     }
     if (effect.do === 'healFromDamage') sum += 0.5;
     if (effect.do === 'turnShift') sum += Math.abs(effect.turns) * 0.9;

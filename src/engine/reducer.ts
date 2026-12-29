@@ -16,7 +16,7 @@ function handle(turn: Turn, action: Action): Refusal | null {
       return handleMap(turn, action);
     case 'startRun': case 'enterRoom': case 'faceBoss': case 'keepExploring': case 'setDefence':
       return handleRun(turn, action);
-    case 'attack': case 'skill': case 'finale': case 'reap': case 'shoot': case 'swapWeapon':
+    case 'attack': case 'skill': case 'technique': case 'finale': case 'reap': case 'shoot': case 'swapWeapon':
     case 'breakShard': case 'useItem': case 'defend': case 'flee':
       return handleCombat(turn, action);
     case 'chooseOffer': case 'refuseOffer': case 'replaceGear': case 'wearCharm': case 'useItemOnMap':

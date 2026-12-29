@@ -23,6 +23,9 @@ export const bonuses: CombatRule = {
   fightStart(turn) {
     const least = bonus(turn.state, turn.cfg, 'gaugeAtStart');
     if (turn.state.gauge < least) change(turn, 'gauge', least - turn.state.gauge);
+    turn.fight.hero.charge = Math.min(turn.cfg.combat.styles.orb.max, bonus(turn.state, turn.cfg, 'chargeAtStart'));
+    const less = bonus(turn.state, turn.cfg, 'firstHitTakenLess');
+    if (less > 0) turn.fight.hero.guarded.push({ hits: 1, damageTimes: Math.max(0, 1 - less) });
   },
   beforeDamage({ state, fight, cfg }, _, step) {
     const more = (name: Bonus) => 1 + bonus(state, cfg, name);
@@ -31,7 +34,7 @@ export const bonuses: CombatRule = {
       return;
     }
     if (step.source === 'mark') step.times *= more('moreMarkDamage');
-    if (step.source === 'mark' || step.source === 'reaction') return;
+    if (step.source === 'mark' || step.source === 'reaction' || step.source === 'effect') return;
     step.times *= more('moreDamage');
     if (state.hp < state.maxHp * (cfg.charms.ashMask?.values?.below ?? 0)) step.times *= more('lowHpDamage');
     if (step.source === 'shoot') step.times *= more('shotDamage');

@@ -4,7 +4,7 @@ import { configFor } from '../../config/index.ts';
 import { startFight } from '../../src/engine/combat/startFight.ts';
 import { applyAction } from '../../src/engine/reducer.ts';
 import { newRun } from '../../src/engine/run/newRun.ts';
-import type { Action, Answer, Config, FightReason, Fighter, GameEvent, GameState, Ground, HitKind, Pattern, SkillId, Spawn, TimingResult, Weapon } from '../../src/engine/types.ts';
+import type { Action, Answer, Config, Element, FightReason, Fighter, GameEvent, GameState, Ground, HitKind, Mark, Pattern, SkillId, Spawn, TimingResult, Weapon } from '../../src/engine/types.ts';
 
 export const pattern = (...kinds: HitKind[]): Pattern => ({ hits: kinds.map((kind, i) => ({ kind, at: 700 + i * 400, damage: 1 })) });
 
@@ -13,6 +13,7 @@ export function testConfig(): Config {
   const cfg = configFor('normal');
   // Heroes and gear are tested in tests/gear.
   cfg.heroes.duelist.values = {};
+  cfg.combat.enemyHp = 1;
   cfg.enemies = {
     // As fast as the hero, so turns alternate.
     slowHusk: { tier: 'monster', hp: 100, speed: 10, damage: 5, patterns: { a: pattern('quick', 'quick') }, order: ['a'], flee: { gold: 3, energy: 1 }, rule: 'test' },
@@ -25,7 +26,7 @@ export function testConfig(): Config {
     patterns: { a: pattern('quick', 'quick', 'heavy', 'quick', 'sweep') }, order: ['a'], secondHalf: ['a'],
   };
   cfg.skills = {
-    kindle: { element: 'fire', mp: 1, effects: [{ do: 'damage', power: 0.6, markTimes: 2 }] },
+    kindle: { element: 'fire', mp: 1, effects: [{ do: 'damage', power: 0.6, stacks: 2 }] },
     wildfire: { element: 'fire', mp: 4, effects: [{ do: 'damage', power: 1.3, to: 'allEnemies' }] },
     frostNail: { element: 'ice', mp: 2, stagger: 20, effects: [{ do: 'damage', power: 1.3 }] },
     chainBolt: { element: 'lightning', mp: 3, effects: [{ do: 'damage', power: 0.7, hits: 3, to: 'randomEnemy' }] },
@@ -93,6 +94,9 @@ export class TestFight {
   attack(target = 0) { return this.act({ type: 'attack', target }); }
   skill(skill = 0, target = 0) { return this.act({ type: 'skill', skill, target }); }
 }
+
+/** The element on an enemy, as hits leave it. */
+export const mark = (element: Element, stacks = 1, more: Partial<Mark> = {}): Mark => ({ element, stacks, turns: 2, echoed: false, stored: 0, stays: false, ...more });
 
 export const damages = (events: GameEvent[]) => events.flatMap((event) => (event.type === 'enemyHit' ? [event.damage] : []));
 export const typesOf = (events: GameEvent[]) => events.map(({ type }) => type);

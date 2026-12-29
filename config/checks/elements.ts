@@ -16,10 +16,23 @@ export const checkElements: Check = ({ elements }) => {
   if (elements.strong <= 1) r.add('elements.strong', `must be above 1, but is ${elements.strong}`);
   if (elements.weak >= 1 || elements.weak <= 0) r.add('elements.weak', `must be between 0 and 1, but is ${elements.weak}`);
   r.whole('elements.markTurns', elements.markTurns, 1);
+  r.whole('elements.maxStacks', elements.maxStacks, 2);
   r.share('elements.bossShare', elements.bossShare);
   for (const [path, value] of listNumbers(elements, 'elements')) r.notNegative(path, value);
-  // An echoed Ice mark of double strength must still leave some speed.
-  if (!(elements.marks.ice.slower < 1 / (2 * (1 + elements.reactions.echo.stronger)))) r.add('elements.marks.ice.slower', `is ${elements.marks.ice.slower}, which is so large that an echoed mark of double strength would stop the enemy`);
+  const { marks, maxStacks, onHero } = elements;
+  // All stacks together must leave some speed and some damage.
+  if (marks.ice.slower * maxStacks >= 1) r.add('elements.marks.ice.slower', `is ${marks.ice.slower}, which is so large that ${maxStacks} stacks would stop the enemy`);
+  if (marks.light.weaker * maxStacks >= 1) r.add('elements.marks.light.weaker', `is ${marks.light.weaker}, which is so large that ${maxStacks} stacks would leave no damage`);
+  // Nobody may be frozen or blind for good.
+  for (const element of ['ice', 'arcane', 'light'] as const) r.whole(`elements.marks.${element}.pause`, marks[element].pause, 1);
+  r.whole('elements.marks.arcane.mp', marks.arcane.mp);
+  if (marks.arcane.mp > maxStacks) r.add('elements.marks.arcane.mp', `must not be above elements.maxStacks (${maxStacks}), or skills would pay for themselves, but is ${marks.arcane.mp}`);
+  // A flare that spreads as many stacks as it uses up would never end.
+  if (marks.fire.spreads * 2 >= maxStacks) r.add('elements.marks.fire.spreads', `must be below half of elements.maxStacks (${maxStacks}), or a fire would never end, but is ${marks.fire.spreads}`);
+  r.share('elements.marks.light.misses', marks.light.misses);
+  r.share('elements.onHero.light.lessDamage', onHero.light.lessDamage);
+  r.whole('elements.onHero.turns', onHero.turns, 1);
+  r.whole('elements.onHero.poison.turns', onHero.poison.turns, 1);
   r.share('elements.reactions.wither.share', elements.reactions.wither.share);
   const pairs = new Map<string, string>();
   for (const [id, reaction] of Object.entries(elements.reactions)) {

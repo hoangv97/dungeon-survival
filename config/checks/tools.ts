@@ -65,6 +65,7 @@ export function checkEffects(r: Reporter, path: string, effects: Effect[]): void
     if (effect.do === 'damage') {
       r.positive(`${at}.power`, effect.power);
       if (effect.hits !== undefined) r.whole(`${at}.hits`, effect.hits, 1);
+      if (effect.stacks !== undefined) r.whole(`${at}.stacks`, effect.stacks, 1);
     } else if (effect.do === 'stagger') r.positive(`${at}.amount`, effect.amount);
     else if (effect.do === 'healFromDamage') r.share(`${at}.share`, effect.share);
     else if (effect.do === 'offer') r.whole(`${at}.count`, effect.count, 1);

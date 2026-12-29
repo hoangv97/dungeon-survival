@@ -106,7 +106,7 @@ export const enemiesRules: Record<string, CombatRule> = {
       const enemy = self(turn, owner);
       for (const other of fight.enemies) {
         if (other.id !== enemy.id || other.hp > 0 || fight.round - Number(other.data.fell) <= valueOf(turn, enemy, 'rounds')) continue;
-        Object.assign(other, { hp: Math.max(1, round(other.maxHp * valueOf(turn, enemy, 'returns'))), mark: null, omens: 0, stagger: 0, staggered: false, weakened: null, fewerHits: 0 });
+        Object.assign(other, { hp: Math.max(1, round(other.maxHp * valueOf(turn, enemy, 'returns'))), mark: null, omens: 0, stagger: 0, staggered: false, weakened: null, fewerHits: 0, frozen: false, blinded: false, resists: {} });
         other.nextTurn = fight.clock + waitOf(fight, other.key, cfg);
         events.push({ type: 'ruleShown', enemy: other.key, rule: 'twins' });
       }

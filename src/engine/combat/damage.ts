@@ -2,6 +2,7 @@
 import { change } from '../effects.ts';
 import { enemyDef, isBoss } from '../lookup.ts';
 import type { Config, DamageStep, Element, Fight, Fighter, FightTurn, Hit } from '../types.ts';
+import { blindTimes } from './heroStatus.ts';
 import { bonus, callRules, weaponOf } from './hooks.ts';
 import { touch } from './marks.ts';
 
@@ -20,7 +21,7 @@ const amountOf = ({ base, times, stopped }: DamageStep): number => (stopped || t
 export function addStagger(turn: FightTurn, enemy: Fighter, amount: number): void {
   if (amount <= 0 || enemy.staggered || enemy.hp <= 0) return;
   const { state, events, cfg } = turn;
-  const marked = enemy.mark?.element === 'lightning' ? 1 + cfg.elements.marks.lightning.stagger * enemy.mark.strength : 1;
+  const marked = enemy.mark?.element === 'lightning' ? 1 + cfg.elements.marks.lightning.stagger * enemy.mark.stacks : 1;
   enemy.stagger = Math.min(enemy.staggerMax, enemy.stagger + round(amount * marked * (1 + bonus(state, cfg, 'moreStagger'))));
   if (enemy.stagger < enemy.staggerMax) return;
   enemy.staggered = true;
@@ -35,7 +36,8 @@ function land(turn: FightTurn, enemy: Fighter, step: DamageStep, how: 'strong' |
   const lost = Math.min(damage, enemy.hp);
   enemy.hp -= lost;
   events.push({ type: 'enemyHit', enemy: enemy.key, damage, element: step.element, how, ...(weakPoint && { weakPoint }) });
-  if (enemy.mark?.element === 'dark') change(turn, 'hp', round(lost * cfg.elements.marks.dark.heal * enemy.mark.strength));
+  // Doom keeps a part of it, but not of what bursts out.
+  if (enemy.mark?.element === 'dark' && step.source !== 'effect') enemy.mark.stored += lost * cfg.elements.marks.dark.stores * enemy.mark.stacks;
   // The enemy hears about the hit that defeats it, too.
   callRules(turn, (rule, owner) => rule.afterHit?.(turn, owner, step, lost), (one) => one === enemy);
   if (enemy.hp <= 0) {
@@ -57,15 +59,18 @@ export interface HeroHit {
   /** Other factors. */
   times?: number;
   neverWeak?: boolean;
-  markTimes?: number;
+  /** Stacks of its element, 1 if missing. */
+  stacks?: number;
   weakPoint?: boolean;
+  /** Goes through shields and leaves them. */
+  pierces?: boolean;
 }
 
 /** One hit of the hero with everything that belongs to it. Says if it was blocked, and the HP the enemy lost. */
 export function hitEnemy(turn: FightTurn, enemy: Fighter, hit: HeroHit): { blocked: boolean; lost: number } {
   const { state, events, fight, cfg } = turn;
   if (enemy.hp <= 0) return { blocked: true, lost: 0 };
-  if (enemy.shields > 0) {
+  if (enemy.shields > 0 && !hit.pierces) {
     enemy.shields -= 1;
     events.push({ type: 'shieldBroken', enemy: enemy.key });
     return { blocked: true, lost: 0 };
@@ -80,18 +85,18 @@ export function hitEnemy(turn: FightTurn, enemy: Fighter, hit: HeroHit): { block
     times: fits * groundTimes(fight, hit.element, cfg) * (hit.times ?? 1) * (1 + bonusDamage)
       * (enemy.staggered ? 1 + combat.staggered.damage : 1)
       * (weaponOf(state).style === 'blade' ? 1 + tempo * combat.styles.blade.damage : 1)
-      * (hit.source === 'shoot' && enemy.mark?.element === 'light' ? 1 + elements.marks.light.shots * enemy.mark.strength : 1),
+      * (enemy.mark?.element === 'arcane' ? 1 + elements.marks.arcane.moreDamage * enemy.mark.stacks : 1) * blindTimes(turn),
   };
   callRules(turn, (rule, owner) => rule.beforeDamage?.(turn, owner, step));
   if (step.stopped) return { blocked: true, lost: 0 };
   const lost = land(turn, enemy, step, how, hit.weakPoint);
   addStagger(turn, enemy, hit.stagger * fits);
-  touch(turn, enemy, hit.element, hit.markTimes ?? 1);
+  touch(turn, enemy, hit.element, hit.stacks ?? 1);
   return { blocked: false, lost };
 }
 
-/** Damage of a reaction or a mark. Shields do not stop it, and it is never strong or weak. */
-export function hurtEnemy(turn: FightTurn, enemy: Fighter, source: 'reaction' | 'mark', base: number, element: Element | null): void {
+/** Damage of a reaction, a mark or a full effect. Shields do not stop it, and it is never strong or weak. */
+export function hurtEnemy(turn: FightTurn, enemy: Fighter, source: 'reaction' | 'mark' | 'effect', base: number, element: Element | null): void {
   if (enemy.hp <= 0) return;
   const { fight, cfg } = turn;
   const step: DamageStep = {
@@ -108,7 +113,8 @@ export function hitHero(turn: FightTurn, enemy: Fighter, hit: Hit, times: number
   const { hero } = fight;
   const step: DamageStep = {
     from: enemy.key, to: 'hero', source: 'enemyHit', element: enemy.element, base: enemy.damage * hit.damage, stopped: false,
-    times: times * groundTimes(fight, enemy.element, cfg) * (enemy.weakened ? 1 - enemy.weakened.share : 1),
+    times: times * groundTimes(fight, enemy.element, cfg) * (enemy.weakened ? 1 - enemy.weakened.share : 1)
+      * (enemy.mark?.element === 'light' ? 1 - cfg.elements.marks.light.weaker * enemy.mark.stacks : 1),
   };
   const [guard] = hero.guarded;
   if (guard) {

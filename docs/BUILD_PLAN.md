@@ -420,7 +420,7 @@ Patterns are written with `hits` and `opening` from `config/hits.ts`. Rules are 
 
 **Build**
 
-- [x] 4 heroes with their passives. The Archer's free shots (`shotCost` in `heroActs.ts`) and the Reaper's payment already work
+- [x] 8 heroes with their passives (4 were added in round 4, see below). The Archer's free shots (`shotCost` in `heroActs.ts`) and the Reaper's payment already work
 - [x] Weapons from style, element, rank and trait
 - [x] 28 skills with upgrades, 18 charms with mastery, 8 consumables, 12 trophies
 - [x] `makeOffer` for every source, with ranks and the counter element
@@ -572,7 +572,7 @@ Where things are, in `src/store/`: `store.ts`, `save.ts`, `settings.ts`, `compen
 - Heroes, all enemies, bosses and rooms are drawn as a list of parts from back to front (`Parts` in `drawings/types.ts`), with the soft forms and ribbons of `shapes.ts`. More tones than the 4 layers: `back`, `pale`, `shade`, `shine`, and `volume` in a style. Elements, tiles and gear still use the 4 layers. `?lab=designs` shows all designs in A and B. [DESIGNS.md](DESIGNS.md) says how to change one, how a style gets its own version (`drawings`), and how to add a style.
 - Heroes have pale faces with dark eyes, enemies dark faces with glowing eyes. Exceptions: skulls and masks.
 - No white pointed hoods on enemies: they look like real hate groups, above all in B.
-- Each of the 4 heroes is drawn with their basic weapon. The hero list `HEROES` in `ids.ts` (section 3) got `archer`.
+- Each hero is drawn with their basic weapon. The hero list `HEROES` in `ids.ts` (section 3) got `archer`.
 - Step 9: `src/ui/map/MapPicture.tsx` already draws the whole map: floor, joined ground (`outlines.ts`, `Areas.tsx`), tiles, rooms, passages, doors, light and hero. The lab and the map screen both use it. Step 9 takes these files over and adds dragging, zooming, pressing and nests. The look follows the old game: a quiet floor, areas that flow over cells, and one clear picture in each room.
 - Step 10: `BossPicture` takes `share` (HP from 0 to 1) and `tint`. `HitEffect` plays once: give it a new `key` to play it again. Hit kinds always differ by shape: circle, diamond, bar.
 - Small text on main buttons and chosen cards must use `<small>` or `.note`, which `styles.css` makes stronger there. `tests/screen.test.ts` checks text on page, panels and buttons.
@@ -671,7 +671,7 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 **Build**
 
 - [x] Start screen: Continue, New run, Compendium, How to play, Settings
-- [x] New run: 4 heroes and 3 difficulties, with a question before replacing a run
+- [x] New run: 8 heroes and 3 difficulties, with a question before replacing a run
 - [x] Compendium with a tab for each group, counts and "?" for what is not found. Boss pages show learned patterns as a line of hits
 - [x] How to play in 6 tabs: run, map, fights, defending, elements, controls
 - [x] Settings, also from the menu during a run
@@ -733,7 +733,7 @@ Build it with the sample states. Rooms use `<Drawing>`, which shows plain boxes 
 
 **Build**
 
-- [x] Final drawings for 26 rooms, the Threshold, 8 monsters, 4 elites, 3 minibosses, 7 bosses and 4 heroes
+- [x] Final drawings for 26 rooms, the Threshold, 8 monsters, 4 elites, 3 minibosses, 7 bosses and 8 heroes
 - [x] Icons for elements, marks, hit kinds, skills, charms, items, trophies and curses
 - [x] Own boss drawings that show lost HP, with a second look from half HP
 - [x] The countdown picture for 14, 15 and 16 rooms, also with changes from rooms and trophies
@@ -882,6 +882,15 @@ Measured once more (2,000 runs) after ambushes were removed and all acts moved t
 - When a hint is of use is in `src/ui/hints/hints.ts`, its text in `config/text/*/hints.ts`.
 - Nothing in the game links to the developer addresses.
 - **Not checked:** iPhone, Android and Safari, a real screen reader, and whether a new player understands act 1.
+
+---
+
+### Round 4: element effects, weapon skills and 4 more heroes
+
+- Stacks and full effects are in `engine/combat/marks.ts`, effects on the hero in `engine/combat/heroStatus.ts`, both with their numbers in `config/elements.ts`.
+- Weapon skills are a list of effects in `config/weapons.ts` (`techniques`), played like any skill. The action is called `technique`.
+- `STATE_VERSION` is 4. Runs of version 3 go on: the strength of marks is rounded to whole stacks.
+- The pictures over a figure are in `ui/combat/Effects.tsx`. The samples `?fixture=effects1`, `effects2` and `effects3` show all of them.
 
 ---
 

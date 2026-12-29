@@ -4,7 +4,7 @@ import type { Condition, Effect, Element, Fighter, FightTurn } from '../types.ts
 import { living, waitOf } from './clock.ts';
 import { addStagger, hitEnemy, round } from './damage.ts';
 import { activateRule, fightRng } from './hooks.ts';
-import { setMark } from './marks.ts';
+import { addStacks } from './marks.ts';
 import { gearActs } from './rules/gear.ts';
 
 export interface EffectSource {
@@ -19,9 +19,6 @@ type Damage = Extract<Effect, { do: 'damage' }>;
 const isDamage = (effect: Effect): effect is Damage => effect.do === 'damage';
 const hitsOf = (effect: Damage) => effect.hits ?? 1;
 export const dealsDamage = (effects: Effect[]): boolean => effects.some(isDamage);
-/** Enemies that these effects reach, for prices that depend on them. */
-export const reached = (effects: Effect[], { fight }: FightTurn, target: Fighter): Fighter[] =>
-  effects.some((effect) => isDamage(effect) && (effect.to ?? 'enemy') !== 'enemy') ? living(fight) : [target];
 
 /** Bigger numbers, for upgraded skills and stronger items. Returns null if there is nothing to make bigger. */
 export function scaled(effects: Effect[], times: number): Effect[] | null {
@@ -73,8 +70,8 @@ export function runEffects(turn: FightTurn, effects: Effect[], source: EffectSou
           for (const enemy of targets) {
             const more = effect.more && holds(turn, effect.more, enemy) ? effect.more.times : 1;
             const result = hitEnemy(turn, enemy, {
-              source: 'skill', element, power: effect.power, stagger: source.stagger / allHits, times: source.times * more,
-              neverWeak: effect.neverWeak, markTimes: effect.markTimes,
+              source: 'skill', element, power: effect.power + (effect.perCharge ?? 0) * fight.hero.charge, stagger: source.stagger / allHits, times: source.times * more,
+              neverWeak: effect.neverWeak, stacks: effect.stacks, pierces: effect.pierces,
             });
             lost += result.lost;
             if (!result.blocked) hit.add(enemy.key);
@@ -85,7 +82,7 @@ export function runEffects(turn: FightTurn, effects: Effect[], source: EffectSou
         for (const enemy of targetsOf(turn, effect.to ?? 'enemy', target, index)) addStagger(turn, enemy, effect.amount);
         break;
       case 'mark':
-        for (const enemy of targetsOf(turn, effect.to ?? 'enemy', target, index)) setMark(turn, enemy, effect.element, effect.strength);
+        for (const enemy of targetsOf(turn, effect.to ?? 'enemy', target, index)) addStacks(turn, enemy, effect.element, effect.stacks);
         break;
       case 'healFromDamage':
         change(turn, 'hp', round(lost * effect.share));

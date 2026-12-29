@@ -25,11 +25,11 @@ import './combat.css';
 const LINES = 2;
 const STRIPES = 6;
 /** Longer than the numbers fly. */
-const POP_TIME = 1000;
+const POP_TIME = 1250;
 
 export type Ending = 'won' | 'lost' | 'fled';
 
-const MOVES: Record<HeroAct, HeroMove['kind']> = { attack: 'run', reap: 'run', counter: 'run', skill: 'cast', shoot: 'shoot', finale: 'finale' };
+const MOVES: Record<HeroAct, HeroMove['kind']> = { attack: 'run', reap: 'run', counter: 'run', skill: 'cast', technique: 'cast', shoot: 'shoot', finale: 'finale' };
 /** What the hero visibly does in these events, or null. */
 function moveIn(events: GameEvent[]): Omit<HeroMove, 'id'> | null {
   if (events.some((event) => event.type === 'hitAnswered' && event.damage > 0)) return { kind: 'hurt' };
@@ -119,7 +119,7 @@ export function CombatScreen({ state, fight, events, ending, onLeave }: Props) {
       <div class="window message" role="log">{lines.map(({ id, text }) => <p key={id}>{text}</p>)}</div>
       <div class="stage" style={ground?.kind === 'element' ? { '--floor': colorOf(ground.element) } : undefined}>
         <div class="scenery" aria-hidden="true">{room && <Drawing id={room} size={300} tint="var(--soft)" />}</div>
-        <HeroFigure hero={state.hero} move={move} ready={!combo && !ending} won={ending === 'won'} pops={pops.filter(({ where }) => where === 'hero')} />
+        <HeroFigure hero={state.hero} element={ending ? undefined : fight.hero.status?.element} move={move} ready={!combo && !ending} won={ending === 'won'} pops={pops.filter(({ where }) => where === 'hero')} />
         <div class={`enemies of-${fight.enemies.length}`} role="group" aria-label={t.combat.target}>
           {fight.enemies.map((enemy) => (
             <EnemyFigure

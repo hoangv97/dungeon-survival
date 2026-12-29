@@ -19,13 +19,17 @@ export const combat: Config['combat'] = {
   /** More for each rank above 1. */
   rank: { hp: 0.45, damage: 0.3 },
   secondHalfAt: 0.5,
-  enemyHp: 1,
+  enemyHp: 0.96,
   enemyDamage: 1,
   styles: {
     blade: { max: 4, damage: 0.08, lostWhenHit: 2 },
     staff: { max: 4, damage: 0.15 },
     scythe: { max: 10, reap: 0.35 },
     bow: { shot: 0.6, attack: 0.7 },
+    daggers: { strikes: 2, attack: 0.55 },
+    hammer: { attack: 1.15, stagger: 16, later: 0.2 },
+    orb: { max: 8, attack: 0.8 },
+    spear: { behind: 0.5, alone: 0.1 },
   },
   /** Enemies in a fight. */
   groups: { monsterRoom: { min: 1, max: 2 }, swarmRoom: 3, event: 2 },

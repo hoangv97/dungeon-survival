@@ -48,6 +48,11 @@ export const common = {
     mana: 'Mana',
     shard: 'Element shard',
   },
+  /** What the stacks of an element are called, and its full effect. */
+  effect: { fire: 'Burn', ice: 'Chill', lightning: 'Shock', poison: 'Poison', arcane: 'Hex', light: 'Dazzle', dark: 'Doom' },
+  fullEffect: { fire: 'Flare!', ice: 'Frozen!', lightning: 'Discharge!', poison: 'Deep poison!', arcane: 'Overload!', light: 'Blind!', dark: 'Doomed!' },
+  /** The same elements on the hero. */
+  heroEffect: { fire: 'Burn', ice: 'Frozen skill', lightning: 'Shock', poison: 'Poison', arcane: 'Hex', light: 'Blind', dark: 'Doom' },
   reaction: {
     blast: 'Blast',
     shatter: 'Shatter',

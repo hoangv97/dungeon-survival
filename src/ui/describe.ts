@@ -4,7 +4,7 @@ import type { Texts } from '../../config/text/index.ts';
 import { cfgForCharm, cfgForSkill } from '../engine/gear/shown.ts';
 import { counterOf, entry } from '../engine/lookup.ts';
 import { skillNow } from '../engine/combat/heroActs.ts';
-import type { BossId, Config, CurseId, Element, FighterId, ItemId, Loot, OwnedCharm, OwnedSkill, Stock, TrophyId, Weapon } from '../engine/types.ts';
+import type { BossId, Config, CurseId, Element, FighterId, ItemId, Loot, OwnedCharm, OwnedSkill, Stock, TrophyId, Weapon, WeaponStyle } from '../engine/types.ts';
 import type { DrawingId } from './drawings/index.tsx';
 
 export interface Shown {
@@ -19,9 +19,24 @@ export interface Shown {
 
 export const colorOf = (element: Element | undefined) => (element ? `var(--${element})` : undefined);
 
+/** The skill of a weapon, or null if it has none. */
+export function describeTechnique(t: Texts, cfg: Config, style: WeaponStyle): { name: string; note: string } | null {
+  const own = cfg.weapons.techniques[style] && t.gear.technique[style as keyof Texts['gear']['technique']];
+  return own ? { name: own.name, note: say(own.effect, cfg) } : null;
+}
+const techniqueLine = (t: Texts, cfg: Config, style: WeaponStyle) => {
+  const own = describeTechnique(t, cfg, style);
+  return own ? ` ${own.name}: ${own.note}` : '';
+};
+/** How a weapon plays, with its skill. */
+export function styleNote(t: Texts, cfg: Config, style: WeaponStyle): string {
+  const own = describeTechnique(t, cfg, style);
+  return `${say(t.screens.style[style], cfg)}${own ? ` ${own.name}, ${t.map.cost(cfg.weapons.techniques[style]!.mp)}: ${own.note}` : ''}`;
+}
+
 export const describeWeapon = (t: Texts, cfg: Config, { style, element, rank, trait }: Weapon): Shown => ({
   name: t.common.weapon(t.gear.style[style], t.common.element[element]),
-  note: `${t.gear.trait[trait].name}: ${say(t.gear.trait[trait].effect, cfg)}`,
+  note: `${t.gear.trait[trait].name}: ${say(t.gear.trait[trait].effect, cfg)}${techniqueLine(t, cfg, style)}`,
   facts: [t.common.rank(rank), t.common.power(cfg.weapons.power[rank - 1]!)], picture: style, element,
 });
 

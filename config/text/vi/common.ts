@@ -50,6 +50,9 @@ export const common: typeof en = {
     mana: 'Mana',
     shard: 'Mảnh nguyên tố',
   },
+  effect: { fire: 'Bỏng', ice: 'Giá Lạnh', lightning: 'Giật Điện', poison: 'Trúng Độc', arcane: 'Bùa Chú', light: 'Chói Mắt', dark: 'Diệt Vong' },
+  fullEffect: { fire: 'Bùng Cháy!', ice: 'Đóng Băng!', lightning: 'Phóng Điện!', poison: 'Độc Ngấm Sâu!', arcane: 'Quá Tải!', light: 'Mù!', dark: 'Tận Số!' },
+  heroEffect: { fire: 'Bỏng', ice: 'Kỹ năng đóng băng', lightning: 'Giật Điện', poison: 'Trúng Độc', arcane: 'Bùa Chú', light: 'Mù', dark: 'Diệt Vong' },
   reaction: {
     blast: 'Bùng Nổ',
     shatter: 'Vỡ Vụn',

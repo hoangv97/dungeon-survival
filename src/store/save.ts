@@ -36,6 +36,17 @@ const UPGRADES: Record<number, Upgrade> = {
     const fight = isObject(old.fight) && old.fight.reason === 'ambush' ? { ...old.fight, reason: 'room' } : old.fight;
     return { ...old, fight, map: { ...old.map, rooms, center: THRESHOLD } };
   },
+  // Marks have whole stacks, elites and bosses leave effects on the hero, and the Orb has a charge.
+  3: (old) => {
+    if (!isObject(old.fight) || !isObject(old.fight.hero) || !Array.isArray(old.fight.enemies)) return old;
+    const enemies = old.fight.enemies.map((enemy) => {
+      if (!isObject(enemy)) return enemy;
+      const { strength, ...mark } = isObject(enemy.mark) ? enemy.mark : {};
+      const stacks = Math.max(1, Math.min(2, Math.round(Number(strength) || 1)));
+      return { ...enemy, mark: isObject(enemy.mark) ? { ...mark, stacks, stored: 0, stays: false } : null, frozen: false, blinded: false, resists: {} };
+    });
+    return { ...old, fight: { ...old.fight, enemies, hero: { ...old.fight.hero, charge: 0, status: null } } };
+  },
 };
 
 /** Goes from version to version until it fits. */

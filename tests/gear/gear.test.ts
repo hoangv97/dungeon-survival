@@ -5,7 +5,7 @@ import { gearActs, gearRules } from '../../src/engine/combat/rules/gear.ts';
 import { CHARMS, HEROES, ITEMS, TRAITS, TROPHIES } from '../../src/engine/ids.ts';
 import { newRun } from '../../src/engine/run/newRun.ts';
 import type { CharmId, GameState, HeroId, TraitId, TrophyId } from '../../src/engine/types.ts';
-import { damages } from '../combat/tools.ts';
+import { damages, mark } from '../combat/tools.ts';
 import type { TestFight } from '../combat/tools.ts';
 import { at, row } from '../run/tools.ts';
 import { charm, fight, real, withCharm } from './tools.ts';
@@ -33,7 +33,7 @@ describe('heroes', () => {
   it('start with their own weapon, skills and items', () => {
     for (const hero of HEROES) {
       const state = newRun({ seed: 'a', hero, difficulty: 'normal', defence: 'normal', learned: [] }, real);
-      expect([state.gear.weapons[0]!.style, state.gear.items, state.hp]).toEqual([{ duelist: 'blade', weaver: 'staff', reaper: 'scythe', archer: 'bow' }[hero], ['redVial'], real.heroes[hero].hp]);
+      expect([state.gear.weapons[0]!.style, state.gear.items, state.hp]).toEqual([{ duelist: 'blade', weaver: 'staff', reaper: 'scythe', archer: 'bow', plagueDoctor: 'daggers', templar: 'hammer', stargazer: 'orb', lancer: 'spear' }[hero], ['redVial'], real.heroes[hero].hp]);
     }
   });
 
@@ -54,7 +54,7 @@ describe('heroes', () => {
   it('Weaver: reactions are 30% stronger', () => {
     const blast = (hero: HeroId) => {
       const one = fight({ skills: ['venomKiss'], enemies: [{ id: 'slowHusk', element: 'poison' }], before: as(hero) });
-      one.enemy().mark = { element: 'fire', turns: 2, strength: 1, echoed: false };
+      one.enemy().mark = mark('fire');
       return damages(one.skill())[1];
     };
     // 8 × 0.8, and × 1.3.
@@ -197,12 +197,12 @@ describe('charms', () => {
     expect(run.state.energy).toBe(11);
   });
   it('Ember Thread strengthens damage over time', () => {
-    expect(both('emberThread', (one) => { one.enemy().mark = { element: 'poison', turns: 2, strength: 1, echoed: false }; one.act({ type: 'shoot', target: 0 });
-      one.enemy().mark = { element: 'poison', turns: 2, strength: 1, echoed: false }; one.enemy().staggered = false; one.enemy().hp = 100; one.state.gear.weapons[0]!.element = 'poison';
+    expect(both('emberThread', (one) => { one.enemy().mark = mark('poison'); one.act({ type: 'shoot', target: 0 });
+      one.enemy().mark = mark('poison'); one.enemy().staggered = false; one.enemy().hp = 100; one.state.gear.weapons[0]!.element = 'poison';
       one.act({ type: 'attack', target: 0 }); return damages(one.events).at(-1); })).toEqual([4, 6, 7]);
   });
   it('Prism strengthens the damage and healing of reactions', () => {
-    const react = (one: TestFight) => { one.enemy().mark = { element: 'fire', turns: 2, strength: 1, echoed: false }; one.attack(); return one.state.hp; };
+    const react = (one: TestFight) => { one.enemy().mark = mark('fire'); one.attack(); return one.state.hp; };
     expect(both('prism', react, hurt)).toEqual([38, 41, 43]);
   });
   it('Twin Knot gives MP for the first swap', () => {
@@ -219,7 +219,7 @@ describe('charms', () => {
   });
   it('Glass Crown raises damage both ways', () => {
     expect(both('glassCrown', (one) => damages(one.attack())[0])).toEqual([8, 10, 11]);
-    expect(both('glassCrown', (one) => { one.enemy().damage = 20; one.attack(); one.answer('none'); return 60 - one.state.hp; })).toEqual([20, 25, 28]);
+    expect(both('glassCrown', (one) => { one.enemy().damage = 20; one.attack(); one.answer('none'); return 60 - one.state.hp; })).toEqual([19, 24, 26]); // Light takes 6% off;
   });
   it('Warding Sigil protects from its own element only', () => {
     const taken = (element: 'fire' | 'ice', better = false) => {
@@ -229,7 +229,7 @@ describe('charms', () => {
       one.answer('none');
       return 60 - one.state.hp;
     };
-    expect([taken('fire'), taken('fire', true), taken('ice')]).toEqual([14, 11, 20]);
+    expect([taken('fire'), taken('fire', true), taken('ice')]).toEqual([13, 10, 19]); // Light takes 6% off
   });
   it('Slow Clock shortens the first combo, but never to nothing', () => {
     const one = fight({ before: withCharm('slowClock') });
@@ -358,12 +358,12 @@ describe('trophies', () => {
   it('Seventh Seal sets off a weak Blast for pairs without a reaction, not with Arcane', () => {
     const hit = (element: 'ice' | 'arcane', before?: (state: GameState) => void) => {
       const one = fight({ enemies: [{ id: 'slowHusk' }, { id: 'slowHusk' }], before });
-      one.enemy().mark = { element, turns: 2, strength: 1, echoed: element === 'arcane' };
+      one.enemy().mark = mark(element, 1, { echoed: element === 'arcane' });
       return one.act({ type: 'shoot', target: 0 }).filter((event) => event.type === 'reaction' && event.reaction === 'blast').length + damages(one.events).length * 2;
     };
     expect([hit('ice'), hit('ice', withTrophy('seventhSeal'))]).toEqual([2, 7]);
     const one = fight({ before: withTrophy('seventhSeal') });
-    one.enemy().mark = { element: 'ice', turns: 2, strength: 1, echoed: false };
+    one.enemy().mark = mark('ice');
     expect(damages(one.act({ type: 'shoot', target: 0 }))).toEqual([3, 3]);
     expect(hit('arcane', withTrophy('seventhSeal'))).toBe(2);
   });
@@ -374,10 +374,9 @@ describe('trophies', () => {
   it('Mirror Soul uses the first skill twice, and what it costs once', () => {
     const one = fight({ enemies: [{ id: 'slowHusk', element: 'dark' }], skills: ['blackNoon', 'nightTithe'], before: withTrophy('mirrorSoul') });
     expect(damages(one.skill())).toEqual([34, 34]);
-    // The Dark mark of the first one heals 3.
-    expect([one.state.mp, one.state.hp]).toEqual([4, 60 - 8 + 3]);
+    expect([one.state.mp, one.state.hp]).toEqual([4, 60 - 8]);
     one.defendAll();
-    expect(damages(one.skill(1))).toHaveLength(1);
+    expect(damages(one.skill(1))).toEqual([11, 6]); // Once, then Doom bursts in the turn that the stagger takes away.
   });
   it('Second Shadow and Endless Thread give one more slot', () => {
     for (const [trophy, loot] of [['secondShadow', 'weapon'], ['endlessThread', 'skill']] as const) {

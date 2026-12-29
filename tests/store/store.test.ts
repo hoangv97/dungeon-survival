@@ -231,6 +231,23 @@ describe('upgrades', () => {
     expect(version2(state)).toMatchObject({ act: 2, phase: 'map', map: { center: state.map.player } });
   });
 
+  it('round the marks of version 3 to whole stacks, in the middle of a fight', () => {
+    const state = structuredClone(FIXTURES.fightTurn());
+    const { charge: _, status: __, ...hero } = state.fight!.hero;
+    const enemies = state.fight!.enemies.map(({ frozen: ___, blinded: ____, resists: _____, ...enemy }) => ({ ...enemy, mark: { element: 'fire', turns: 2, strength: 1.5, echoed: false } }));
+    const storage = new Memory();
+    storage.setItem(KEYS.run, JSON.stringify({ ...state, version: 3, fight: { ...state.fight, hero, enemies } }));
+    const store = createStore({ storage });
+    const { fight, phase } = store.get().state!;
+    expect(phase).toBe('fight');
+    expect(fight!.hero).toMatchObject({ charge: 0, status: null });
+    expect(fight!.enemies[0]).toMatchObject({ mark: { element: 'fire', stacks: 2, turns: 2, stored: 0, stays: false }, frozen: false, blinded: false, resists: {} });
+    expect(store.send({ type: 'attack', target: fight!.enemies[0]!.key })).toBeNull();
+
+    storage.setItem(KEYS.run, JSON.stringify({ ...FIXTURES.explored(), version: 3 }));
+    expect(createStore({ storage }).get().state).toMatchObject({ version: STATE_VERSION, phase: 'map' });
+  });
+
   it('go from version to version', () => {
     const steps = { 1: (old: Record<string, unknown>) => ({ ...old, a: 1 }), 2: (old: Record<string, unknown>) => ({ ...old, b: Number(old.a) + 1 }) };
     expect(upgrade({ version: 1, seed: 's' }, steps, 3)).toEqual({ version: 3, seed: 's', a: 1, b: 2 });

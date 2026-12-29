@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { fleePrice } from '../../engine/combat/flee.ts';
-import { shotCost, SKILL_BLOCKED, skillCost } from '../../engine/combat/heroActs.ts';
+import { shotCost, SKILL_BLOCKED, skillCost, techniqueCost } from '../../engine/combat/heroActs.ts';
 import { inFight } from '../../engine/combat/hooks.ts';
 import type { SeenState } from '../../engine/map/seenState.ts';
 import type { Action, Element, Fight, Fighter, GameEvent } from '../../engine/types.ts';
-import { describeItem, describeSkill, describeWeapon } from '../describe.ts';
+import { describeItem, describeSkill, describeTechnique, describeWeapon } from '../describe.ts';
 import { useEngine, useGame, useText } from '../game.tsx';
 import { dialogIsOpen } from '../kit/Dialog.tsx';
 import { ElementSign } from '../kit/Things.tsx';
@@ -73,6 +73,7 @@ export function Actions({ state, fight, aim, quiet }: { state: SeenState; fight:
   const price = fleePrice(run, fight.enemies.filter(({ hp }) => hp > 0), cfg);
   const canPayHp = !!cfg.heroes[state.hero].values.hpForMp;
   const shot = shotCost(turn);
+  const technique = describeTechnique(t, cfg, weapon.style);
   const shotName = shot === 0 ? combat.noCost : map.cost(shot);
   const others = gear.weapons.map((one, i) => ({ one, i })).filter(({ i }) => i !== gear.inHand);
   const things = gear.items.length + new Set(state.shards).size + others.length;
@@ -129,6 +130,7 @@ export function Actions({ state, fight, aim, quiet }: { state: SeenState; fight:
       list: () => (
         <>
           <Act {...shared} action={{ type: 'attack', target }} name={combat.attack} element={fight.hero.shard ?? weapon.element} about={combat.about.attack(cfg.combat.attack.mp)} />
+          {technique && <Act {...shared} action={{ type: 'technique', target }} name={technique.name} cost={map.cost(techniqueCost(turn) ?? 0)} element={fight.hero.shard ?? weapon.element} about={technique.note} />}
           {more('skills', map.skills, String(gear.skills.length), gear.skills.length === 0)}
           <Act {...shared} action={{ type: 'shoot', target, ...(aim.weakPointOpen && { weakPoint: true }) }} name={aim.weakPointOpen ? <strong class="hot">{combat.shootWeak}</strong> : combat.shoot} cost={shotName} about={combat.about.shoot} />
           {more('items', combat.items, String(things), things === 0)}
@@ -144,7 +146,7 @@ export function Actions({ state, fight, aim, quiet }: { state: SeenState; fight:
         const shown = describeSkill(t, cfg, skill);
         const action = { type: 'skill', skill: i, target, ...(payHp && { payHp }) } as const;
         const paid = payHp ? forecast(ask(action).events).paid : null;
-        const cost = paid && paid.hp > 0 ? `${paid.hp} HP${paid.mp > 0 ? ` + ${map.cost(paid.mp)}` : ''}` : map.cost(skillCost(turn, i, aim));
+        const cost = paid && paid.hp > 0 ? `${paid.hp} HP${paid.mp > 0 ? ` + ${map.cost(paid.mp)}` : ''}` : map.cost(skillCost(turn, i));
         return <Act key={skill.id} {...shared} action={action} name={shown.name} element={shown.element} cost={cost} about={shown.note} reason={fight.hero.data[SKILL_BLOCKED + i] ? combat.frozen : null} />;
       }),
     },

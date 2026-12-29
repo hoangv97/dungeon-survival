@@ -1,5 +1,5 @@
 /** Which sound belongs to what happened. */
-import type { EventType, GameEvent } from '../engine/types.ts';
+import type { Element as MagicElement, EventType, GameEvent } from '../engine/types.ts';
 import { playVoices } from './player.ts';
 import { SOUNDS } from './sounds.ts';
 import type { SoundName } from './sounds.ts';
@@ -7,6 +7,8 @@ import type { SoundName } from './sounds.ts';
 type Chosen<Type extends EventType> = SoundName | null | ((event: Extract<GameEvent, { type: Type }>) => SoundName | null);
 /** Silent on purpose. The reason is written beside it. */
 const SILENT = null;
+
+const FULL: Record<MagicElement, SoundName> = { fire: 'flare', ice: 'freeze', lightning: 'zap', poison: 'venom', arcane: 'overload', light: 'blinds', dark: 'omen' };
 
 /** Every event is here: a new one without a line fails the build. */
 export const SOUND_OF: { [Type in EventType]: Chosen<Type> } = {
@@ -47,6 +49,11 @@ export const SOUND_OF: { [Type in EventType]: Chosen<Type> } = {
   enemyHit: ({ how, weakPoint }) => (how === 'strong' || weakPoint ? 'strong' : how === 'weak' ? 'dull' : 'strike'),
   shieldBroken: 'shieldBreaks',
   marked: SILENT, // enemyHit
+  effectFull: ({ element }) => FULL[element],
+  doomBurst: 'doom',
+  heroAfflicted: ({ element }) => FULL[element],
+  heroFreed: ({ how }) => (how === 'parried' ? 'safe' : null), // else it just ends
+  statusHurt: SILENT, // changed
   reaction: 'reaction',
   staggered: 'staggers',
   comboStarted: SILENT, // the cues of its hits follow, and must be clear

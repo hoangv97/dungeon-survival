@@ -197,7 +197,7 @@ function Practice({ setup, onAgain, onLeave }: { setup: Setup; onAgain: () => vo
             <progress class="stagger" value={enemy.stagger} max={enemy.staggerMax} aria-label="Stagger" />
             <span class="note">
               {[
-                enemy.shields > 0 && `${enemy.shields} shields`, enemy.mark && `${enemy.mark.element} mark ×${enemy.mark.strength}, ${enemy.mark.turns} turns`,
+                enemy.shields > 0 && `${enemy.shields} shields`, enemy.mark && `${enemy.mark.element} mark ×${enemy.mark.stacks}, ${enemy.mark.turns} turns`,
                 enemy.omens > 0 && `${enemy.omens} omens`, enemy.weakPointOpen && 'WEAK POINT OPEN', enemy.weakened && 'weakened', enemy.fewerHits > 0 && 'fewer hits',
               ].filter(Boolean).join(' · ') || ' '}
             </span>
@@ -216,8 +216,9 @@ function Practice({ setup, onAgain, onLeave }: { setup: Setup; onAgain: () => vo
           <div class="acts">
             {act('Attack', { type: 'attack', target: aim.key }, true)}
             {act('Finale', { type: 'finale', target: aim.key })}
+            {cfg.weapons.techniques[weapon.style] && act('Weapon skill', { type: 'technique', target: aim.key })}
             {weapon.style === 'scythe' && act('Reap', { type: 'reap', target: aim.key })}
-            {state.gear.skills.map(({ id }, i) => act(`${t.gear.skill[id as keyof typeof t.gear.skill]?.name ?? id} (${skillCost(turn, i, aim)} MP)`, { type: 'skill', skill: i, target: aim.key }))}
+            {state.gear.skills.map(({ id }, i) => act(`${t.gear.skill[id as keyof typeof t.gear.skill]?.name ?? id} (${skillCost(turn, i)} MP)`, { type: 'skill', skill: i, target: aim.key }))}
             {act(price ? `Flee (${price.gold} gold)` : 'Flee', { type: 'flee', pay: 'gold' })}
           </div>
           <h2>Before your action</h2>

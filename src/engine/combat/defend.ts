@@ -5,6 +5,7 @@ import { enemyByKey } from './clock.ts';
 import { addStagger, hitEnemy, hitHero } from './damage.ts';
 import { useElement } from './effects.ts';
 import { endEnemyTurn, goOn, opensWeakPoint, settle } from './flow.ts';
+import { afflict, clearStatus } from './heroStatus.ts';
 import { bonus, callRules, weaponOf } from './hooks.ts';
 import { HALO } from './rules/gear.ts';
 
@@ -61,6 +62,7 @@ export function defend(turn: FightTurn, action: Extract<CombatAction, { type: 'd
   combo.answers.push({ answer, result, damage });
   events.push({ type: 'hitAnswered', hit: index, kind: hit.kind, answer, result, damage });
   callRules(turn, (rule, owner) => rule.afterDefence?.(turn, owner, combo, index));
+  if (damage > 0) afflict(turn, enemy, combo);
   combo.next += 1;
   if (settle(turn)) return null;
   if (combo.next < combo.hits.length && enemy.hp > 0) return null;
@@ -71,6 +73,7 @@ export function defend(turn: FightTurn, action: Extract<CombatAction, { type: 'd
     events.push({ type: 'patternLearned', pattern: combo.pattern });
   }
   const allParried = combo.answers.every((one) => one.answer === 'parry' && one.result !== 'miss');
+  if (allParried) clearStatus(turn, 'parried');
   if (enemy.hp > 0 && allParried && combo.hits.length >= combat.counter.minHits - bonus(state, cfg, 'shorterCounter')) {
     events.push({ type: 'comboParried', enemy: enemy.key });
     counterattack(turn, enemy);

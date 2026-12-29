@@ -7,11 +7,12 @@ export const BONUSES = [
   'moreStagger', 'strongerReactions', 'moreReactionDamage', 'strongerItems', 'moreFightGold',
   /** Share off the price of fleeing, rounded up. */
   'cheaperFlee',
+  'firstHitTakenLess',
   /** Power of the Blast of Seventh Seal, compared with a real one. */
   'sealBlast',
   // Whole numbers.
   'maxHp', 'healOnKill', 'healAfterWin', 'goldAfterWin', 'attackMp', 'firstParryMp', 'perfectParryMp', 'perfectDodgeMp', 'firstSwapMp',
-  'counterStagger', 'gaugeAtStart', 'cheaperSkills', 'skillHp', 'longerMarks', 'shorterCounter', 'firstSkillAgain', 'moreWeapons', 'moreSkills', 'freeInShops',
+  'counterStagger', 'gaugeAtStart', 'cheaperSkills', 'skillHp', 'longerMarks', 'shorterCounter', 'firstSkillAgain', 'moreWeapons', 'moreSkills', 'freeInShops', 'chargeAtStart',
 ] as const;
 export type Bonus = (typeof BONUSES)[number];
 

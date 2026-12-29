@@ -208,9 +208,24 @@ export interface Mark {
   element: Element;
   /** Turns of the marked enemy that are left. */
   turns: number;
-  /** 1 is normal strength. */
-  strength: number;
+  /** From 1 to elements.maxStacks. The last one sets off the full effect. */
+  stacks: number;
   echoed: boolean;
+  /** Damage that Doom keeps until it bursts. */
+  stored: number;
+  /** Full Poison: it no longer wears off. */
+  stays: boolean;
+}
+
+/** An effect of an element on the hero. */
+export interface HeroStatus {
+  element: Element;
+  /** Turns of the hero that are left. */
+  turns: number;
+  /** HP it takes each time, or at the end for Dark. */
+  hp: number;
+  /** Ice: the place of the skill that is frozen. */
+  skill?: number;
 }
 
 /** Free space for special rules, such as Heat of the Furnace King. Plain data only. */
@@ -245,6 +260,12 @@ export interface Fighter {
   weakened: { share: number; turns: number } | null;
   /** Hits that are missing from its next combo, from Steam. */
   fewerHits: number;
+  /** Loses its next turn, from Ice. */
+  frozen: boolean;
+  /** Its next attack misses with some hits, from Light. */
+  blinded: boolean;
+  /** Elements whose full effect cannot come again yet, and for how many of its turns. */
+  resists: Table<Element, number>;
   data: RuleData;
 }
 
@@ -264,6 +285,9 @@ export interface HeroInFight {
   guarded: { hits: number; damageTimes: number }[];
   /** More damage until the end of this turn, as a share. */
   bonusDamage: number;
+  /** Orb: MP spent on skills. */
+  charge: number;
+  status: HeroStatus | null;
   data: RuleData;
 }
 
@@ -350,9 +374,9 @@ export type Condition = { if: 'marked'; element: Element } | { if: 'lowHp'; belo
 /** One small thing that happens. Skills, items, events and rooms are lists of these. */
 export type Effect =
   // In fights. "power" is a factor on the power of the weapon in hand.
-  | { do: 'damage'; power: number; to?: Target; hits?: number; neverWeak?: boolean; more?: Condition & { times: number }; markTimes?: number }
+  | { do: 'damage'; power: number; to?: Target; hits?: number; neverWeak?: boolean; more?: Condition & { times: number }; stacks?: number; pierces?: boolean; perCharge?: number }
   | { do: 'stagger'; amount: number; to?: Target }
-  | { do: 'mark'; element: Element; strength: number; to?: Target }
+  | { do: 'mark'; element: Element; stacks: number; to?: Target }
   | { do: 'healFromDamage'; share: number }
   | { do: 'removeShields' }
   | { do: 'turnShift'; who: 'hero' | 'enemy'; turns: number }
@@ -388,6 +412,8 @@ export type CombatAction =
   | { type: 'attack'; target: number }
   /** payHp is for the Reaper. */
   | { type: 'skill'; skill: number; target: number; payHp?: boolean }
+  /** The skill of the weapon in hand. */
+  | { type: 'technique'; target: number }
   | { type: 'finale'; target: number }
   | { type: 'reap'; target: number }
   | { type: 'shoot'; target: number; weakPoint?: boolean }
@@ -460,10 +486,15 @@ export type GameEvent =
   // Fights
   | { type: 'fightStarted'; reason: FightReason; enemies: FighterId[] }
   | { type: 'turnStarted'; actor: ActorKey }
-  | { type: 'heroActed'; action: 'attack' | 'skill' | 'finale' | 'reap' | 'shoot' | 'counter'; skill?: SkillId; element: Element }
+  | { type: 'heroActed'; action: 'attack' | 'skill' | 'technique' | 'finale' | 'reap' | 'shoot' | 'counter'; skill?: SkillId; element: Element }
   | { type: 'enemyHit'; enemy: number; damage: number; element: Element | null; how: 'strong' | 'weak' | 'normal'; weakPoint?: boolean }
   | { type: 'shieldBroken'; enemy: number }
-  | { type: 'marked'; enemy: number; element: Element }
+  | { type: 'marked'; enemy: number; element: Element; stacks: number }
+  | { type: 'effectFull'; enemy: number; element: Element }
+  | { type: 'doomBurst'; enemy: number; damage: number }
+  | { type: 'heroAfflicted'; element: Element; by: number }
+  | { type: 'heroFreed'; element: Element; how: 'over' | 'parried' }
+  | { type: 'statusHurt'; element: Element; damage: number }
   | { type: 'reaction'; reaction: ReactionId; enemy: number }
   | { type: 'staggered'; enemy: number }
   | { type: 'comboStarted'; enemy: number; pattern: PatternKey }
@@ -494,7 +525,7 @@ export interface FightTurn extends Turn {
 export interface DamageStep {
   from: ActorKey;
   to: ActorKey;
-  source: 'attack' | 'skill' | 'finale' | 'reap' | 'shoot' | 'counter' | 'reaction' | 'mark' | 'enemyHit';
+  source: 'attack' | 'skill' | 'finale' | 'reap' | 'shoot' | 'counter' | 'reaction' | 'mark' | 'effect' | 'enemyHit';
   element: Element | null;
   base: number;
   times: number;
@@ -649,15 +680,17 @@ export interface Config {
     beats: Record<Element, Element>;
     strong: number;
     weak: number;
+    maxStacks: number;
     markTurns: number;
+    /** What each stack does, then the full effect. "pause" is how many of its turns an enemy is safe from the same full effect. */
     marks: {
-      fire: { damage: number };
-      ice: { slower: number };
-      lightning: { stagger: number };
-      poison: { damage: number };
-      arcane: { cheaper: number };
-      light: { shots: number };
-      dark: { heal: number };
+      fire: { damage: number; flare: number; spreads: number };
+      ice: { slower: number; strongLater: number; pause: number };
+      lightning: { stagger: number; bolt: number; jump: number; boltStagger: number };
+      poison: { damage: number; turns: number };
+      arcane: { moreDamage: number; mp: number; pause: number };
+      light: { weaker: number; misses: number; pause: number };
+      dark: { stores: number };
       /** Damage over time grows by this share for each rank above 1. */
       perRank: number;
     };
@@ -665,11 +698,23 @@ export interface Config {
       blast: { pair: [Element, Element]; power: number };
       shatter: { pair: [Element, Element]; stagger: number };
       steam: { pair: [Element, Element]; fewerHits: number };
-      contagion: { pair: [Element, Element]; strength: number };
+      contagion: { pair: [Element, Element]; stacks: number };
       wither: { pair: [Element, Element]; share: number; turns: number };
       sunfire: { pair: [Element, Element]; heal: number };
       eclipse: { pair: [Element, Element]; power: number; stagger: number };
-      echo: { stronger: number; turns: number };
+      echo: { stacks: number; turns: number };
+    };
+    /** Effects on the hero, from elites, minibosses and bosses. HP grow with the rank like damage over time. */
+    onHero: {
+      turns: number;
+      fire: { hp: number };
+      poison: { hp: number; turns: number };
+      dark: { hp: number };
+      lightning: { mp: number };
+      arcane: { dearer: number };
+      light: { lessDamage: number };
+      /** They do this with rules of their own. */
+      notFrom: FighterId[];
     };
     /** Share of enemies with the element of the boss. */
     bossShare: number;
@@ -699,6 +744,10 @@ export interface Config {
       staff: { max: number; damage: number };
       scythe: { max: number; reap: number };
       bow: { shot: number; attack: number };
+      daggers: { strikes: number; attack: number };
+      hammer: { attack: number; stagger: number; later: number };
+      orb: { max: number; attack: number };
+      spear: { behind: number; alone: number };
     };
     groups: { monsterRoom: { min: number; max: number }; swarmRoom: number; event: number };
   };
@@ -725,7 +774,12 @@ export interface Config {
     values: Record<string, number>;
   }>;
   slots: { weapons: number; skills: number; charms: number; items: number };
-  weapons: { power: number[]; traits: Table<TraitId, Special> };
+  weapons: {
+    power: number[];
+    traits: Table<TraitId, Special>;
+    /** Skills that come with a weapon. */
+    techniques: Table<WeaponStyle, { mp: number; stagger: number; omens?: number; effects: Effect[] }>;
+  };
   skills: Table<SkillId, { element: Element; mp: number; stagger?: number; effects: Effect[] }>;
   skillUpgrade: { bigger: number; cheaper: number };
   charms: Table<CharmId, Special>;

@@ -2,7 +2,7 @@ import type { Config } from '../src/engine/types.ts';
 
 /** Skills (RULE.md section 12). power 1 is 100% of the power of the weapon. Stagger is combat.skillStagger unless it is here. */
 export const skills: Config['skills'] = {
-  kindle: { element: 'fire', mp: 1, effects: [{ do: 'damage', power: 0.6, markTimes: 2 }] },
+  kindle: { element: 'fire', mp: 1, effects: [{ do: 'damage', power: 0.6, stacks: 2 }] },
   cinderCut: { element: 'fire', mp: 2, effects: [{ do: 'damage', power: 1.6 }] },
   wildfire: { element: 'fire', mp: 4, effects: [{ do: 'damage', power: 1.3, to: 'allEnemies' }] },
   pyre: { element: 'fire', mp: 6, effects: [{ do: 'damage', power: 3.8 }] },
@@ -17,7 +17,7 @@ export const skills: Config['skills'] = {
   stormStep: { element: 'lightning', mp: 3, effects: [{ do: 'damage', power: 1.5 }, { do: 'turnShift', who: 'hero', turns: -0.5 }] },
   thunderhead: { element: 'lightning', mp: 5, stagger: 35, effects: [{ do: 'damage', power: 0.6, hits: 5 }] },
 
-  venomKiss: { element: 'poison', mp: 2, effects: [{ do: 'damage', power: 1, markTimes: 2 }] },
+  venomKiss: { element: 'poison', mp: 2, effects: [{ do: 'damage', power: 1, stacks: 2 }] },
   miasma: { element: 'poison', mp: 3, effects: [{ do: 'damage', power: 0.8, to: 'allEnemies' }] },
   lastDrop: { element: 'poison', mp: 3, effects: [{ do: 'damage', power: 1.6, more: { if: 'lowHp', below: 0.3, times: 2 } }] },
   rotBloom: { element: 'poison', mp: 4, effects: [{ do: 'damage', power: 2, more: { if: 'marked', element: 'poison', times: 1.5 } }] },

@@ -38,6 +38,26 @@ describe('the combat screen', () => {
     }
   });
 
+  it('shows the effects of elements on both sides, and the skill of the weapon', async () => {
+    const seen = async (name: 'effects1' | 'effects2' | 'effects3') => {
+      page = await openPage({ start: withDefence(FIXTURES[name](), 'noTiming') });
+      expect(withoutReason(page)).toEqual([]);
+      const pictures = page.elements().filter((element) => element.matches('.element-on')).length;
+      const words = page.words();
+      if (name !== 'effects3') await page.close();
+      return [pictures, words] as const;
+    };
+    // One on the hero, one on each enemy.
+    for (const [name, texts] of [['effects1', ['Burn', 'Poison', 'does not wear off', 'Doom', 'stored: 14', 'Charge 5 of 8', 'Starfall']],
+      ['effects2', ['Frozen skill', 'Shock', 'Hex', 'Frozen: loses a turn', 'Skewer']], ['effects3', ['Dazzle', 'Chill', 'Blind: misses with some hits', 'Earthshaker']]] as const) {
+      const [pictures, words] = await seen(name);
+      expect(pictures, name).toBe(4);
+      for (const text of texts) expect(words).toContain(text);
+    }
+    await page.press('Earthshaker');
+    expect(page.store.get().state!.mp).toBeLessThan(6);
+  });
+
   it('has the hero on the left, and the windows in the same order', async () => {
     page = await openPage({ start: FIXTURES.fightTurn() });
     const order = (names: string[]) => page.elements().flatMap((element) => names.filter((name) => element.matches(name)));

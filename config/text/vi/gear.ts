@@ -1,9 +1,10 @@
-import type { Config, ItemId, SkillId, Special } from '../../../src/engine/types.ts';
-import { numbersOf, percent, skillNumbers } from '../numbers.ts';
+import type { Config, ItemId, SkillId, Special, WeaponStyle } from '../../../src/engine/types.ts';
+import { numbersOf, percent, skillNumbers, techniqueNumbers } from '../numbers.ts';
 import type { gear as en } from '../en/gear.ts';
 
 const n = (cfg: Config, id: ItemId) => numbersOf(cfg.items[id]!.effects);
 const skill = (id: SkillId, text: (s: ReturnType<typeof skillNumbers>) => string) => (cfg: Config) => text(skillNumbers(cfg, id));
+const technique = (style: WeaponStyle, text: (s: ReturnType<typeof techniqueNumbers>) => string) => (cfg: Config) => text(techniqueNumbers(cfg, style));
 const values = (find: (cfg: Config) => Special, text: (v: Record<string, number>, cfg: Config) => string) => (cfg: Config) => text(find(cfg).values ?? {}, cfg);
 
 /** Heroes, weapons, skills, charms, consumables, trophies and curses. */
@@ -25,12 +26,40 @@ export const gear: typeof en = {
       name: 'Cung Thủ',
       passive: (cfg: Config) => `${cfg.heroes.archer.values.freeShots} phát bắn chính xác đầu tiên trong mỗi trận không tốn MP.`,
     },
+    plagueDoctor: {
+      name: 'Bác Sĩ Dịch Hạch',
+      passive: (cfg: Config) => `Bỏng và Trúng Độc gây thêm ${percent(cfg.heroes.plagueDoctor.values.moreMarkDamage!)} sát thương.`,
+    },
+    templar: {
+      name: 'Hiệp Sĩ Thánh Điện',
+      passive: (cfg: Config) => `Đòn đầu tiên trúng bạn trong mỗi trận gây ít hơn ${percent(cfg.heroes.templar.values.firstHitTakenLess!)} sát thương.`,
+    },
+    stargazer: {
+      name: 'Người Ngắm Sao',
+      passive: (cfg: Config) => `Bắt đầu mỗi trận với ${cfg.heroes.stargazer.values.chargeAtStart} tích năng cho Quả Cầu.`,
+    },
+    lancer: {
+      name: 'Thương Sĩ',
+      passive: (cfg: Config) => `Hành động chính đầu tiên trong mỗi trận gây thêm ${percent(cfg.heroes.lancer.values.firstActionDamage!)} sát thương.`,
+    },
   },
   style: {
     blade: 'Kiếm',
     staff: 'Trượng',
     scythe: 'Lưỡi Hái',
     bow: 'Cung',
+    daggers: 'Song Dao',
+    hammer: 'Búa',
+    orb: 'Quả Cầu',
+    spear: 'Giáo',
+  },
+  technique: {
+    daggers: { name: 'Mưa Dao', effect: technique('daggers', (s) => `${s.p('power')} sức mạnh lên mọi kẻ địch. Mỗi kẻ nhận ${s.n('stacks')} tầng nguyên tố của vũ khí.`) },
+    hammer: { name: 'Chấn Động', effect: technique('hammer', (s) => `${s.p('power')} sức mạnh và ${s.stagger} choáng lên mọi kẻ địch.`) },
+    orb: { name: 'Sao Rơi', effect: technique('orb', (s) => `${s.p('power')} sức mạnh lên mọi kẻ địch, thêm ${s.p('perCharge')} cho mỗi tích năng. Dùng hết tích năng.`) },
+    spear: { name: 'Xuyên Thấu', effect: technique('spear', (s) => `${s.p('power')} sức mạnh lên mọi kẻ địch, xuyên qua khiên.`) },
+    bow: { name: 'Mưa Tên', effect: technique('bow', (s) => `${s.p('power')} sức mạnh lên mọi kẻ địch.`) },
+    scythe: { name: 'Mùa Gặt', effect: technique('scythe', (s) => `${s.p('power')} sức mạnh và ${s.omens} điềm báo lên mọi kẻ địch.`) },
   },
   trait: {
     keen: {
@@ -55,7 +84,7 @@ export const gear: typeof en = {
     },
     resonant: {
       name: 'Cộng Hưởng',
-      effect: values((cfg) => cfg.weapons.traits.resonant!, (v) => `Dấu ấn của bạn kéo dài thêm ${v.longerMarks} lượt.`),
+      effect: values((cfg) => cfg.weapons.traits.resonant!, (v) => `Hiệu ứng bạn gây lên kẻ địch kéo dài thêm ${v.longerMarks} lượt.`),
     },
     vengeful: {
       name: 'Thù Hận',
@@ -69,7 +98,7 @@ export const gear: typeof en = {
   skill: {
     kindle: {
       name: 'Nhóm Lửa',
-      effect: skill('kindle', (s) => `${s.p('power')} sức mạnh. Dấu Lửa mạnh gấp ${s.n('markTimes')} lần.`),
+      effect: skill('kindle', (s) => `${s.p('power')} sức mạnh. Để lại ${s.n('stacks')} tầng Bỏng.`),
     },
     cinderCut: {
       name: 'Nhát Chém Than Hồng',
@@ -117,7 +146,7 @@ export const gear: typeof en = {
     },
     venomKiss: {
       name: 'Nụ Hôn Độc',
-      effect: skill('venomKiss', (s) => `${s.p('power')} sức mạnh. Dấu Độc mạnh gấp ${s.n('markTimes')} lần.`),
+      effect: skill('venomKiss', (s) => `${s.p('power')} sức mạnh. Để lại ${s.n('stacks')} tầng Trúng Độc.`),
     },
     miasma: {
       name: 'Chướng Khí',
@@ -129,7 +158,7 @@ export const gear: typeof en = {
     },
     rotBloom: {
       name: 'Hoa Mục Rữa',
-      effect: skill('rotBloom', (s) => `${s.p('power')} sức mạnh. Gấp ${s.n('more')} lần nếu kẻ địch có dấu Độc.`),
+      effect: skill('rotBloom', (s) => `${s.p('power')} sức mạnh. Gấp ${s.n('more')} lần nếu kẻ địch đang trúng độc.`),
     },
     borrowedThought: {
       name: 'Ý Nghĩ Vay Mượn',

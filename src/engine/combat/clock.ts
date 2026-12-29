@@ -8,7 +8,7 @@ export const enemyByKey = (fight: Fight, key: number): Fighter | undefined => fi
 export function waitOf(fight: Fight, actor: ActorKey, cfg: Config): number {
   if (actor === 'hero') return 1 / cfg.combat.heroSpeed;
   const { speed, mark } = enemyByKey(fight, actor)!;
-  return 1 / (speed * (mark?.element === 'ice' ? 1 - cfg.elements.marks.ice.slower * mark.strength : 1));
+  return 1 / (speed * (mark?.element === 'ice' ? 1 - cfg.elements.marks.ice.slower * mark.stacks : 1));
 }
 
 /** The earliest. Enemies win ties, so nobody of the same speed as the hero is passed twice. */

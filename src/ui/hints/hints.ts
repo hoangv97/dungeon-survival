@@ -23,6 +23,7 @@ const WHEN: Record<HintId, (state: SeenState, cfg: Config) => boolean> = {
   focus: ({ fight }) => !!fight?.combo && fight.defence === 'noTiming',
   firstFight: ({ fight }) => !!fight && !fight.combo,
   boss: ({ fight }) => !!fight && !fight.combo && (fight.reason === 'boss' || fight.reason === 'stuck'),
+  effect: ({ fight }) => !!fight && !fight.combo && fight.enemies.some(({ hp, mark }) => hp > 0 && mark),
   reaction: ({ fight }) => !!fight && !fight.combo && fight.enemies.some(({ hp, mark }) => hp > 0 && mark),
   stagger: ({ fight }) => !!fight && !fight.combo && fight.enemies.some(({ hp, stagger, staggerMax }) => hp > 0 && half(stagger, staggerMax)),
   elements: ({ fight }) => !!fight && !fight.combo && fight.round > 1,

@@ -6,7 +6,8 @@ import { enemyByKey, living, nextActor, orderOf, waitOf } from './clock.ts';
 import { round } from './damage.ts';
 import { callRules, fightRng } from './hooks.ts';
 import { ORDER_HIDDEN } from './rules/bosses.ts';
-import { markHurts } from './marks.ts';
+import { statusHurts, statusTurnEnds } from './heroStatus.ts';
+import { isStrong, markHurts, markTurnEnds } from './marks.ts';
 
 /** Ends the fight if someone lost. Returns true if it is over. */
 export function settle(turn: FightTurn): boolean {
@@ -32,6 +33,7 @@ export const showOrder = ({ fight, cfg }: FightTurn): void => {
 export function startHeroTurn(turn: FightTurn): void {
   turn.events.push({ type: 'turnStarted', actor: 'hero' });
   callRules(turn, (rule, owner) => rule.turnStart?.(turn, owner, 'hero'));
+  statusHurts(turn);
   if (!settle(turn)) showOrder(turn);
 }
 
@@ -40,6 +42,7 @@ export function endHeroTurn(turn: FightTurn): void {
   const { fight, cfg } = turn;
   const { hero } = fight;
   callRules(turn, (rule, owner) => rule.turnEnd?.(turn, owner, 'hero'));
+  statusTurnEnds(turn);
   for (const enemy of fight.enemies) enemy.weakPointOpen = false;
   Object.assign(hero, { itemUsed: false, weaponSwapped: false, shardBroken: false, bonusDamage: 0 });
   hero.nextTurn += waitOf(fight, 'hero', cfg);
@@ -50,6 +53,14 @@ const patternsOf = ({ id, secondHalf }: Fighter, { cfg }: Turn): { patterns: Rec
   const { patterns, order, secondHalf: later } = isBoss(id) ? bossDef(cfg, id) : enemyDef(cfg, id);
   return { patterns, order: secondHalf && later ? later : order };
 };
+
+/** Blind: a part of the hits is gone, but never all. A single one is weaker instead. */
+function missSome({ cfg }: FightTurn, enemy: Fighter, combo: Combo): void {
+  const { misses } = cfg.elements.marks.light;
+  enemy.blinded = false;
+  if (combo.hits.length === 1) combo.hits = combo.hits.map((hit) => ({ ...hit, damage: hit.damage * (1 - misses) }));
+  else combo.hits.splice(Math.max(1, Math.ceil(combo.hits.length * (1 - misses))));
+}
 
 /** The next attack of an enemy, after every rule and reaction that changes it. */
 function nextCombo(turn: FightTurn, enemy: Fighter): Combo {
@@ -64,6 +75,7 @@ function nextCombo(turn: FightTurn, enemy: Fighter): Combo {
   callRules(turn, (rule, owner) => rule.comboStart?.(turn, owner, combo));
   combo.hits.splice(Math.max(0, combo.hits.length - enemy.fewerHits));
   enemy.fewerHits = 0;
+  if (enemy.blinded) missSome(turn, enemy, combo);
 
   // What a rule has hidden stays hidden. Half of the others are, until the pattern is learned.
   combo.hidden = combo.hidden.filter((hit) => hit < combo.hits.length);
@@ -82,21 +94,20 @@ export function endEnemyTurn(turn: FightTurn, enemy: Fighter): void {
   const { fight, cfg } = turn;
   callRules(turn, (rule, owner) => rule.turnEnd?.(turn, owner, enemy.key));
   enemy.nextTurn += waitOf(fight, enemy.key, cfg);
-  if (enemy.mark && --enemy.mark.turns <= 0) enemy.mark = null;
   if (enemy.weakened && --enemy.weakened.turns <= 0) enemy.weakened = null;
+  markTurnEnds(turn, enemy);
 }
 
 /** After a lost turn the bar is empty, and longer for the strongest enemies. */
 function loseTurn({ cfg }: FightTurn, enemy: Fighter): void {
-  const strong = isBoss(enemy.id) || enemyDef(cfg, enemy.id).tier === 'miniboss';
   enemy.staggered = false;
   enemy.stagger = 0;
-  if (strong) enemy.staggerMax = round(enemy.staggerMax * (1 + cfg.combat.staggered.longerEachTime));
+  if (isStrong(enemy, cfg)) enemy.staggerMax = round(enemy.staggerMax * (1 + cfg.combat.staggered.longerEachTime));
 }
 
 /** Plays enemy turns until there is something to answer, the hero may act, or the fight is over. */
 export function goOn(turn: FightTurn): void {
-  const { fight, events } = turn;
+  const { fight, events, cfg } = turn;
   while (!settle(turn)) {
     const actor = nextActor(fight);
     if (actor === 'hero') {
@@ -111,8 +122,14 @@ export function goOn(turn: FightTurn): void {
     callRules(turn, (rule, owner) => rule.turnStart?.(turn, owner, actor));
     markHurts(turn, enemy);
     if (enemy.hp <= 0 || settle(turn)) continue;
-    if (enemy.staggered) loseTurn(turn, enemy);
-    else {
+    if (enemy.staggered) {
+      loseTurn(turn, enemy);
+      enemy.frozen = false;
+    } else if (enemy.frozen) {
+      // The pause until it can freeze again counts turns in which it acts.
+      enemy.frozen = false;
+      enemy.resists.ice = cfg.elements.marks.ice.pause + 1;
+    } else {
       const combo = nextCombo(turn, enemy);
       if (combo.hits.length > 0) {
         fight.combo = combo;

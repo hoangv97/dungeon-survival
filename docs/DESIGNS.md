@@ -65,7 +65,7 @@ From half HP on, a boss gets more parts: `SECOND_LOOK` in `bosses.ts`. `behind` 
 
 ### The start screen
 
-`src/ui/screens/TitlePicture.tsx` puts the 4 heroes before the countdown window of the style. It changes with both. The icon of the browser tab is `public/icon.svg`.
+`src/ui/screens/TitlePicture.tsx` puts the 8 heroes in two rows before the countdown window of the style. It changes with both. The icon of the browser tab is `public/icon.svg`.
 
 ### Keep in mind
 

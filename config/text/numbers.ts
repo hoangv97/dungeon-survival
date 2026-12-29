@@ -1,5 +1,5 @@
 /** Numbers of the config for texts, so a text never says something else than the game does. */
-import type { Config, Effect, SkillId } from '../../src/engine/types.ts';
+import type { Config, Effect, SkillId, WeaponStyle } from '../../src/engine/types.ts';
 
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -24,4 +24,11 @@ export function numbersOf(effects: Effect[]): Record<string, number> {
 export function skillNumbers(cfg: Config, id: SkillId) {
   const numbers = numbersOf(cfg.skills[id]!.effects);
   return { n: (name: string) => numbers[name]!, p: (name: string) => percent(numbers[name]!), stagger: cfg.skills[id]!.stagger ?? cfg.combat.skillStagger };
+}
+
+/** The same for the skill of a weapon that has one. */
+export function techniqueNumbers(cfg: Config, style: WeaponStyle) {
+  const { effects, stagger, omens = 1 } = cfg.weapons.techniques[style]!;
+  const numbers = numbersOf(effects);
+  return { n: (name: string) => numbers[name]!, p: (name: string) => percent(numbers[name]!), stagger, omens };
 }

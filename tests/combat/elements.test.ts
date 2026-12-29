@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { waitOf } from '../../src/engine/combat/clock.ts';
-import { skillCost } from '../../src/engine/combat/heroActs.ts';
-import { inFight } from '../../src/engine/combat/hooks.ts';
 import { reactionOf } from '../../src/engine/combat/marks.ts';
 import { ELEMENTS } from '../../src/engine/ids.ts';
 import type { Element, ReactionId } from '../../src/engine/types.ts';
-import { damages, testConfig, TestFight } from './tools.ts';
+import { damages, mark, testConfig, TestFight } from './tools.ts';
 
 const cfg = testConfig();
 /** RULE.md section 10. */
@@ -26,7 +24,7 @@ function marked(a: Element, b: Element, more: { enemies?: number; staggerMax?: n
   const fight = new TestFight({
     weapon: { element: b }, enemies: Array.from({ length: more.enemies ?? 1 }, () => ({ id: 'slowHusk' as const, element: neutral })),
   });
-  fight.enemy().mark = { element: a, turns: 2, strength: 1, echoed: false };
+  fight.enemy().mark = mark(a);
   if (more.staggerMax) fight.enemy().staggerMax = more.staggerMax;
   return fight;
 }
@@ -57,25 +55,25 @@ describe('marks', () => {
   it('are left by a hit, last 2 turns of the enemy, and one replaces another that does not fit', () => {
     const fight = new TestFight({ weapon: { element: 'light' } });
     shoot(fight);
-    expect(fight.enemy().mark).toEqual({ element: 'light', turns: 2, strength: 1, echoed: false });
-    fight.enemy().mark = { element: 'ice', turns: 1, strength: 1, echoed: false };
+    expect(fight.enemy().mark).toEqual(mark('light'));
+    fight.enemy().mark = mark('ice', 1, { turns: 1 });
     shoot(fight);
     expect(fight.enemy().mark).toMatchObject({ element: 'light', turns: 2 });
   });
 
   it('of Fire and Poison hurt at the start of the enemy\'s turn, more for higher ranks, for 2 turns', () => {
     const fight = new TestFight({ skills: ['glacierWall'], enemies: [{ id: 'slowHusk', rank: 3 }] });
-    fight.enemy().mark = { element: 'poison', turns: 2, strength: 1, echoed: false };
-    // 4 × (1 + 2 × 0.5)
-    expect(damages(fight.skill())).toEqual([8]);
+    fight.enemy().mark = mark('poison');
+    // 2 × (1 + 2 × 0.5)
+    expect(damages(fight.skill())).toEqual([4]);
     fight.defendAll();
     fight.state.mp = 10;
-    expect(damages(fight.skill())).toEqual([8]);
+    expect(damages(fight.skill())).toEqual([4]);
     fight.defendAll();
     expect(fight.enemy().mark).toBeNull();
   });
 
-  it('of double strength hurt twice as much', () => {
+  it('with 2 stacks hurt twice as much', () => {
     const fight = new TestFight({ skills: ['kindle'], enemies: [{ id: 'slowHusk', element: 'light' }] });
     // 8 × 0.6, then 3 × 2
     expect(damages(fight.skill())).toEqual([5, 6]);
@@ -84,27 +82,23 @@ describe('marks', () => {
   it('of Ice make the wait for the next turn longer', () => {
     const { fight, cfg: own } = new TestFight();
     const before = waitOf(fight, 0, own);
-    fight.enemies[0]!.mark = { element: 'ice', turns: 2, strength: 1, echoed: false };
-    expect(waitOf(fight, 0, own)).toBeCloseTo(before / 0.8);
+    fight.enemies[0]!.mark = mark('ice');
+    expect(waitOf(fight, 0, own)).toBeCloseTo(before / 0.92);
   });
 
-  it('of Lightning add stagger, of Light help shots, of Dark heal, and of Arcane make skills cheaper', () => {
+  it('of Lightning add stagger, of Arcane add damage, and of Dark store damage', () => {
     const lightning = marked('lightning', 'lightning');
     lightning.attack();
-    expect(lightning.enemy().stagger).toBe(10); // 8 × 1.25
+    expect(lightning.enemy().stagger).toBe(9); // 8 × 1.08
 
-    const light = marked('light', 'light');
-    expect(damages(shoot(light))).toEqual([4]); // 8 × 0.35 × 1.5 = 4.2
+    const arcane = marked('arcane', 'arcane');
+    arcane.enemy().mark!.stacks = 2;
+    expect(damages(arcane.attack())).toEqual([9]); // 8 × 1.12
 
     const dark = marked('dark', 'dark');
-    dark.state.hp = 30;
+    dark.enemy().mark!.stacks = 2;
     dark.attack();
-    expect(dark.state.hp).toBe(31); // 10% of 8
-
-    const arcane = new TestFight({ skills: ['frostNail', 'kindle', 'glacierWall'] });
-    arcane.enemy().mark = { element: 'arcane', turns: 2, strength: 1, echoed: false };
-    const turn = inFight({ state: arcane.state, events: [], cfg: arcane.cfg });
-    expect([0, 1, 2].map((skill) => skillCost(turn, skill, arcane.enemy()))).toEqual([1, 1, 3]);
+    expect(dark.enemy().mark!.stored).toBeCloseTo(1.6);
   });
 });
 
@@ -154,10 +148,10 @@ describe('reactions', () => {
     expect(fight.fight.round).toBe(2);
   });
 
-  it('Contagion poisons all with double strength', () => {
+  it('Contagion gives all 2 stacks of Poison', () => {
     const fight = marked('lightning', 'poison', { enemies: 2 });
     shoot(fight);
-    for (const enemy of fight.fight.enemies) expect(enemy.mark).toMatchObject({ element: 'poison', strength: 2 });
+    for (const enemy of fight.fight.enemies) expect(enemy.mark).toMatchObject({ element: 'poison', stacks: 2 });
   });
 
   it('Wither lowers damage by 30% for 2 of its turns', () => {
@@ -181,14 +175,14 @@ describe('reactions', () => {
     expect(sunfire.state.hp).toBe(38);
 
     const eclipse = marked('light', 'dark', { staggerMax: 99 });
-    expect(damages(shoot(eclipse))).toEqual([4, 12]);
+    expect(damages(shoot(eclipse))).toEqual([3, 12]);
     expect(eclipse.enemy().stagger).toBe(4 + 15);
   });
 
   it.each([['arcane', 'fire'], ['fire', 'arcane']] as const)('Echo keeps the other mark, stronger and longer: %s then %s', (a, b) => {
     const fight = marked(a, b);
     shoot(fight);
-    expect(fight.enemy().mark).toEqual({ element: 'fire', turns: 3, strength: 1.5, echoed: true });
+    expect(fight.enemy().mark).toEqual(mark('fire', 2, { turns: 3, echoed: true }));
   });
 
   it('an echoed mark does not echo again', () => {

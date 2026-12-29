@@ -31,10 +31,12 @@ describe('hints', () => {
     late.fight!.round = 2;
     const untimed = fightCombo();
     untimed.fight!.defence = 'noTiming';
+    const marked = fightTurn();
+    marked.fight!.enemies[0]!.mark = { element: 'fire', stacks: 1, turns: 2, echoed: false, stored: 0, stays: false };
     const moments: Record<HintId, [yes: GameState, no: GameState]> = {
       firstDoor: [atDoor, fightTurn()], energy: [explored(), newRun()], countdown: [explored(), newRun()], fog: [foggy, newRun()], nest: [near, fightTurn()],
       firstFight: [fightTurn(), fightCombo()], dodge: [fightCombo(), untimed], parry: [fightCombo(), fightTurn()], focus: [untimed, fightCombo()],
-      elements: [late, fightTurn()], reaction: [bossHalf(), fightTurn()], stagger: [bossHalf(), fightTurn()], boss: [bossHalf(), fightTurn()],
+      elements: [late, fightTurn()], effect: [marked, fightTurn()], reaction: [bossHalf(), fightTurn()], stagger: [bossHalf(), fightTurn()], boss: [bossHalf(), fightTurn()],
     };
     expect(Object.keys(moments).sort()).toEqual([...HINT_IDS].sort());
     for (const id of HINT_IDS) expect([fits(id, moments[id][0]), fits(id, moments[id][1])], id).toEqual([true, false]);

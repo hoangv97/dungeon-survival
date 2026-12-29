@@ -266,7 +266,7 @@ describe('at 0 energy', () => {
     expect(events).toContainEqual({ type: 'bossComes', boss: run.state.bosses[0], stuck: true });
     const boss = cfg.bosses[run.state.bosses[0]!]!;
     expect(run.state.fight).toMatchObject({ reason: 'stuck', ground: { kind: 'element', element: 'fire' } });
-    expect(run.state.fight!.enemies[0]).toMatchObject({ maxHp: Math.round(boss.hp[0] * 1.2) });
+    expect(run.state.fight!.enemies[0]).toMatchObject({ maxHp: Math.round(boss.hp[0] * 1.2 * cfg.combat.enemyHp) });
     expect(run.state.fight!.enemies[0]!.damage).toBeCloseTo(boss.damage[0] * 1.2);
     expect(run.state.map.player).toBe(at(1));
   });
@@ -445,7 +445,7 @@ describe('going on after the third boss', () => {
     run.enter(at(2));
     const [boss] = run.state.fight!.enemies;
     const def = cfg.bosses[fourth!]!;
-    expect(boss!.maxHp).toBe(Math.round(def.hp.at(-1)! * (1 + cfg.run.endless.bossHp)));
+    expect(boss!.maxHp).toBe(Math.round(def.hp.at(-1)! * (1 + cfg.run.endless.bossHp) * cfg.combat.enemyHp));
     expect(boss!.damage).toBeCloseTo(def.damage.at(-1)! * (1 + cfg.run.endless.bossDamage));
     run.win();
     // Only the third one ends a run.

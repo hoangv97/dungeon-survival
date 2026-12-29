@@ -8,6 +8,9 @@ import type { Options } from '../combat/tools.ts';
 function fight(options: Options): TestFight {
   const cfg = configFor('normal');
   cfg.combat.enemyHp = 100;
+  // The hero's Light hits must not change what enemies do. tests/combat/effects.test.ts is about that.
+  cfg.elements.marks.light.weaker = 0;
+  cfg.elements.maxStacks = 1000;
   const one = new TestFight({ cfg, ...options });
   Object.assign(one.state, { hp: 1000, maxHp: 1000 });
   return one;

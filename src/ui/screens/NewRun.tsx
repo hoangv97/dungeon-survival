@@ -3,7 +3,7 @@ import { configFor } from '../../../config/index.ts';
 import { say } from '../../../config/text/index.ts';
 import { DIFFICULTIES, HEROES } from '../../engine/ids.ts';
 import type { Difficulty, HeroId } from '../../engine/types.ts';
-import { colorOf, describeSkill, describeWeapon } from '../describe.ts';
+import { colorOf, describeSkill, describeWeapon, styleNote } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useGame, useText } from '../game.tsx';
 import { Button } from '../kit/index.tsx';
@@ -43,7 +43,7 @@ export function NewRun({ replaces, onBack, onStart }: { replaces: boolean; onBac
           );
         })}
       </div>
-      <p class="note">{t.gear.style[cfg.heroes[hero].weapon.style]}: {say(t.screens.style[cfg.heroes[hero].weapon.style], cfg)}</p>
+      <p class="note">{t.gear.style[cfg.heroes[hero].weapon.style]}: {styleNote(t, cfg, cfg.heroes[hero].weapon.style)}</p>
       <h2>{t.screens.chooseDifficulty}</h2>
       <div class="row">
         {DIFFICULTIES.map((id) => <button type="button" class="card" key={id} aria-pressed={difficulty === id} onClick={() => setDifficulty(id)}><strong>{t.common.difficulty[id]}</strong></button>)}

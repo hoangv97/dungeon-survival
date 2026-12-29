@@ -23,7 +23,7 @@ function toFighter(spawn: Spawn, key: number, state: GameState, cfg: Config, bos
     key, id: spawn.id, element: spawn.element, rank: spawn.rank, hp: spawn.hp ?? maxHp, maxHp,
     speed: numbers.speed, damage: numbers.damage * combat.enemyDamage, shields: numbers.shields,
     stagger: 0, staggerMax: combat.staggerMax[numbers.tier], staggered: false, mark: null, omens: 0, weakPointOpen: false,
-    secondHalf: false, step: 0, nextTurn: 1 / numbers.speed, weakened: null, fewerHits: 0, data: {},
+    secondHalf: false, step: 0, nextTurn: 1 / numbers.speed, weakened: null, fewerHits: 0, frozen: false, blinded: false, resists: {}, data: {},
   };
 }
 
@@ -40,7 +40,7 @@ export function startFight(turn: Turn, spawns: Spawn[], ground: Ground | null, r
     reason, ground, defence: state.defence, enemies, round: 1, clock: 0, combo: null,
     hero: {
       nextTurn: 0, tempo: 0, motes: [], itemUsed: false, weaponSwapped: false, shard: null, shardBroken: false,
-      lastSkill: null, guarded: [], bonusDamage: 0, data: {},
+      lastSkill: null, guarded: [], bonusDamage: 0, charge: 0, status: null, data: {},
     },
     order: [],
   };

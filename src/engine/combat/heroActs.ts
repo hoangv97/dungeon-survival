@@ -1,11 +1,12 @@
 /** What the hero can do on their turn (RULE.md sections 11 and 12). */
 import { change, loseHpButLive } from '../effects.ts';
 import { entry } from '../lookup.ts';
-import type { CombatAction, Effect, Fighter, FightTurn, OwnedSkill, Refusal } from '../types.ts';
-import { enemyByKey, living } from './clock.ts';
+import type { CombatAction, Config, Effect, Fighter, FightTurn, OwnedSkill, Refusal, WeaponStyle } from '../types.ts';
+import { enemyByKey, living, waitOf } from './clock.ts';
 import { hitEnemy } from './damage.ts';
-import { dealsDamage, reached, runEffects, scaled, useElement } from './effects.ts';
+import { dealsDamage, runEffects, scaled, useElement } from './effects.ts';
 import { endHeroTurn, settle, showOrder } from './flow.ts';
+import { dearerSkills } from './heroStatus.ts';
 import { bonus, weaponOf } from './hooks.ts';
 import { gearRefusals, TWIN_ATTACKS } from './rules/gear.ts';
 
@@ -25,8 +26,8 @@ function find({ fight }: FightTurn, key: number): Fighter | null {
   return enemy && enemy.hp > 0 ? enemy : null;
 }
 
-function leaveOmen({ state, cfg }: FightTurn, enemy: Fighter): void {
-  if (weaponOf(state).style === 'scythe' && enemy.hp > 0) enemy.omens = Math.min(cfg.combat.styles.scythe.max, enemy.omens + 1);
+function leaveOmen({ state, cfg }: FightTurn, enemy: Fighter, count = 1): void {
+  if (weaponOf(state).style === 'scythe' && enemy.hp > 0) enemy.omens = Math.min(cfg.combat.styles.scythe.max, enemy.omens + count);
 }
 
 /** Every main action ends like this. */
@@ -42,6 +43,21 @@ function endFree(turn: FightTurn): null {
   return null;
 }
 
+/** Power and stagger of a basic attack with this weapon, and how often it strikes. */
+function attackOf({ combat }: Config, style: WeaponStyle): { times: number; stagger: number; strikes: number } {
+  const { stagger } = combat.attack;
+  const { daggers, hammer, orb, bow } = combat.styles;
+  if (style === 'daggers') return { times: daggers.attack, stagger: stagger / daggers.strikes, strikes: daggers.strikes };
+  if (style === 'hammer') return { times: hammer.attack, stagger: hammer.stagger, strikes: 1 };
+  return { times: style === 'bow' ? bow.attack : style === 'orb' ? orb.attack : 1, stagger, strikes: 1 };
+}
+
+/** The Spear goes on into the next enemy in the row. */
+const behind = ({ fight }: FightTurn, target: Fighter): Fighter | undefined => {
+  const others = living(fight).filter((enemy) => enemy !== target);
+  return others.find(({ key }) => key > target.key) ?? others[0];
+};
+
 export function attack(turn: FightTurn, action: Act<'attack'>): Refusal | null {
   const { state, events, cfg } = turn;
   const { combat } = cfg;
@@ -53,15 +69,20 @@ export function attack(turn: FightTurn, action: Act<'attack'>): Refusal | null {
   // Shadow Twin lets it hit twice.
   const twins = Number(data[TWIN_ATTACKS] ?? 0);
   if (twins > 0) data[TWIN_ATTACKS] = twins - 1;
+  const { times, stagger, strikes } = attackOf(cfg, weapon.style);
+  const { spear, hammer } = combat.styles;
+  const isSpear = weapon.style === 'spear';
+  const second = isSpear ? behind(turn, target) : undefined;
   let landed = false;
-  for (let hits = twins > 0 ? 2 : 1; hits > 0; hits--) {
-    const { blocked } = hitEnemy(turn, target, {
-      source: 'attack', element: useElement(turn, weapon.element), power: combat.attack.power, stagger: combat.attack.stagger,
-      times: weapon.style === 'bow' ? combat.styles.bow.attack : 1,
-    });
+  for (let hits = twins > 0 ? strikes + strikes : strikes; hits > 0; hits--) {
+    const element = useElement(turn, weapon.element);
+    const hit = { source: 'attack', element, power: combat.attack.power, stagger } as const;
+    const { blocked } = hitEnemy(turn, target, { ...hit, times: isSpear && !second ? 1 + spear.alone : times });
     if (!blocked) landed = true;
+    if (second) hitEnemy(turn, second, { ...hit, times: spear.behind });
   }
   if (landed) leaveOmen(turn, target);
+  if (weapon.style === 'hammer') turn.fight.hero.nextTurn += hammer.later * waitOf(turn.fight, 'hero', cfg);
   change(turn, 'mp', combat.attack.mp + bonus(state, cfg, 'attackMp'));
   return endMain(turn);
 }
@@ -85,17 +106,13 @@ function withLastSkill(turn: FightTurn, effects: Effect[]): Effect[] {
 }
 const withoutCosts = (effects: Effect[]) => effects.filter((effect) => !(effect.do === 'hp' && effect.amount < 0));
 
-/** MP for a skill against this target. A discount never goes below 1. */
-export function skillCost(turn: FightTurn, index: number, target: Fighter): number {
+/** MP for a skill now. A discount never goes below 1. */
+export function skillCost(turn: FightTurn, index: number): number {
   const { state, fight, cfg } = turn;
-  const { effects: written, mp } = skillNow(turn, state.gear.skills[index]!);
-  const effects = withLastSkill(turn, written);
+  const { mp } = skillNow(turn, state.gear.skills[index]!);
   const swapped = fight.hero.data[SKILL_COST + index];
   const cost = typeof swapped === 'number' ? swapped : mp;
-  const marked = dealsDamage(effects)
-    ? reached(effects, turn, target).map(({ mark }) => (mark?.element === 'arcane' ? Math.floor(cfg.elements.marks.arcane.cheaper * mark.strength) : 0)) : [];
-  const less = Math.max(0, ...marked) + bonus(state, cfg, 'cheaperSkills');
-  return Math.max(Math.min(cost, 1), cost - less);
+  return Math.max(Math.min(cost, 1), cost - bonus(state, cfg, 'cheaperSkills')) + dearerSkills(turn);
 }
 
 export function skill(turn: FightTurn, action: Act<'skill'>): Refusal | null {
@@ -110,7 +127,7 @@ export function skill(turn: FightTurn, action: Act<'skill'>): Refusal | null {
   const refusal = refusalOf(turn, written);
   if (refusal) return refusal;
 
-  const cost = skillCost(turn, action.skill, target);
+  const cost = skillCost(turn, action.skill);
   let withHp = 0;
   if (action.payHp) {
     // The Reaper pays HP for what is missing, or for 1 MP if nothing is.
@@ -121,6 +138,7 @@ export function skill(turn: FightTurn, action: Act<'skill'>): Refusal | null {
     change(turn, 'hp', -withHp * hpForMp);
   } else if (state.mp < cost) return 'noMp';
   change(turn, 'mp', -(cost - withHp));
+  if (weaponOf(state).style === 'orb') hero.charge = Math.min(cfg.combat.styles.orb.max, hero.charge + cost);
 
   const { element, stagger } = entry(cfg.skills, owned.id);
   const effects = withLastSkill(turn, written);
@@ -142,6 +160,31 @@ export function skill(turn: FightTurn, action: Act<'skill'>): Refusal | null {
   if (hp > 0) loseHpButLive(turn, hp);
   if (isStaff && hero.motes.length < staff.max) hero.motes.push(element);
   if (!written.some((effect) => effect.do === 'rule' && effect.rule === 'repeatLast')) hero.lastSkill = owned.id;
+  change(turn, 'gauge', cfg.combat.finale.perSkill);
+  return endMain(turn);
+}
+
+/** MP for the skill of the weapon in hand, or null if it has none. */
+export function techniqueCost(turn: FightTurn): number | null {
+  const technique = turn.cfg.weapons.techniques[weaponOf(turn.state).style];
+  return technique ? technique.mp + dearerSkills(turn) : null;
+}
+
+/** The skill of the weapon in hand, with the element of the weapon. */
+export function technique(turn: FightTurn, action: Act<'technique'>): Refusal | null {
+  const { state, events, fight, cfg } = turn;
+  const weapon = weaponOf(state);
+  const own = cfg.weapons.techniques[weapon.style];
+  const target = find(turn, action.target);
+  if (!target) return 'noSuchThing';
+  const cost = techniqueCost(turn);
+  if (!own || cost === null) return 'requirement';
+  if (state.mp < cost) return 'noMp';
+  change(turn, 'mp', -cost);
+  events.push({ type: 'heroActed', action: 'technique', element: fight.hero.shard ?? weapon.element });
+  const hit = runEffects(turn, own.effects, { element: weapon.element, target, stagger: own.stagger, times: 1 });
+  for (const key of hit) leaveOmen(turn, enemyByKey(fight, key)!, own.omens);
+  if (weapon.style === 'orb') fight.hero.charge = 0;
   change(turn, 'gauge', cfg.combat.finale.perSkill);
   return endMain(turn);
 }

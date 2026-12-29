@@ -36,6 +36,7 @@ function Elements() {
   const { screens } = useText();
   const { cfg } = useGame();
   return (
+    <>
     <table>
       <thead><tr><th scope="col">{screens.tableEnemy}</th><th scope="col">{screens.tableBring}</th><th scope="col">{screens.tableAvoid}</th></tr></thead>
       <tbody>
@@ -45,6 +46,8 @@ function Elements() {
         })}
       </tbody>
     </table>
+    <ul class="help-effects">{ELEMENTS.map((element) => <li key={element}><ElementSign element={element} name={false} size={26} /><span>{screens.mark[element](cfg)}</span></li>)}</ul>
+    </>
   );
 }
 
