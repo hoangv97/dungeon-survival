@@ -70,6 +70,8 @@ input[type='checkbox'], input[type='radio'] { width: 1.2rem; height: 1.2rem; fle
 /* Windows over the page. */
 .dialog { width: min(34rem, 100vw - 1rem); max-width: none; max-height: calc(100dvh - 1rem); padding: 5px; border: 0; background: none; color: var(--text); font: inherit; }
 .dialog.wide { width: min(64rem, 100vw - 1rem); }
+.dialog.tall { height: min(48rem, 100dvh - 1rem); scrollbar-gutter: stable; }
+.dialog.tall > .panel { min-height: 100%; }
 .dialog::backdrop { background: #000000b8; }
 .dialog > .panel { display: flex; flex-direction: column; gap: 0.75rem; min-height: 8rem; }
 .dialog > .panel > header { position: sticky; top: 0; z-index: 2; margin: -1rem -1rem 0; padding: 0.75rem 1rem; border-radius: inherit; background: var(--panel); }

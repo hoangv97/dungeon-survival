@@ -92,13 +92,20 @@ describe('the menus', () => {
     page = await openPage();
     await page.press('Compendium');
     const names = [...Object.values(TEXTS.en.bosses.boss), ...Object.values(TEXTS.en.enemies.enemy), ...Object.values(TEXTS.en.gear.skill), ...Object.values(TEXTS.en.rooms.room)].map(({ name }) => name);
-    for (const tab of page.buttons().filter((one) => one.getAttribute('role') === 'tab')) {
+    for (const tab of page.buttons().filter((one) => one.getAttribute('role') === 'tab' && !/^Heroes/.test(one.textContent))) {
       await page.press(tab);
       const { childNodes } = page.elements().find((one) => one.getAttribute('role') === 'tabpanel')!;
       const text = childNodes.map(({ textContent }) => textContent).join(' ');
       expect(names.filter((name) => text.includes(name))).toEqual([]);
       expect(text).toContain('?');
     }
+  });
+
+  it('show every hero in the Compendium from the start', async () => {
+    page = await openPage();
+    await page.press('Compendium');
+    for (const { name } of Object.values(TEXTS.en.gear.hero)) expect(page.words()).toContain(name);
+    expect(page.words()).toContain('Starts with');
   });
 
   it('show what was found, and the attacks that were seen', async () => {
@@ -108,6 +115,7 @@ describe('the menus', () => {
     await page.press('Begin');
     await page.press('Menu');
     await page.press('Compendium');
+    await page.press(/^Rooms/);
     expect(page.words()).toContain('Threshold');
     await page.tabTo(/^Rooms/);
     await page.key('ArrowRight');

@@ -4,6 +4,7 @@ import { useContext } from 'preact/hooks';
 import { artStyle } from '../../../config/theme.ts';
 import { OwnDrawingsContext } from '../drawings/own.ts';
 import { abyss } from './abyss.tsx';
+import { campfire } from './campfire.tsx';
 import { drownedGlass } from './drownedGlass.tsx';
 import { glass } from './glass.tsx';
 import { glassWoodcut } from './glassWoodcut.tsx';
@@ -11,6 +12,7 @@ import { kintsugi } from './kintsugi.tsx';
 import { lacquer } from './lacquer.tsx';
 import { manuscript } from './manuscript.tsx';
 import { neon } from './neon.tsx';
+import { paperCult } from './paperCult.tsx';
 import { plain } from './plain.tsx';
 import { shadow } from './shadow.tsx';
 import { stars } from './stars.tsx';
@@ -20,7 +22,7 @@ import { woodcut } from './woodcut.tsx';
 import './styles.css';
 
 export const STYLES: Record<StyleId, ArtStyle> = {
-  plain, glass, woodcut, neon, abyss, glassWoodcut, drownedGlass, lacquer, shadow, manuscript, kintsugi, stars,
+  plain, glass, woodcut, neon, abyss, glassWoodcut, drownedGlass, lacquer, shadow, manuscript, kintsugi, stars, paperCult, campfire,
 };
 
 /** The style of the address, such as ?style=glass, or the one in config/theme.ts. */

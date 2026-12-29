@@ -1,12 +1,41 @@
 import type { ComponentChildren } from 'preact';
 import type { SeenState } from '../../engine/map/seenState.ts';
+import { say } from '../../../config/text/index.ts';
 import { slotsFor } from '../../engine/gear/slots.ts';
 import type { ItemId, OwnedCharm } from '../../engine/types.ts';
-import { describeCharm, describeCurse, describeItem, describeSkill, describeTrophy, describeWeapon } from '../describe.ts';
+import { describeCharm, describeCurse, describeItem, describeSkill, describeTrophy, describeWeapon, styleNote } from '../describe.ts';
+import { Drawing } from '../drawings/index.tsx';
 import { useEngine, useGame, useText } from '../game.tsx';
 import { Button } from '../kit/index.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { ElementSign, Thing } from '../kit/Things.tsx';
+
+/** Who the hero is, and how they are doing in this run. */
+function HeroNow({ state }: { state: SeenState }) {
+  const t = useText();
+  const { cfg } = useGame();
+  const { gear, stats } = state;
+  const { name, passive } = t.gear.hero[state.hero];
+  const { style, rank } = gear.weapons[gear.inHand]!;
+  const { resource } = t.common;
+  const numbers: [name: string, value: string | number, color?: string][] = [
+    [resource.hp, `${state.hp} / ${state.maxHp}`, 'hp'], [resource.mp, `${state.mp} / ${cfg.run.mp.max}`, 'mp'],
+    [resource.energy, `${state.energy} / ${cfg.run.energy.max}`, 'energy'], [resource.gauge, `${state.gauge} / ${cfg.combat.finale.full}`],
+    [t.map.weaponPower, cfg.weapons.power[rank - 1]!], [resource.gold, state.gold, 'gold'],
+    [t.screens.roomsEntered, stats.roomsEntered], [t.screens.fightsWon, stats.fightsWon],
+  ];
+  return (
+    <section class="bag-hero">
+      <Drawing id={state.hero} size={110} tint="var(--text)" />
+      <div>
+        <h3>{name}</h3>
+        <p>{say(passive, cfg)}</p>
+        <p class="note">{t.gear.style[style]}: {styleNote(t, cfg, style)}</p>
+      </div>
+      <dl>{numbers.map(([what, value, color]) => <div key={what}><dt>{what}</dt><dd style={color && { color: `var(--${color})` }}>{value}</dd></div>)}</dl>
+    </section>
+  );
+}
 
 function Part({ title, count, note, children }: { title: string; count?: string; note?: string; children: ComponentChildren[] }) {
   const t = useText();
@@ -47,7 +76,7 @@ function Item({ id, index, onChalk }: { id: ItemId; index: number; onChalk: () =
   );
 }
 
-/** Everything the hero carries. */
+/** The hero, and everything they carry. */
 export function Bag({ state, onClose, onChalk }: { state: SeenState; onClose: () => void; onChalk: () => void }) {
   const t = useText();
   const { cfg } = useGame();
@@ -56,6 +85,7 @@ export function Bag({ state, onClose, onChalk }: { state: SeenState; onClose: ()
   const of = (count: number, what: 'weapons' | 'skills' | 'items') => `${count} / ${slotsFor(now().state, cfg, what)}`;
   return (
     <Dialog title={t.map.bag} onClose={onClose} wide>
+      <HeroNow state={state} />
       <div class="bag">
         <Part title={t.map.weapons} count={of(gear.weapons.length, 'weapons')}>
           {gear.weapons.map((weapon, i) => {

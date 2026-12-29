@@ -1,7 +1,7 @@
 /** How things of the game look in lists: gear, elements and attacks. */
 import type { ComponentChildren } from 'preact';
-import type { Element, Hit, HitKind } from '../../engine/types.ts';
-import { colorOf } from '../describe.ts';
+import type { Config, Element, HeroId, Hit, HitKind } from '../../engine/types.ts';
+import { colorOf, describeSkill, describeWeapon } from '../describe.ts';
 import type { Shown } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useText } from '../game.tsx';
@@ -32,6 +32,13 @@ export function Thing({ shown, children, facts = shown.facts, plain }: { shown: 
       {children && <div class="thing-acts">{children}</div>}
     </div>
   );
+}
+
+/** What a hero carries at the start of a run. */
+export function StartsWith({ hero, cfg }: { hero: HeroId; cfg: Config }) {
+  const t = useText();
+  const { weapon, skills } = cfg.heroes[hero];
+  return <>{t.screens.startsWith}: {describeWeapon(t, cfg, weapon).name} <ElementSign element={weapon.element} size={16} name={false} />, {skills.map((skill) => describeSkill(t, cfg, { id: skill, upgraded: false }).name).join(', ')}</>;
 }
 
 /** Quick is a circle, Heavy a diamond, Sweep a bar, so color is never the only sign. */

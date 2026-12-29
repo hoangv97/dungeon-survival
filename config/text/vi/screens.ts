@@ -41,7 +41,7 @@ export const screens: typeof en = {
   none: 'Chưa có',
 
   tabs: {
-    rooms: 'Phòng', grounds: 'Vùng đất', elements: 'Nguyên tố', enemies: 'Kẻ địch', bosses: 'Trùm', weapons: 'Vũ khí',
+    heroes: 'Nhân vật', rooms: 'Phòng', grounds: 'Vùng đất', elements: 'Nguyên tố', enemies: 'Kẻ địch', bosses: 'Trùm', weapons: 'Vũ khí',
     skills: 'Kỹ năng', charms: 'Bùa', items: 'Vật phẩm', trophies: 'Chiến tích', curses: 'Lời nguyền',
   },
   found: (found: number, all: number) => `Đã tìm thấy: ${found} trên ${all}`,

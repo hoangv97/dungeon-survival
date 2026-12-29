@@ -19,8 +19,8 @@ function fade(dialog: HTMLDialogElement | null) {
   setTimeout(() => copy.remove(), 150);
 }
 
-/** A window over everything. Escape closes it, and the keyboard stays inside. */
-export function Dialog({ title, children, onClose, wide }: { title: string; children: ComponentChildren; onClose: () => void; wide?: boolean }) {
+/** A window over everything. Escape closes it, and the keyboard stays inside. A "tall" one always has the same height, whatever is in it. */
+export function Dialog({ title, children, onClose, wide, tall }: { title: string; children: ComponentChildren; onClose: () => void; wide?: boolean; tall?: boolean }) {
   const { common } = useText();
   const element = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -38,7 +38,7 @@ export function Dialog({ title, children, onClose, wide }: { title: string; chil
   }, []);
   return (
     <dialog
-      ref={element} class={wide ? 'dialog wide' : 'dialog'} aria-label={title}
+      ref={element} class={`dialog${wide ? ' wide' : ''}${tall ? ' tall' : ''}`} aria-label={title}
       onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >

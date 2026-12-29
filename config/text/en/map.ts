@@ -137,6 +137,7 @@ export const map = {
   // Bag.
   bag: 'Bag',
   weapons: 'Weapons',
+  weaponPower: 'Weapon power',
   inHand: 'In hand',
   skills: 'Skills',
   charms: 'Charms',

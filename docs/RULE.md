@@ -740,7 +740,7 @@ You may refuse a choice and take 5 gold instead.
   - Each answered hit of a combo is saved. After a reload the combo goes on from the next hit, after a short "Ready".
   - The same happens after a pause, or when the browser tab was hidden.
   - A finished run is removed. The Compendium stays.
-- ✅ **Compendium:** kept across runs. It lists rooms, ground, elements and reactions, enemies, bosses, weapons, skills, charms, items, trophies and curses. What you have not found shows as "?".
+- ✅ **Compendium:** kept across runs. It lists heroes, rooms, ground, elements and reactions, enemies, bosses, weapons, skills, charms, items, trophies and curses. What you have not found shows as "?". Heroes are never hidden, because you can choose any of them from the start.
 - ✅ **Learning by losing:** the Compendium remembers every attack pattern you have seen. A learned pattern shows its hits before it lands. This also helps in the next run.
 - ✅ **Settings:** language, defence mode, timing check (for screens and speakers with a delay), sound and music volume, less motion, large text, hints and delete save.
 - ✅ **Languages:** English and Vietnamese. The first choice follows the device.
@@ -797,6 +797,8 @@ The example links show the look, not the exact game. They were chosen from descr
 | I | **Black manuscript** | [The Black Hours](https://www.themorgan.org/collection/Black-Hours) | Painted pages in gold and silver | Break out of their page border | Candle hours in the margin |
 | J | **Kintsugi** | [Black tea bowl](https://sammlung-digital.museumangewandtekunst.de/detailpage/collection/813c562c-33bd-4f35-8bb8-1281e4061134), [Kintsugi](https://en.wikipedia.org/wiki/Kintsugi) | Shards joined by gold seams | Break along their seams | A bowl cracking |
 | K | **Star atlas** | [Cellarius, 1660](https://publicdomainreview.org/collection/the-celestial-atlas-of-andreas-cellarius-1660) | Stars joined by lines | Constellations losing their stars | Stars going out |
+| L | **Paper cult** | [Cult of the Lamb](https://store.steampowered.com/app/1313140) | Card walls and crimson rings | Pop-up figures whose paper tears | Candles around a ring |
+| M | **Ink and campfire** | [Don't Starve](https://store.steampowered.com/app/219740) | Old paper with uneven ink walls | Firelight that the night closes in on | A campfire burning down |
 
 **True for every style**
 

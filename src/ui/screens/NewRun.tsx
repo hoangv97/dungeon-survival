@@ -3,12 +3,12 @@ import { configFor } from '../../../config/index.ts';
 import { say } from '../../../config/text/index.ts';
 import { DIFFICULTIES, HEROES } from '../../engine/ids.ts';
 import type { Difficulty, HeroId } from '../../engine/types.ts';
-import { colorOf, describeSkill, describeWeapon, styleNote } from '../describe.ts';
+import { colorOf, styleNote } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useGame, useText } from '../game.tsx';
 import { Button } from '../kit/index.tsx';
 import { Ask } from '../kit/Dialog.tsx';
-import { ElementSign } from '../kit/Things.tsx';
+import { StartsWith } from '../kit/Things.tsx';
 
 /** The only place where the game may be random: a new run gets its own seed. */
 const newSeed = () => Math.random().toString(36).slice(2, 10);
@@ -30,7 +30,7 @@ export function NewRun({ replaces, onBack, onStart }: { replaces: boolean; onBac
       <h2>{t.screens.chooseHero}</h2>
       <div class="hero-cards">
         {HEROES.map((id) => {
-          const { hp, weapon, skills } = cfg.heroes[id];
+          const { hp, weapon } = cfg.heroes[id];
           const { name, passive } = t.gear.hero[id];
           return (
             <button type="button" class="card" key={id} aria-pressed={hero === id} onClick={() => setHero(id)}>
@@ -38,7 +38,7 @@ export function NewRun({ replaces, onBack, onStart }: { replaces: boolean; onBac
               <strong>{name}</strong>
               <span>{hp} {t.common.resource.hp}</span>
               <span class="note">{say(passive, cfg)}</span>
-              <span class="note">{t.screens.startsWith}: {describeWeapon(t, cfg, weapon).name} <ElementSign element={weapon.element} size={16} name={false} />, {skills.map((skill) => describeSkill(t, cfg, { id: skill, upgraded: false }).name).join(', ')}</span>
+              <span class="note"><StartsWith hero={id} cfg={cfg} /></span>
             </button>
           );
         })}

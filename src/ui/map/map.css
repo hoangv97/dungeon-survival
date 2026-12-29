@@ -29,6 +29,7 @@
 @keyframes way-runs { to { stroke-dashoffset: -19; } }
 .map-spot { cursor: pointer; outline: none; }
 .map-spot rect { fill: transparent; stroke: none; }
+.map-door-spot { fill: transparent; cursor: pointer; }
 .map-spot.way:hover rect { fill: #ffffff14; }
 .map-corners, .map-focus { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
 .map-focus { display: none; stroke: var(--text); stroke-width: 6; }

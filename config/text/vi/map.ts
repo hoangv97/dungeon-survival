@@ -127,6 +127,7 @@ export const map: typeof en = {
 
   bag: 'Túi đồ',
   weapons: 'Vũ khí',
+  weaponPower: 'Sức mạnh vũ khí',
   inHand: 'Đang cầm',
   skills: 'Kỹ năng',
   charms: 'Bùa',

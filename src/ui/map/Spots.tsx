@@ -5,7 +5,7 @@ import type { CellKey } from '../../engine/types.ts';
 import { useText } from '../game.tsx';
 import { CELL } from '../styles/types.ts';
 import { cellAt } from './MapPicture.tsx';
-import { placeLabel, wayTo } from './places.ts';
+import { placeLabel, statusOf, wayTo } from './places.ts';
 
 interface Props {
   map: SeenMap;
@@ -22,6 +22,9 @@ const EDGE = CELL / 2 - 3;
 /** Marks at the corners of a cell, so its doors stay free. */
 const corners = (long: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1]]
   .map(([x, y]) => `M${x! * EDGE} ${y! * (EDGE - long)}V${y! * EDGE}H${x! * (EDGE - long)}`).join('');
+
+/** Around a door of the hero's room, from the inside of the room to the edge of the next one. Large enough for a finger. */
+const DOOR = { x: -24, y: -CELL / 2 - 22, width: 48, height: 46 };
 
 /** Places on the map that can be pressed. Only the one looked at is a stop for the Tab key: the arrow keys go to the others. */
 export function Spots({ map, looked, byKey, bare, onPress }: Props) {
@@ -52,6 +55,12 @@ export function Spots({ map, looked, byKey, bare, onPress }: Props) {
           </g>
         );
       })}
+      {/* A door does the same as the place behind it, which keyboards and screen readers use. */}
+      {DIRS.filter((dir) => statusOf(map, dir) === 'unopened').map((dir) => (
+        <g key={`door ${dir}`} transform={cellAt(map.player)} aria-hidden="true">
+          <rect class="map-door-spot" data-door={dir} transform={`rotate(${dir * 90})`} {...DOOR} onClick={() => onPress(neighbor(map.player, dir))} />
+        </g>
+      ))}
     </g>
   );
 }

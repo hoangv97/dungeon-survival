@@ -43,7 +43,7 @@ export const screens = {
 
   // Compendium.
   tabs: {
-    rooms: 'Rooms', grounds: 'Ground', elements: 'Elements', enemies: 'Enemies', bosses: 'Bosses', weapons: 'Weapons',
+    heroes: 'Heroes', rooms: 'Rooms', grounds: 'Ground', elements: 'Elements', enemies: 'Enemies', bosses: 'Bosses', weapons: 'Weapons',
     skills: 'Skills', charms: 'Charms', items: 'Consumables', trophies: 'Trophies', curses: 'Curses',
   },
   found: (found: number, all: number) => `Found: ${found} of ${all}`,

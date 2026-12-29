@@ -5,7 +5,7 @@ import type { BossId, Dir, Element, GroundKind, HitKind, RoomType, TimingResult 
 /** "plain" is for building and testing. The others are the art directions of RULE.md section 17, in its order. */
 /** A new style starts here: see docs/DESIGNS.md. */
 export const STYLE_IDS = [
-  'plain', 'glass', 'woodcut', 'neon', 'abyss', 'glassWoodcut', 'drownedGlass', 'lacquer', 'shadow', 'manuscript', 'kintsugi', 'stars',
+  'plain', 'glass', 'woodcut', 'neon', 'abyss', 'glassWoodcut', 'drownedGlass', 'lacquer', 'shadow', 'manuscript', 'kintsugi', 'stars', 'paperCult', 'campfire',
 ] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 

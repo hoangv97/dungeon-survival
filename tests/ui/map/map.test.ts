@@ -130,6 +130,17 @@ describe('the map screen', () => {
     expect(page.cell('-1,-3').getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('opens a door when the drawn door is pressed, like the place behind it', async () => {
+    page = await openPage({ start: FIXTURES.cards() });
+    const doors = () => page.elements().filter((element) => element.matches('.map-door-spot'));
+    // The room of the hero has closed doors to the north and west.
+    expect(doors().map((door) => door.getAttribute('data-door'))).toEqual(['0', '3']);
+    await page.press(doors()[1]!);
+    expect(page.store.get().state!.map.draws['0,-3,3']?.cards).toHaveLength(3);
+    expect(page.cell('-1,-3').getAttribute('aria-pressed')).toBe('true');
+    expect(cards()).toHaveLength(3);
+  });
+
   it('goes there with a second press, not with the first', async () => {
     page = await openPage({ start: FIXTURES.cards() });
     await page.press(page.cell('1,-3'));
@@ -242,7 +253,7 @@ describe('the map screen', () => {
   it('shows the bag and the boss', async () => {
     page = await openPage({ start: FIXTURES.explored() });
     await page.press('Bag');
-    for (const word of ['Lightning Blade', 'Hex Bolt', 'Red Vial']) expect(page.words()).toContain(word);
+    for (const word of ['The Duelist', 'The first parry', '41 / 62', 'Weapon power', 'Fights won', 'Lightning Blade', 'Hex Bolt', 'Red Vial']) expect(page.words()).toContain(word);
     expect(withoutReason(page)).toEqual([]);
     await page.key('Escape');
     expect(page.elements().some(({ localName }) => localName === 'dialog')).toBe(false);

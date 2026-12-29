@@ -4,25 +4,25 @@ import { config } from '../../../config/index.ts';
 import { say } from '../../../config/text/index.ts';
 import type { Texts } from '../../../config/text/index.ts';
 import {
-  BOSSES, CHARMS, CURSES, ELEMENTS, ENEMIES, FIXED_ROOMS, GROUNDS, ITEMS, REACTIONS, ROOMS, SKILLS, TRAITS, TROPHIES, WEAPON_STYLES,
+  BOSSES, CHARMS, CURSES, ELEMENTS, ENEMIES, FIXED_ROOMS, GROUNDS, HEROES, ITEMS, REACTIONS, ROOMS, SKILLS, TRAITS, TROPHIES, WEAPON_STYLES,
 } from '../../engine/ids.ts';
 import { available, patternKey } from '../../engine/lookup.ts';
 import { typeOf } from '../../engine/map/roomType.ts';
-import type { Config, FighterId, Ground } from '../../engine/types.ts';
+import type { Config, FighterId, Ground, HeroId } from '../../engine/types.ts';
 import type { Compendium as Known, CompendiumGroup } from '../../store/types.ts';
 import { bossElement, colorOf, describeCharm, describeCurse, describeItem, describeSkill, describeTrophy, fighterName, fighterNote, matchOf, styleNote } from '../describe.ts';
 import { Drawing } from '../drawings/index.tsx';
 import { useGame, useText } from '../game.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { Tabs } from '../kit/Tabs.tsx';
-import { ElementSign, HitLine, Thing } from '../kit/Things.tsx';
+import { ElementSign, HitLine, StartsWith, Thing } from '../kit/Things.tsx';
 import { GroundSign } from '../map/Areas.tsx';
 
-const TABS = ['rooms', 'grounds', 'elements', 'enemies', 'bosses', 'weapons', 'skills', 'charms', 'items', 'trophies', 'curses'] as const;
+const TABS = ['heroes', 'rooms', 'grounds', 'elements', 'enemies', 'bosses', 'weapons', 'skills', 'charms', 'items', 'trophies', 'curses'] as const;
 type Tab = (typeof TABS)[number];
-/** Two groups share a tab where they belong together. */
+/** Two groups share a tab where they belong together. Heroes have nothing to find: you can choose any of them from the start. */
 const GROUPS: Record<Tab, CompendiumGroup[]> = {
-  rooms: ['rooms'], grounds: ['grounds'], elements: ['elements', 'reactions'], enemies: ['enemies'], bosses: ['bosses'], weapons: ['weapons', 'traits'],
+  heroes: [], rooms: ['rooms'], grounds: ['grounds'], elements: ['elements', 'reactions'], enemies: ['enemies'], bosses: ['bosses'], weapons: ['weapons', 'traits'],
   skills: ['skills'], charms: ['charms'], items: ['items'], trophies: ['trophies'], curses: ['curses'],
 };
 /** Everything there is to find. What is switched off in the config is left out. */
@@ -51,6 +51,21 @@ function Attacks({ id, known }: { id: FighterId; known: Known }) {
 const Words = ({ picture, name, children }: { picture: ComponentChildren; name: string; children: ComponentChildren }) => (
   <div class="thing">{picture}<div><strong>{name}</strong>{children}</div></div>
 );
+
+function Hero({ id }: { id: HeroId }) {
+  const t = useText();
+  const { cfg } = useGame();
+  const { hp, weapon } = cfg.heroes[id];
+  const { name, passive } = t.gear.hero[id];
+  return (
+    <Words picture={<Drawing id={id} size={110} tint={colorOf(weapon.element)} />} name={name}>
+      <span class="facts">{hp} {t.common.resource.hp} · {t.gear.style[weapon.style]}</span>
+      <p>{say(passive, cfg)}</p>
+      <p class="note"><StartsWith hero={id} cfg={cfg} /></p>
+      <p class="note">{t.gear.style[weapon.style]}: {styleNote(t, cfg, weapon.style)}</p>
+    </Words>
+  );
+}
 
 function pageOf(group: CompendiumGroup, id: string, t: Texts, cfg: Config, known: Known): ComponentChildren {
   switch (group) {
@@ -111,16 +126,18 @@ function pageOf(group: CompendiumGroup, id: string, t: Texts, cfg: Config, known
 export function Compendium({ onClose }: { onClose: () => void }) {
   const t = useText();
   const { compendium, cfg } = useGame();
-  const [tab, setTab] = useState<Tab>('rooms');
+  const [tab, setTab] = useState<Tab>('heroes');
   const isFound = (group: CompendiumGroup, id: string) => !!compendium.found[group]?.includes(id);
   const countOf = (groups: CompendiumGroup[]) => {
     const all = groups.flatMap((group) => ALL[group].map((id) => isFound(group, id)));
     return [all.filter(Boolean).length, all.length] as const;
   };
   return (
-    <Dialog title={t.screens.compendium} onClose={onClose} wide>
-      <Tabs tabs={TABS.map((id) => ({ id, name: t.screens.tabs[id], note: countOf(GROUPS[id]).join(' / ') }))} open={tab} onOpen={setTab}>
-        <p class="note">{t.screens.found(...countOf(GROUPS[tab]))}</p>
+    <Dialog title={t.screens.compendium} onClose={onClose} wide tall>
+      <Tabs tabs={TABS.map((id) => ({ id, name: t.screens.tabs[id], note: id === 'heroes' ? `${HEROES.length}` : countOf(GROUPS[id]).join(' / ') }))} open={tab} onOpen={setTab}>
+        {tab === 'heroes'
+          ? <div class="entries">{HEROES.map((id) => <Hero key={id} id={id} />)}</div>
+          : <p class="note">{t.screens.found(...countOf(GROUPS[tab]))}</p>}
         {GROUPS[tab].map((group) => (
           <section key={group}>
             {group === 'reactions' && <h3>{t.screens.reactions}</h3>}

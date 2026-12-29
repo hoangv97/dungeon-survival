@@ -106,7 +106,7 @@ Everything about a style is in its own file, such as `src/ui/styles/glass.tsx`: 
    export const ember: ArtStyle = {
      ...glass,
      id: 'ember',
-     name: 'L · Ember',
+     name: 'N · Ember',
      // void, panel, raised, line, text, soft, accent, danger, hp, mp, energy, gold
      colors: colors('#0d0705', '#1c100b', '#2a1810', '#6b4632', '#f7ebdf', '#cfb09b', '#ffb35a', '#ff8076', '#ff8a92', '#8fc0ff', '#ffc94a', '#eccb62'),
    };
@@ -121,4 +121,4 @@ To make it the main style, set `artStyle` in `config/theme.ts`.
 
 If you replace `Defs`, keep what the copied style used there, such as `<GlassDefs />`. Otherwise its shadow and light disappear. A test finds this.
 
-To remove a style, undo steps 1 to 4. `glassWoodcut` and `drownedGlass` use parts of `glass` and `woodcut`, so those two must stay.
+To remove a style, undo steps 1 to 4. `glassWoodcut` and `drownedGlass` use parts of `glass` and `woodcut`, and `paperCult` and `campfire` start from `woodcut`, so those two must stay.
